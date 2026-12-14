@@ -1,7 +1,7 @@
 <!-- academy:title -->
 # Deploying AI Services: Containers, Serving and Monitoring
 
-نشر خدمات الذكاء الاصطناعي: الحاويات وتقديم النماذج والمراقبة
+نشر خدمات الذكاء الاصطناعي: الحاويات وخدمة النماذج والمراقبة
 
 AI Engineering Track · SDAIA Academy · AE-205 · Level 200
 
