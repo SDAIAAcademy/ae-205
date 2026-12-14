@@ -7,7 +7,7 @@
   "lang": "en",
   "title": {
     "en": "Deploying AI Services: Containers, Serving and Monitoring",
-    "ar": "نشر خدمات الذكاء الاصطناعي: الحاويات وتقديم النماذج والمراقبة"
+    "ar": "نشر خدمات الذكاء الاصطناعي: الحاويات وخدمة النماذج والمراقبة"
   },
   "tagline": "Take a trained model from a notebook to a versioned, containerised, monitored service, size it against a latency objective, and release and roll it back on evidence",
   "description": "Participants take two trained models from a notebook to a monitored service. For a fictional mutual insurer they package a claims-triage classifier and a similar-claims embedding model with pinned dependencies, register model versions with their files in an artifact store, serve them behind a versioned API with input validation and choose online, batch, streaming or asynchronous serving, build, scan and pin a container image by digest, run it on a single-node local cluster from manifests kept as code with health checks, restart and rolling-update settings, add metrics, an SLI and SLO, saturation signals, structured logs, a capture log and traces, load-test and size the service, release a new version by canary and roll it back, and tell data drift from concept drift in a replayed stream of claims.",
