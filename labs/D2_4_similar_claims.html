@@ -52,11 +52,12 @@ cat runs/measure_*.json</code></pre>
     <li>Which of the two services takes longer to load its model, and by how much?</li>
     <li>Give one reason to run Shabih in its own deployment even though it uses the same image.</li>
     <li>A description can mention a person by name. What does the endpoint return about the neighbours, and what does it never return?</li>
+    <li>Shabih 1.1.0 will be trained with a newer scikit-learn than the one Farz 1.0.0 was saved with. What changes in the build, and why?</li>
   </ol>
 
   <details class="instructor">
     <summary>For the trainer</summary>
     <p>In the course's run on a laptop: Farz ready in 21.9 s (model load 60 ms, 184 MiB); Shabih ready in 18.7 s (model load 586 ms, 223 MiB, about 40 MiB more). Most of the time to ready is Python importing the libraries, not the models, and it varies by machine (11 to 22 s across the course's runs): read the load times for the model difference, and use the time to ready to set the startup probe. All 200 requests to each service answered 200.</p>
-    <p>Answers: Shabih loads about ten times slower and holds its index in memory, so it needs a larger memory limit and a longer startup probe, and it scales with search traffic rather than triage traffic; the endpoint returns claim id, line, incident type and a score, never names, national ids or descriptions. Solution: <code>labs/solutions/S2_4.py</code>.</p>
+    <p>Answers: Shabih loads about ten times slower and holds its index in memory, so it needs a larger memory limit and a longer startup probe, and it scales with search traffic rather than triage traffic; the endpoint returns claim id, line, incident type and a score, never names, national ids or descriptions; the two models then need two images, each built from its own lock, because one environment holds one scikit-learn version and scikit-learn supports no loading of a model in another version than the one that saved it. Solution: <code>labs/solutions/S2_4.py</code>.</p>
   </details>
 </article>

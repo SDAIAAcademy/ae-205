@@ -200,6 +200,25 @@ register farz with a new version</code></pre>
   <aside class="notes"><p>Real values from the course's registry after Lab 1.2. In a team, the source tag is a commit id rather than a file name. Say that metrics on a held-out set are a claim about the past; Day 4 measures the version on live traffic.</p></aside>
 </section>
 
+<section class="slide" id="artifact-store" data-lo="LO2">
+  <div class="kicker">Where the files live</div>
+  <h2>The registry records each version; an artifact store keeps its files</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>An <b>artifact store</b> keeps model files, one folder per name and version: an object store bucket in production</li>
+      <li>The registry record holds the file's place in the store and its sha256</li>
+      <li>Git is for code. A 1.9 MB model at every retraining makes each clone carry every old model</li>
+    </ul>
+    <pre class="code s" data-file="registry/registry.json (excerpt)"><code class="language-json">"1.1.0": {
+  "path": "store/farz/1.1.0",
+  "sha256": "…",
+  "metrics": {"macro_f1": 0.735}
+}</code></pre>
+  </div>
+  <div class="callout tip mt"><b>Check on every load.</b> The loader refuses a file whose hash differs from the record.</div>
+  <aside class="notes"><p>The labs' registry already works this way: <code>registry.json</code> is the record and <code>registry/store/&lt;name&gt;/&lt;version&gt;</code> holds a copy of the artefact folder; <code>Registry.load</code> refuses a stored file whose sha256 differs from the record. MLflow separates the same two things: a backend store for runs and model versions, and an artifact store, often an object store, for the files. Rifd's image build copies one version out of the store, by its hash, into the image: Day 2 shows how the image digest then pins both. Ask: who may write to the store, and who may only read? Training jobs write, services read, and nobody overwrites a version. Sources: MLflow, Model registry; MLflow, Artifact stores.</p></aside>
+</section>
+
 <section class="slide" id="two-versions" data-lo="LO2">
   <div class="kicker">The two supplied versions</div>
   <h2>1.1.0 is better than 1.0.0, but only just</h2>
@@ -279,14 +298,34 @@ register farz with a new version</code></pre>
 
 <section class="slide" id="serving-patterns" data-lo="LO3">
   <div class="kicker">Serving patterns</div>
-  <h2>Online, batch or streaming: the caller decides</h2>
+  <h2>Online, batch, streaming or asynchronous: the caller decides</h2>
   <table class="t small">
     <tr><th>Pattern</th><th>The caller</th><th>At Rifd</th><th>What matters</th></tr>
     <tr class="hl"><td>Online</td><td>waits for the answer</td><td>Farz triages a claim as it is filed</td><td>latency, availability</td></tr>
     <tr><td>Batch</td><td>reads the results later</td><td>every night, re-score open claims for the weekly review</td><td>throughput, cost, completeness</td></tr>
     <tr><td>Streaming</td><td>an event arrives, a result is published</td><td>score each claim update from the claims system's event queue</td><td>ordering, back-pressure, duplicates</td></tr>
+    <tr><td>Asynchronous</td><td>submits a job, collects the result later</td><td>compare a portfolio of 5,000 claims with past claims</td><td>a job id, a queue, a result store</td></tr>
   </table>
-  <aside class="notes"><p>Farz is online: the claims system calls it while a person waits. The same artefact can serve all three; the service around it differs. Ask the room for one use case of each in their own work.</p></aside>
+  <aside class="notes"><p>Farz is online: the claims system calls it while a person waits. The same artefact can serve all four; the service around it differs. Asynchronous sits between online and batch: one caller asks for one piece of work that takes minutes, at a time of its choosing, and must not hold a connection open while it runs. Ask the room for one use case of each in their own work.</p></aside>
+</section>
+
+<section class="slide" id="async-endpoint" data-lo="LO3">
+  <div class="kicker">Long jobs</div>
+  <h2>A job that takes minutes gets a job id at once and its result later</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>1 · Submit</b><code>POST /v1/similar-jobs</code> answers 202 with a job id</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>2 · Queue</b>the job waits in a durable queue</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>3 · Work</b>workers take jobs at their own pace</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>4 · Collect</b><code>GET /v1/similar-jobs/{id}</code> says pending, done or failed</div>
+  </div>
+  <ul class="bullets small mt">
+    <li>A request held open for 4 minutes meets a 60-second gateway timeout first, and the work is lost</li>
+    <li>Queue depth says how far behind the workers are: the signal to add workers</li>
+  </ul>
+  <aside class="notes"><p>Shabih's portfolio comparison is the example: an adjuster asks for the five nearest past claims of each of 5,000 open claims, about four minutes of work. Held open as one request, it fails at the first proxy with a shorter timeout, and a retry starts the work again. With a job id the work is done once, the result is kept in a store for a stated time, and the caller polls the status address or is called back. The result store holds claim ids only, under the same personal data rules as the service. Managed platforms offer the same shape, often called asynchronous inference. The queue and its behaviour when a dependency is down, and the status codes, are AE-204's integration topics; here the point is the deployment shape: a front end that accepts, a queue, workers that scale on queue depth, and a store for results.</p></aside>
 </section>
 
 <section class="slide" id="contract-first" data-lo="LO3">
@@ -383,7 +422,7 @@ register farz with a new version</code></pre>
   <div class="kicker">Lab 1.3</div>
   <h2>Sixteen contract tests, from all failing to all passing</h2>
   <div class="cols cols-2 mid">
-    <div class="stat center"><div class="big">0 → 16</div><div class="lbl">of 16 contract tests passing, start state to finished, in the course's run</div></div>
+    <div class="stat center"><div class="big">0 → 16</div><div class="lbl">contract tests passing, start to finish, in the course's run</div></div>
     <ul class="bullets small">
       <li>valid motor and health claims, and the model version in the answer</li>
       <li>missing field, wrong type, out of range, unknown line, unknown field</li>
@@ -498,7 +537,7 @@ def load_farz(app):
   <ul class="bullets">
     <li>In the course's runs, Farz took 11 to 22 seconds from process start to ready on a laptop</li>
     <li>Of that, loading the model took under a tenth of a second</li>
-    <li>The rest was Python importing scikit-learn, skops and the web stack</li>
+    <li>The rest was Python importing the libraries</li>
     <li class="frag">A cluster that gives up after five seconds restarts a healthy pod: Day 2 adds a <b>startup probe</b></li>
   </ul>
   <aside class="notes"><p>Measured with <code>tools/measure.py</code> on the course's laptop, which was also running other work: expect less on a quiet machine, and measure your own. Lab 2.4 compares this with Shabih, whose model load is much longer.</p></aside>
