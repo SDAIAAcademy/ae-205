@@ -17,7 +17,7 @@
       <li><b>Data scientist</b>: trained both models in a notebook</li>
       <li><b>On-call platform engineer</b>: runs the cluster</li>
       <li><b>Data protection officer</b>: signs where personal data may go</li>
-      <li><b>You</b>: the engineer who takes the models from the notebook to a monitored service</li>
+      <li><b>You</b>: the engineer who puts the models in service</li>
     </ul>
   </div>
   <aside class="notes"><p>Rifd Mutual Insurance is fictional; all 50,000 claims are generated with a fixed seed, members carry coded labels, and the national ids and mobile numbers in them are invented. A senior claims adjuster appears on Day 2 as the user of Shabih.</p><p>Every lab starts from its own folder in the workspace, so a missed lab never blocks the next one.</p></aside>
@@ -143,14 +143,14 @@ farz 1.0.0 loaded with pinned versions; 10 of 10 reference predictions match
   <div class="kicker">Checkpoint</div>
   <h2>What is missing from this artefact?</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">A colleague exports a churn model as model.skops, signature.json and requirements.txt with exact pins. A clean environment loads it and reproduces 7 of 10 reference predictions. The notebook ranked customers and called the top 5% at risk. What is missing?</p>
+    <p class="lead">A churn model is exported as model.skops, signature.json and requirements.txt with exact pins. A clean environment reproduces 7 of 10 reference predictions. The notebook called the top 5% at risk. What is missing?</p>
     <div class="opts">
       <div class="opt" data-why="Blames the format: skops loads the same fitted pipeline the notebook had">A safer format than skops</div>
       <div class="opt" data-why="The pins are exact and the environment loaded them: versions are not the difference">Looser pins, so that the newest versions install</div>
       <div class="opt" data-ok>The decision rule: the top-5% cut-off that turned scores into labels</div>
-      <div class="opt" data-why="More reference claims would show the same gap more precisely, not close it">Twenty reference predictions instead of ten</div>
+      <div class="opt" data-why="More reference claims measure the gap, not close it">Twenty reference predictions instead of ten</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> The model file holds the scores; the notebook's rule that turns them into labels is part of the model and belongs in the artefact.</div>
+    <div class="callout tip why"><b>Why.</b> The file holds the scores; the rule that turns them into labels is part of the model and belongs in the artefact.</div>
   </div>
   <aside class="notes"><p>Answer: C. It is Lab 1.1's problem in another setting. If many pick B, return to the pins slide: exact pins are the fix for a different failure.</p></aside>
 </section>
@@ -170,7 +170,6 @@ farz 1.0.0 loaded with pinned versions; 10 of 10 reference predictions match
     <li>An adjuster disputes a triage: which version scored that claim, trained on which data?</li>
     <li>A canary misbehaves: what exactly changed between the two versions?</li>
     <li>An auditor asks for the model that ran in March: can you load it today?</li>
-    <li>Two teams both say "the new model": are they talking about the same file?</li>
   </ul>
   <div class="callout warn mt"><b>What goes wrong.</b> A folder called <code>final_v2_really</code> on a shared drive answers none of these.</div>
   <aside class="notes"><p>Each question is one Rifd will meet in the next four days: the dispute in Day 3's logs, the canary on Day 4, the audit in the runbook. Ask which of them the room can answer today for a model they own.</p></aside>
@@ -279,7 +278,7 @@ register farz with a new version</code></pre>
     <p class="lead">The data scientist retrains Farz 1.0.0 with the same code on one more month of claims. Production names farz 1.0.0 in its manifest. What should be registered?</p>
     <div class="opts">
       <div class="opt" data-ok>A new version, 1.0.1 or 1.1.0, with the new data hash, while production keeps 1.0.0</div>
-      <div class="opt" data-why="Treats a version as a slot to refresh: production would change model with no release">The new file as 1.0.0, so production picks it up</div>
+      <div class="opt" data-why="Production would change model with no release">The new file as 1.0.0, so production picks it up</div>
       <div class="opt" data-why="Thinks lineage is only about code: the data changed, so the model did">Nothing: the code did not change</div>
       <div class="opt" data-why="An alias move with no new version leaves no record of what the new file is">Move the champion alias to the new file</div>
     </div>
@@ -302,9 +301,9 @@ register farz with a new version</code></pre>
   <table class="t small">
     <tr><th>Pattern</th><th>The caller</th><th>At Rifd</th><th>What matters</th></tr>
     <tr class="hl"><td>Online</td><td>waits for the answer</td><td>Farz triages a claim as it is filed</td><td>latency, availability</td></tr>
-    <tr><td>Batch</td><td>reads the results later</td><td>every night, re-score open claims for the weekly review</td><td>throughput, cost, completeness</td></tr>
-    <tr><td>Streaming</td><td>an event arrives, a result is published</td><td>score each claim update from the claims system's event queue</td><td>ordering, back-pressure, duplicates</td></tr>
-    <tr><td>Asynchronous</td><td>submits a job, collects the result later</td><td>compare a portfolio of 5,000 claims with past claims</td><td>a job id, a queue, a result store</td></tr>
+    <tr><td>Batch</td><td>reads the results later</td><td>re-score open claims every night</td><td>throughput, cost, completeness</td></tr>
+    <tr><td>Streaming</td><td>an event arrives, a result is published</td><td>score each claim update as an event</td><td>ordering, back-pressure, duplicates</td></tr>
+    <tr><td>Asynchronous</td><td>submits a job, collects the result later</td><td>compare 5,000 claims with past claims</td><td>a job id, a queue, a result store</td></tr>
   </table>
   <aside class="notes"><p>Farz is online: the claims system calls it while a person waits. The same artefact can serve all four; the service around it differs. Asynchronous sits between online and batch: one caller asks for one piece of work that takes minutes, at a time of its choosing, and must not hold a connection open while it runs. Ask the room for one use case of each in their own work.</p></aside>
 </section>
@@ -322,8 +321,8 @@ register farz with a new version</code></pre>
     <div class="step c-coral"><b>4 · Collect</b><code>GET /v1/similar-jobs/{id}</code> says pending, done or failed</div>
   </div>
   <ul class="bullets small mt">
-    <li>A request held open for 4 minutes meets a 60-second gateway timeout first, and the work is lost</li>
-    <li>Queue depth says how far behind the workers are: the signal to add workers</li>
+    <li>A request held open 4 minutes meets a 60-second gateway timeout first</li>
+    <li>Queue depth says how far behind the workers are</li>
   </ul>
   <aside class="notes"><p>Shabih's portfolio comparison is the example: an adjuster asks for the five nearest past claims of each of 5,000 open claims, about four minutes of work. Held open as one request, it fails at the first proxy with a shorter timeout, and a retry starts the work again. With a job id the work is done once, the result is kept in a store for a stated time, and the caller polls the status address or is called back. The result store holds claim ids only, under the same personal data rules as the service. Managed platforms offer the same shape, often called asynchronous inference. The queue and its behaviour when a dependency is down, and the status codes, are AE-204's integration topics; here the point is the deployment shape: a front end that accepts, a queue, workers that scale on queue depth, and a store for results.</p></aside>
 </section>
@@ -338,7 +337,7 @@ register farz with a new version</code></pre>
 | member            | object  | never sent to the model,
                                 never logged            |</code></pre>
     <ul class="bullets small">
-      <li>Agreed with the claims system's team: they build against it while you build the service</li>
+      <li>Agreed with the claims system's team, who build against it in parallel</li>
       <li>Every rule becomes a test in <code>tests/test_contract.py</code></li>
       <li>A change that breaks a caller is a new major version of the path</li>
     </ul>

@@ -14,7 +14,7 @@
   <div class="cols cols-2">
     <ul class="bullets">
       <li>Each <code>RUN</code>, <code>COPY</code> and <code>ADD</code> line adds a <b>layer</b>: the files it changed</li>
-      <li><code>ENV</code>, <code>USER</code>, <code>CMD</code> and <code>EXPOSE</code> only change the <b>configuration</b>, which anyone who pulls the image can read</li>
+      <li><code>ENV</code>, <code>USER</code>, <code>CMD</code> and <code>EXPOSE</code> change only the <b>configuration</b>, readable by anyone who pulls it</li>
       <li>A container is the image plus a thin writable layer that dies with it</li>
     </ul>
     <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">One image, <code>rifd/claims:1.0.0</code>, serves Farz and Shabih; <code>RIFD_SERVICE</code> picks one.</p></div>
@@ -121,7 +121,7 @@ TAG     DIGEST
   <div class="flow">
     <div class="step c-navy"><b>1 · Build once</b>record the digest</div>
     <div class="arrow">→</div>
-    <div class="step c-teal"><b>2 · Evaluate it</b>tests and reference predictions on that digest</div>
+    <div class="step c-teal"><b>2 · Evaluate it</b>tests and reference predictions</div>
     <div class="arrow">→</div>
     <div class="step c-purple"><b>3 · Release it</b>the manifest and the release log name the digest</div>
     <div class="arrow">→</div>
@@ -235,14 +235,13 @@ lookup_key: str = field(default_factory=lambda: _secret("RIFD_LOOKUP_KEY"))</cod
   <table class="t small">
     <tr><th>Farz 1.1.0</th><th>Staging</th><th>Production</th></tr>
     <tr><td>Image</td><td><code>rifd/claims@sha256:4c1d…</code></td><td><code>rifd/claims@sha256:4c1d…</code></td></tr>
-    <tr><td><code>RIFD_MODEL_DIR</code></td><td><code>/app/models/farz-1.1.0</code></td><td><code>/app/models/farz-1.1.0</code></td></tr>
-    <tr class="hl"><td><code>RIFD_LOOKUP_MS</code>: the policy system</td><td>5: a stub</td><td>120: the real system</td></tr>
+    <tr class="hl"><td><code>RIFD_LOOKUP_MS</code></td><td>5: a stub</td><td>120: the policy system</td></tr>
     <tr><td>Replicas</td><td>1</td><td>3</td></tr>
-    <tr><td>Lookup key</td><td>a test key</td><td>a Secret only production can read</td></tr>
+    <tr><td>Lookup key</td><td>a test key</td><td>production's Secret</td></tr>
   </table>
   <ul class="bullets small mt">
-    <li>Same image, same model: staging's fast stub hides production's 120 ms wait</li>
-    <li>Write down every difference and its reason: there, staging cannot speak for production</li>
+    <li>Same image: staging's stub hides production's 120 ms wait</li>
+    <li>Each difference is a place where staging cannot speak for production</li>
   </ul>
   <aside class="notes"><p>The table is an illustration built on the kit's real setting: <code>RIFD_LOOKUP_MS</code> sets how long the simulated policy lookup takes, 120 ms by default, as Day 3's trace shows. Some differences are right and must stay: keys, replica counts, the data each environment may hold. Others are accidents: a stub that answers far faster than the real system, a feature switch left on, a log level. The fix is not identical environments, which is rarely possible, but a short, reviewed list of differences kept in the repository, with each manifest generated from one base and a small file per environment. Ask: which difference in your own staging has fooled you?</p></aside>
 </section>
@@ -257,8 +256,8 @@ review  Up 3 days
 $ docker compose exec review printenv REVIEW_HOLD_SCORE
 0.65</code></pre>
   <ul class="bullets small mt">
-    <li>The hour after the edit: <b>22.6%</b> of 1,840 claims held; at 0.80 it would be <b>5.7%</b></li>
-    <li>The container is older than the edit: the value was <b>bound at start</b> and never read again</li>
+    <li>The hour after: <b>22.6%</b> of 1,840 claims held; at 0.80 it would be <b>5.7%</b></li>
+    <li>The container is older than the edit: the value was <b>bound at start</b></li>
     <li>Fix: recreate the container, then confirm <code>printenv</code> and the held share</li>
   </ul>
   <aside class="notes"><p>The fraud-review service reads <code>review.env</code> through <code>env_file</code> in its Compose file. Read the three lines in order: what changed and how long ago, how long the container has run, what the process sees. Up 3 days against an edit 40 minutes ago settles it without opening any code. Ask the room what <code>docker compose restart review</code> would have changed: nothing, the same container keeps its environment. The shares come from <code>labs/_tools/config_binding_example.py</code>, which draws a seeded hour of 1,840 review scores. Lab 2.2's check-yourself question asks the same of Farz.</p><p>This is a recall of AE-204's integration topic, configuration bound at start against configuration read at run time; the deployment point is the last bullet. A variable set when the container is created is read once; a field of a settings object built at start is read once; only a mounted file that the code opens again on each request changes without a restart. The Compose documentation warns that changed environment variables are not applied by <code>docker compose restart</code>; on a cluster, ConfigMaps consumed as environment variables "are not updated automatically and require a pod restart". Sources: Kubernetes, ConfigMaps; Docker Docs, docker compose restart.</p></aside>
@@ -268,14 +267,14 @@ $ docker compose exec review printenv REVIEW_HOLD_SCORE
   <div class="kicker">Checkpoint</div>
   <h2>Which finding do you fix first?</h2>
   <div class="quiz" data-type="single" data-lo="LO4">
-    <p class="lead">A scan of the fraud-review image reports: high, in the HTTP parser, fixed in the next version; critical, in an image library the service never imports, no fix; medium, in the base image, fixed by a newer base. Where do you start?</p>
+    <p class="lead">A scan of the fraud-review image reports: high, in the HTTP parser, fixed in the next version; critical, in an image library never imported, no fix; medium, in the base image, fixed by a newer base. Where do you start?</p>
     <div class="opts">
       <div class="opt" data-why="Severity alone ignores that there is no fix and the code is never reached">The critical one, because it is critical</div>
-      <div class="opt" data-why="The newer base is a fix in reach, but a reachable high finding matters more than a medium one">The medium one, because a new base is the easiest change</div>
+      <div class="opt" data-why="A reachable high finding matters more than a medium one">The medium one, because a new base is the easiest change</div>
       <div class="opt" data-why="Suppressing hides findings without changing what runs">Suppress all three and scan again next quarter</div>
       <div class="opt" data-ok>The high one in the HTTP parser: it is reachable by every request and has a fix</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Start with what an attacker can reach and you can fix; record the unfixable one with its reason, and take the new base next.</div>
+    <div class="callout tip why"><b>Why.</b> Start with what an attacker can reach and you can fix; record the unfixable one, and take the new base next.</div>
   </div>
   <aside class="notes"><p>Answer: D. Then ask what to write about the critical one: the advisory, why it is not reachable (the library is never imported), and the date to look again. Better still, remove the library if nothing uses it.</p></aside>
 </section>
@@ -311,11 +310,11 @@ k8s/shabih.yaml     Deployment and Service
 monitoring/         dashboard and alert rules</code></pre>
     <ul class="bullets small">
       <li>A change is a reviewed commit; a pipeline applies it with <code>kubectl apply -f k8s/</code></li>
-      <li>The same files rebuild everything after a loss, or a second environment</li>
+      <li>The same files rebuild everything after a loss</li>
       <li>Cloud networks, clusters and buckets: OpenTofu or Terraform do the same</li>
     </ul>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> A night fix made with <code>kubectl edit</code> is undone by the next apply from the repository, and nobody reviewed it.</div>
+  <div class="callout warn mt"><b>What goes wrong.</b> A night fix with <code>kubectl edit</code> is unreviewed, and the next apply undoes it.</div>
   <aside class="notes"><p>Declarative management is the Kubernetes term: the files describe the wanted state and <code>kubectl apply</code> makes the cluster match them. The habit that makes it work is that the files are the only way in: a change made by hand on the cluster is drift, and the next apply removes it, or worse, keeps a difference nobody can see in the repository. <code>kubectl diff -f k8s/</code> shows what an apply would change before it runs. Ask: if the laptop cluster were deleted now, how long would it take to rebuild it? With these files, one command per file. Sources: Kubernetes, Declarative management of Kubernetes objects using configuration files; OpenTofu documentation.</p></aside>
 </section>
 
@@ -400,11 +399,11 @@ monitoring/         dashboard and alert rules</code></pre>
     <tr><th>restartPolicy</th><th>Restarts the container</th><th>Used for</th></tr>
     <tr class="hl"><td>Always: the only value a Deployment allows</td><td>after any exit</td><td>services such as Farz</td></tr>
     <tr><td>OnFailure</td><td>only after an exit with an error</td><td>Jobs, such as a nightly batch</td></tr>
-    <tr><td>Never</td><td>never</td><td>a one-off task whose failure someone must read</td></tr>
+    <tr><td>Never</td><td>never</td><td>a one-off task to inspect</td></tr>
   </table>
   <ul class="bullets small mt">
     <li>Each restart waits longer: 10 s, 20 s, 40 s, up to 5 minutes: CrashLoopBackOff</li>
-    <li>A restarting pod serves nothing until ready again: about 20 s for Farz</li>
+    <li>A restarting Farz pod serves nothing for about 20 s</li>
     <li>One spare replica keeps the objective while one pod is down</li>
   </ul>
   <aside class="notes"><p>From the Kubernetes pod lifecycle documentation: restartPolicy is Always, OnFailure or Never, Always by default; the kubelet restarts exited containers with an exponential back-off of 10 s, 20 s, 40 s and so on, capped at 300 s, and resets it after 10 minutes without a problem. Some clusters enable feature gates that shorten these delays; the shape is the same. A restart is not a fix: a container killed for memory comes back with the same limit and is killed again. Ask: three pods, each OOMKilled about every 15 minutes at peak; what does the caller feel? Short gaps in capacity, and the objective breaks whenever two pods are down at once. Autoscaling, which changes the number of replicas from a metric, is AE-307's subject; here the number is fixed and chosen from the Day 3 sizing. Sources: Kubernetes, Pod lifecycle; Kubernetes, Deployments.</p></aside>
@@ -416,7 +415,7 @@ monitoring/         dashboard and alert rules</code></pre>
   <div class="cols cols-2">
     <ul class="bullets small">
       <li>The national <b>Data Classification Policy</b> has four levels: Top Secret, Secret, Restricted, Public</li>
-      <li>Claims with names, national ids and health details: Rifd classifies them <b>Restricted</b> and keeps them in the Kingdom</li>
+      <li>Claims with personal and health details: Rifd classifies them <b>Restricted</b> and keeps them in the Kingdom</li>
       <li>A copy abroad is a <b>transfer</b> under the Personal Data Protection Law</li>
     </ul>
     <div class="card c-amber tint"><h4>The lab's table</h4><p class="small mb0">For each service: what it holds, its level, where it may run, and who signs.</p></div>
@@ -522,7 +521,7 @@ monitoring/         dashboard and alert rules</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>How should Shabih 1.1.0 be deployed?</h2>
   <div class="quiz" data-type="single" data-lo="LO3">
-    <p class="lead">Shabih 1.1.0 is trained with a newer scikit-learn than the one Farz 1.0.0 was saved with. Shabih's searches peak in the afternoon; new claims for Farz arrive all day. The team wants to keep one image and one pod for both models. What do you advise?</p>
+    <p class="lead">Shabih 1.1.0 is trained with a newer scikit-learn than Farz 1.0.0. Shabih peaks in the afternoon; Farz's claims arrive all day. The team wants one image and one pod for both. What do you advise?</p>
     <div class="opts">
       <div class="opt" data-why="One pod ties two release cycles and two scaling patterns together, and the libraries still conflict">One pod with both models: fewer things to run</div>
       <div class="opt" data-why="One Python environment holds one version of a package">One image with both scikit-learn versions installed</div>
