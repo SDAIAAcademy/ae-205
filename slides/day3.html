@@ -17,7 +17,7 @@
     <div class="card c-navy"><h4>Duration</h4><p class="small mb0">How long requests took, as a distribution: percentiles, not an average.</p></div>
   </div>
   <div class="callout tip mt"><b>A model adds a fourth.</b> What it predicted: the share of each label, by version.</div>
-  <aside class="notes"><p>This is the RED method (rate, errors, duration), a reduction of Google's four golden signals, which add saturation. Saturation comes in session 4 with sizing. The fourth metric is the one an ordinary web service does not have: a model can answer fast, with status 200, and be wrong for everyone.</p></aside>
+  <aside class="notes"><p>This is the RED method (rate, errors, duration), a reduction of Google's four golden signals, which add saturation. Saturation follows later in this session. The fourth metric is the one an ordinary web service does not have: a model can answer fast, with status 200, and be wrong for everyone.</p></aside>
 </section>
 
 <section class="slide" id="metric-types" data-lo="LO5">
@@ -62,6 +62,19 @@
   <aside class="notes"><p>The function assumes observations are spread evenly inside a bucket and interpolates. That is why the course's buckets are dense around 150 ms, where the latency objective is judged: <code>(0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.5, 1, 2.5)</code>. The stretch of lab 3.1 moves them and watches the estimate move.</p></aside>
 </section>
 
+<section class="slide" id="sli-slo" data-lo="LO5 LO6">
+  <div class="kicker">Indicator and objective</div>
+  <h2>An SLI counts the good requests; an SLO says what share must be good</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal flat"><h4>SLI: service level indicator</h4><p class="small mb0">Good requests divided by valid requests. For Farz: triage requests answered within 150 ms, divided by all triage requests.</p></div>
+    <div class="card c-navy flat"><h4>SLO: service level objective</h4><p class="small mb0">The target for the SLI: at least 95% within 150 ms at the peak, as the caller measures it. It is the head of claims operations' objective, written as a ratio.</p></div>
+  </div>
+  <pre class="code s mt" data-file="PromQL: the SLI over 5 minutes"><code class="language-text">sum(rate(rifd_request_duration_seconds_bucket{route="/v1/triage",le="0.15"}[5m]))
+  / sum(rate(rifd_request_duration_seconds_count{route="/v1/triage"}[5m]))</code></pre>
+  <div class="callout tip mt"><b>The bucket at 0.15 s is the SLI.</b> That is why Farz has a bucket boundary exactly at the objective.</div>
+  <aside class="notes"><p>"95th percentile at or under 150 ms" and "at least 95% of requests within 150 ms" say the same thing; the ratio form is easier to compute, to add across replicas and to alert on. Read the query: requests in the bucket up to 0.15 s, divided by all requests. If it reads 0.942, the objective is missed: 5.8% of requests were slower than 150 ms, more than the 5% allowed. A service also measures its own SLI from the inside, which leaves out the network and any queue in front of it; session 3 measures from the caller's side. AE-403 takes the SLO further: the error budget it leaves and the policies that spend it. Sources: Google, Site Reliability Engineering, chapter Service Level Objectives.</p></aside>
+</section>
+
 <section class="slide" id="prediction-panel" data-lo="LO5">
   <div class="kicker">The model's own signal</div>
   <h2>The share of each label is the first sign that something changed</h2>
@@ -72,6 +85,17 @@
   </div>
   <p class="small mt">The panel <code>sum by (version, label) (rate(rifd_predictions_total[1m]))</code> shows these shares live, per version. A canary whose shares differ by more than 10 points breaks one of the rollback criteria on Day 4.</p>
   <aside class="notes"><p>Shares of the labels in the 50,000 generated claims (fast track 36.6%, standard 47.2%, investigate 16.3%). Farz's own predictions on week 1 were 35% fast track, 45% standard and 20% investigate: a model does not reproduce the shares exactly, so the dashboard compares the model with itself over time and across versions.</p></aside>
+</section>
+
+<section class="slide" id="saturation" data-lo="LO5 LO6">
+  <div class="kicker">The fourth signal</div>
+  <h2>Saturation says how full the service is: utilisation and the queue</h2>
+  <div class="cols cols-2">
+    <div class="card c-amber flat"><h4>Utilisation</h4><p class="small mb0">The share of its processor or memory that a replica uses, against what it may use. Near 100%, each extra request waits for a turn.</p></div>
+    <div class="card c-coral flat"><h4>Queue depth</h4><p class="small mb0">Requests accepted but not yet being worked on. When it keeps growing, requests arrive faster than the replicas can serve them.</p></div>
+  </div>
+  <div class="callout tip mt"><b>Saturation warns first.</b> The queue grows before the 95th percentile breaks the objective, and it says the cause is capacity, not the model.</div>
+  <aside class="notes"><p>Saturation is the fourth of the golden signals in Google's SRE book: latency, traffic, errors and saturation. Farz's own metrics do not yet include it; on a cluster the container metrics give each pod's processor and memory use against its limit, and a gauge of requests in flight, or the length of a job queue for an asynchronous endpoint, gives the queue. Session 4 uses both to tell a capacity problem from a model problem. Ask: Farz is at 60% processor, yet its 95th percentile is high. What else could be full? The connection pool to the policy system: a queue that the processor graph cannot see. Sources: Google, Site Reliability Engineering, chapter Monitoring Distributed Systems.</p></aside>
 </section>
 
 <section class="slide" id="dashboard-as-code" data-lo="LO5">
@@ -153,6 +177,37 @@
   <aside class="notes"><p>The same rule applies to traces: no claim content in span attributes, only the request id. The test is what lets the dashboards and metrics go to the monitoring service: the data protection officer signs the placement on condition that it passes in every build.</p></aside>
 </section>
 
+<section class="slide" id="capture-log" data-lo="LO5">
+  <div class="kicker">Capture at the endpoint</div>
+  <h2>A capture log keeps what the model saw and said, sampled and without personal data</h2>
+  <pre class="code s" data-file="capture record (illustration)"><code class="language-json">{"request_id": "bf97fe2e0dc94165", "claim_id": "CLM-050017",
+ "model": "farz", "version": "1.1.0", "image": "sha256:4c1d…",
+ "features": {"line": "health", "amount_sar": 18400, "channel": "app", …},
+ "label": "investigate", "p_investigate": 0.41}</code></pre>
+  <ul class="bullets small mt">
+    <li>Written at the endpoint after validation: the inputs the model really received, never the member block or the description</li>
+    <li>Sampled by a hash of the claim id, for example 1 claim in 10, and kept for a stated time</li>
+    <li>The claim id joins a record to its label when the label arrives</li>
+  </ul>
+  <aside class="notes"><p>The request log answers "was the service healthy?"; the capture answers "what did the model see and decide?". It is the same minimisation rule as the logs: the features after <code>model_view()</code>, the version and the image digest, the label and the probability, and nothing the model did not need. Sampling by a hash, like the canary router, keeps a claim either always in or always out. At Farz's peak of 200 a second, 1 in 10 is 20 records a second: size the store and its retention from the daily total, not from the peak. Managed serving platforms offer the same feature, often called data capture. The capture holds Restricted data under Rifd's rules, so it lives on the in-Kingdom side of Day 2's placement table.</p></aside>
+</section>
+
+<section class="slide" id="capture-uses" data-lo="LO5 LO7">
+  <div class="kicker">What the capture is for</div>
+  <h2>Drift checks, label joins and the next training set all start from the capture</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>Endpoint</b>one record per sampled claim</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>Capture store</b>in the Kingdom, kept 90 days</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>Drift check</b>Day 4: inputs this week against training</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Labels joined</b>weeks later, by claim id</div>
+  </div>
+  <div class="callout warn mt"><b>What goes wrong.</b> Without a capture, a drift check runs on what someone believes the traffic was. A request log holds status and time, not features.</div>
+  <aside class="notes"><p>The 90 days are Rifd's rule in the case study, chosen to cover the two weeks before labels arrive and a quarter of comparison; retention is a decision the data protection officer signs, not a technical default. Day 4's lab replays four weeks of claims from files: in production those weeks would come from this store. AE-305 builds on it: training and serving skew, delayed labels and retraining all need the same records.</p></aside>
+</section>
+
 <section class="slide" id="spans" data-lo="LO5">
   <div class="kicker">Traces</div>
   <h2>A trace is one request; each span is one step inside it</h2>
@@ -217,7 +272,7 @@
     <div class="stat center"><div class="big">200 / s</div><div class="lbl">the peak after a sandstorm or a flood</div></div>
     <div class="stat center"><div class="big">1%</div><div class="lbl">most errors allowed</div></div>
   </div>
-  <p class="small mt">Written in <code>../data/objective.json</code> by the owner of the service, before anyone measured anything.</p>
+  <p class="small mt">Written in <code>../data/objective.json</code> by the owner of the service, before anyone measured anything. As an SLO: at least 95% of requests within 150 ms.</p>
   <aside class="notes"><p>The objective belongs to the business, not to the engineers: the head of claims operations decided what a claims handler can wait for at the worst hour. "Measured by the caller" matters: the service's own histogram leaves out the network and the queue in front of it, so the load test measures from outside.</p></aside>
 </section>
 
@@ -318,6 +373,21 @@
   <aside class="notes"><p>Worked example with the quiet-run capacity: ceil(200 / 112) = 2, plus one spare: 3 replicas of one worker. Headroom and spares are Rifd's choices in the case study, written in the lab, not universal numbers. Ask: what would you change if the peak lasted only ten minutes a month?</p></aside>
 </section>
 
+<section class="slide" id="saturation-or-model" data-lo="LO5 LO6">
+  <div class="kicker">Reading a slow hour</div>
+  <h2>Slow and saturated is a capacity problem; fast and wrong is a model problem</h2>
+  <table class="t small">
+    <tr><th>Signal</th><th>Saturation</th><th>Model problem</th></tr>
+    <tr><td>95th percentile</td><td>rises with the rate</td><td>as usual</td></tr>
+    <tr class="hl"><td>Processor use, queue depth</td><td>near 100%, growing</td><td>as usual</td></tr>
+    <tr><td>Errors</td><td>timeouts and 503 at the peak</td><td>as usual</td></tr>
+    <tr><td>Label shares</td><td>as usual</td><td>moved</td></tr>
+    <tr><td>First action</td><td>add replicas, then check the sizing</td><td>compare inputs and versions; hold or roll back</td></tr>
+  </table>
+  <div class="callout warn mt"><b>What goes wrong.</b> Retraining does not empty a full queue, and more replicas do not fix a wrong decision rule.</div>
+  <aside class="notes"><p>The two columns are the two halves of the dashboard: the RED and saturation panels, and the prediction panel. A real hour can show both, for example a release that is slower and also sends more claims to investigation; then the release is the first suspect, and Day 4's rollback criteria decide. Ask the room to read one row each and say which column a 30-minute slowdown with 97% processor use and steady label shares belongs to: saturation.</p></aside>
+</section>
+
 <section class="slide" id="cost-per-1000" data-lo="LO6">
   <div class="kicker">The price of a prediction</div>
   <h2>Cost per 1,000 predictions makes two configurations comparable</h2>
@@ -334,6 +404,20 @@
     </div>
   </div>
   <aside class="notes"><p>The prices are invented for the course and labelled so in the data. The sheet prices what a replica reserves (its CPU and memory requests), not what it happens to use, which is how the quote Rifd was given works. The arithmetic is the point: cost per hour divided by thousands of predictions per hour. Participants compute it for their own configurations in the lab.</p></aside>
+</section>
+
+<section class="slide" id="screen-then-cost" data-lo="LO6">
+  <div class="kicker">Choosing a configuration</div>
+  <h2>First drop every configuration that misses the objective; then compare cost</h2>
+  <table class="t small">
+    <tr><th>At 200 a second</th><th class="num">p95</th><th class="num">SAR an hour</th><th class="num">SAR per 1,000</th><th>Verdict</th></tr>
+    <tr><td>A · 2 replicas, 1 worker</td><td class="num">410 ms</td><td class="num">0.393</td><td class="num">0.00055</td><td>misses: out</td></tr>
+    <tr class="hl"><td>B · 3 replicas, 1 worker</td><td class="num">131 ms</td><td class="num">0.589</td><td class="num">0.00082</td><td>chosen</td></tr>
+    <tr><td>C · 2 replicas, 2 workers</td><td class="num">128 ms</td><td class="num">0.785</td><td class="num">0.00109</td><td>meets, costs more</td></tr>
+    <tr><td>D · 1 GPU replica</td><td class="num">125 ms</td><td class="num">7.40</td><td class="num">0.0103</td><td>meets, costs most</td></tr>
+  </table>
+  <div class="callout tip mt"><b>The objective is a filter, not a weight.</b> A cheap configuration that misses it is not a saving; it is a broken promise.</div>
+  <aside class="notes"><p>The 95th percentiles are an illustration; the prices are Rifd's sheet: one worker with 1 vCPU and 0.25 GiB costs 0.19625 SAR an hour, so A is 2 × 0.19625 = 0.3925, B 0.589, C 0.785, and D the graphics processor alone, 7.40. Per 1,000: the hourly cost divided by 720, the thousands of predictions in an hour at 200 a second. <code>tools/sizing.py</code> does the same in lab 3.4: a configuration with no measured rate within the objective is set aside before any cost is compared. Ask: the finance team prefers A because it halves the bill. What do you answer? That A breaks the objective at the peak, which the head of claims operations owns; the choice between B and A is hers to make knowingly, not a sizing default.</p></aside>
 </section>
 
 <section class="slide" id="cpu-or-gpu" data-lo="LO6">
@@ -374,9 +458,9 @@
   <div class="kicker">Day 3 · wrap-up</div>
   <h2>Three things to keep from today</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Measure what callers feel</h4><p class="small mb0">Rate, errors, a latency histogram with buckets near the objective, and the label shares.</p></div>
-    <div class="card c-cyan"><h4>Never write what you must protect</h4><p class="small mb0">Log fields, not bodies; redact as a last defence; test it. Traces find the slow step.</p></div>
-    <div class="card c-coral"><h4>Size from a realistic open load</h4><p class="small mb0">Find the knee, plan below it with headroom and a spare, and price it per 1,000.</p></div>
+    <div class="card c-teal"><h4>Measure what callers feel</h4><p class="small mb0">Rate, errors, latency, saturation and label shares; the SLI is the share of good requests.</p></div>
+    <div class="card c-cyan"><h4>Never write what you must protect</h4><p class="small mb0">Log fields, not bodies; capture features, sampled and redacted; traces find the slow step.</p></div>
+    <div class="card c-coral"><h4>Size from a realistic open load</h4><p class="small mb0">Find the knee, screen by the objective, then add headroom and a spare and compare cost.</p></div>
   </div>
   <aside class="notes"><p>Ask each participant which of their own services has a written latency objective. Tomorrow two new versions of Farz are released as canaries: one is judged against written criteria, one is rolled back on evidence, and four weeks of claims show drift.</p></aside>
 </section>

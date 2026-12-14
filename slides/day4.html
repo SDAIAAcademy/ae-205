@@ -119,6 +119,19 @@
   <aside class="notes"><p>SDAIA's AI Ethics Principles ask that responsibility for an AI system's outcomes is assigned to people; a runbook that names the head of claims operations does that for this decision. The order on the slide is the order of lab 4.2, where the check measures the seconds between the start of the release and share 0.</p></aside>
 </section>
 
+<section class="slide" id="rollback-by-digest" data-lo="LO7 LO4">
+  <div class="kicker">What a rollback deploys</div>
+  <h2>A rollback brings back the recorded version; it never rebuilds it</h2>
+  <pre class="code s" data-file="release log (excerpt)"><code class="language-text">release 14   farz 1.2.0   image sha256:9fe1…   canary 10%
+rollback 14  canary share 0 after 40 s; farz 1.1.0 keeps serving, image sha256:4c1d…</code></pre>
+  <ul class="bullets small mt">
+    <li>During a canary, the rollback is a weight: set the canary's share to 0, as in lab 4.2</li>
+    <li>After a full rollout, it is the previous manifest from the repository: the old digest, applied again</li>
+    <li>Rebuilding "the old version" from its tag gives a new image that nobody has evaluated</li>
+  </ul>
+  <aside class="notes"><p>This joins three ideas of the week: the model version from the registry (Day 1), the image digest and the manifests kept as code (Day 2), and the release log of this session. Because the previous manifest names a digest, rolling back is applying a file that already passed its checks; with <code>kubectl rollout undo</code> the cluster can also return to the previous pod template, but the repository must then be brought back too, or the next apply undoes the rollback. When the cause is unknown, rolling back is the first move; AE-204 discusses when fixing forward is the better choice.</p></aside>
+</section>
+
 <section class="slide" id="faulty-release" data-lo="LO7">
   <div class="kicker">Lab 4.2</div>
   <h2>Farz 1.2.0 answers fast, without errors, and sends too many claims to investigate</h2>
@@ -150,6 +163,7 @@
     <tr><td>Canary requests judged, error ratio, p95, label shares</td><td><code>runs/compare.json</code></td></tr>
     <tr><td>Seconds from the release to share 0, and the reason</td><td><code>runs/router_events.jsonl</code></td></tr>
     <tr><td>Every answer after the rollback came from 1.1.0</td><td><code>runs/after_rollback.jsonl</code></td></tr>
+    <tr><td>Image digest of each version</td><td>the release log and the pods' status</td></tr>
     <tr class="hl"><td>Cause, decided by, accountable</td><td>the metadata diff, and the runbook</td></tr>
   </table>
   <aside class="notes"><p>Each row names a file, so the entry can be checked rather than believed. The capstone asks for one recorded canary and one recorded rollback with the same evidence.</p></aside>
@@ -230,9 +244,26 @@
   <aside class="notes"><p>From <code>tools/drift.py --by line</code> in the course's run; week 3 had motor amounts at 0.353. The planted change multiplied motor amounts by 1.6 from week 3. Channel shifted in every line (0.23 to 0.30 in week 4), which is why it also shows pooled.</p></aside>
 </section>
 
+<section class="slide" id="concept-drift-hidden" data-lo="LO7">
+  <div class="kicker">Concept drift</div>
+  <h2>Concept drift can hide behind inputs that look stable</h2>
+  <table class="t small">
+    <tr><th>Illustration</th><th class="num">Largest PSI of any feature</th><th class="num">Agreement with the labels</th></tr>
+    <tr><td>Week 9</td><td class="num">0.04</td><td class="num">74%</td></tr>
+    <tr><td>Week 10</td><td class="num">0.05</td><td class="num">72%</td></tr>
+    <tr class="hl"><td>Week 11</td><td class="num">0.04</td><td class="num">66%</td></tr>
+    <tr class="hl"><td>Week 12</td><td class="num">0.05</td><td class="num">61%</td></tr>
+  </table>
+  <ul class="bullets small mt">
+    <li>Every input is stable, but the right answer changed: a new pattern of staged motor accidents looks like ordinary claims</li>
+    <li>A drift check on inputs cannot see it. Only the agreement with labels, week by week, shows it</li>
+  </ul>
+  <aside class="notes"><p>An invented example, not from the lab: the replay of lab 4.3 plants data drift only. It shows why the two kinds of drift need two kinds of evidence. Data drift is visible the day the inputs move and needs no labels; concept drift needs labels, so it is seen only after they arrive, two weeks late at Rifd. The two can also come together, or data drift can come with no harm at all, as the rising investigate share in the lab may be. AE-305 builds on this first check: training and serving skew, monitoring with delayed labels, mix shift and alerting.</p></aside>
+</section>
+
 <section class="slide" id="what-labels-say" data-lo="LO7">
   <div class="kicker">What Rifd can conclude</div>
-  <h2>The predictions moved at once; whether they are wrong waits for labels</h2>
+  <h2>At Rifd, data drift showed at once; concept drift waits for the labels</h2>
   <table class="t small">
     <tr><th>Week</th><th>Investigate share of Farz 1.0.0</th><th>Agreement with delayed labels</th></tr>
     <tr><td>1</td><td>20%</td><td>73.0%</td></tr>
@@ -240,8 +271,8 @@
     <tr class="hl"><td>3</td><td>26%</td><td>not yet known</td></tr>
     <tr class="hl"><td>4</td><td>26%</td><td>not yet known</td></tr>
   </table>
-  <div class="callout tip mt"><b>The retraining trigger.</b> Drift in the inputs starts a closer watch; agreement with the labels falling below an agreed level starts a retraining.</div>
-  <aside class="notes"><p>From the course's replay of the four weeks through Farz 1.0.0. The rise in investigations follows the inputs (larger motor amounts) and may be right: bigger claims may deserve a look. That is the honest report: data drift is certain, its effect on accuracy is unknown for two more weeks, and the retraining trigger is agreement falling once the labels arrive.</p></aside>
+  <div class="callout tip mt"><b>Say what each kind of evidence shows.</b> Input drift is certain now; whether Farz is wrong in weeks 3 and 4 is unknown until their labels arrive.</div>
+  <aside class="notes"><p>From the course's replay of the four weeks through Farz 1.0.0. The rise in investigations follows the inputs (larger motor amounts) and may be right: bigger claims may deserve a look. That is the honest report: data drift is certain, concept drift and the effect on accuracy are unknown for two more weeks. What to do with labels that arrive late, and when to retrain, is AE-305's subject.</p></aside>
 </section>
 
 <section class="slide" id="check-drift" data-lo="LO7">
@@ -357,9 +388,9 @@
   <div class="cols cols-3">
     <div class="card c-teal"><h4>Release on evidence</h4><p class="small mb0">A canary against written criteria, compared like with like, and a log entry with its files.</p></div>
     <div class="card c-cyan"><h4>Roll back first</h4><p class="small mb0">A named person is accountable; the criteria let the person on call act at once.</p></div>
-    <div class="card c-coral"><h4>Watch inputs, wait for labels</h4><p class="small mb0">Drift by segment, significant is not large, and alerts tested before they page.</p></div>
+    <div class="card c-coral"><h4>Two drifts, two kinds of evidence</h4><p class="small mb0">Inputs show data drift now; labels show concept drift later; alerts are tested before they page.</p></div>
   </div>
-  <aside class="notes"><p>Ask each participant which of the three their team would adopt first. Retraining pipelines and online evaluation, which today only named as triggers, are the subject of AE-305. Tomorrow is the capstone: build, defend, and recover from the fault the assessor injects.</p></aside>
+  <aside class="notes"><p>Ask each participant which of the three their team would adopt first. Retraining pipelines, delayed labels and alerting policy are the subject of AE-305. Tomorrow is the capstone: build, defend, and recover from the fault the assessor injects.</p></aside>
 </section>
 
 <section class="slide dark" id="next" data-lo="LO1">
