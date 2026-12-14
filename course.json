@@ -3,14 +3,14 @@
   "engine": "1",
   "id": "ae-205",
   "code": "AE-205",
-  "version": "2027.2.0",
+  "version": "2027.3.0",
   "lang": "en",
   "title": {
     "en": "Deploying AI Services: Containers, Serving and Monitoring",
     "ar": "نشر خدمات الذكاء الاصطناعي: الحاويات وتقديم النماذج والمراقبة"
   },
   "tagline": "Take a trained model from a notebook to a versioned, containerised, monitored service, size it against a latency objective, and release and roll it back on evidence",
-  "description": "Participants take two trained models from a notebook to a monitored service. For a fictional mutual insurer they package a claims-triage classifier and a similar-claims embedding model with pinned dependencies, register model versions, serve them behind a versioned API with input validation, build and scan a container image, run it on a single-node local cluster with health checks, add metrics, structured logs and traces, load-test and size the service, release a new version by canary and roll it back, and detect drift in a replayed stream of claims.",
+  "description": "Participants take two trained models from a notebook to a monitored service. For a fictional mutual insurer they package a claims-triage classifier and a similar-claims embedding model with pinned dependencies, register model versions with their files in an artifact store, serve them behind a versioned API with input validation and choose online, batch, streaming or asynchronous serving, build, scan and pin a container image by digest, run it on a single-node local cluster from manifests kept as code with health checks, restart and rolling-update settings, add metrics, an SLI and SLO, saturation signals, structured logs, a capture log and traces, load-test and size the service, release a new version by canary and roll it back, and tell data drift from concept drift in a replayed stream of claims.",
   "track": "ai-engineering",
   "level": 200,
   "badge": {
@@ -21,6 +21,7 @@
   "prerequisites": [
     "FN-102 Command Line, Git and Reproducible Projects",
     "AE-201 Machine Learning Foundations and Model Evaluation",
+    "AE-204 Software Engineering and Integration for AI Services",
     "Runs commands in a Linux shell",
     "Has trained a model and saved it to a file"
   ],
@@ -43,31 +44,31 @@
     },
     {
       "id": "LO3",
-      "text": "Implement a versioned prediction API with input validation, typed errors and separate health and readiness checks, given the registered model and an API contract",
+      "text": "Implement a versioned prediction API with input validation, typed errors and separate health and readiness checks, and choose online, batch, streaming or asynchronous serving for a use case, given the registered model and an API contract",
       "level": "Applied",
       "evidence": "a passing contract test suite, including malformed inputs and a model file that fails to load"
     },
     {
       "id": "LO4",
-      "text": "Configure a container image for the service, scan it for vulnerabilities and run it with resource limits on a single-node cluster, given the service code and a base image",
+      "text": "Configure a container image for the service, pin it by digest, scan it for vulnerabilities and run it from manifests kept as code, with resource limits, probes, restart and rolling-update settings, on a single-node cluster, given the service code and a base image",
       "level": "Applied",
       "evidence": "an image under a stated size, a scan report with no critical findings and a deployment that passes its readiness check"
     },
     {
       "id": "LO5",
-      "text": "Implement metrics, structured logs and traces for the service and a dashboard for latency percentiles, error rate and prediction distribution, given the running service and a load generator",
+      "text": "Implement metrics, structured logs and traces for the service, a dashboard for latency percentiles, error rate and prediction distribution, and state its latency SLI and SLO, its saturation signals and what a capture log keeps, given the running service and a load generator",
       "level": "Applied",
       "evidence": "a dashboard defined as code and an alert rule that fires on a seeded error spike"
     },
     {
       "id": "LO6",
-      "text": "Measure latency and throughput under load and size workers and replicas to meet a latency objective at the lowest cost, given a target request rate and a 95th-percentile latency objective set by the insurer, on laptop CPUs",
+      "text": "Measure latency and throughput under load, screen configurations by the latency objective and size workers and replicas with headroom and a spare at the lowest cost, given a target request rate and a 95th-percentile latency objective set by the insurer, on laptop CPUs",
       "level": "Applied",
       "evidence": "a load-test report with the chosen configuration and its cost per 1,000 predictions"
     },
     {
       "id": "LO7",
-      "text": "Deliver a new model version by canary release, decide on promotion or rollback from monitored metrics and detect drift in replayed traffic, given two model versions, four weeks of replayed claims with injected drift and written rollback criteria",
+      "text": "Deliver a new model version by canary release, decide on promotion or rollback from monitored metrics and tell data drift from concept drift in replayed traffic, given two model versions, four weeks of replayed claims with injected drift and written rollback criteria",
       "level": "Performance",
       "evidence": "a release log with the decision and its evidence, a completed rollback and a drift report naming the shifted features"
     }
@@ -140,7 +141,7 @@
           "title": "A registry for model versions",
           "outcomes": [
             "Register a model version with metrics, a data hash and a commit",
-            "Explain why a registered version is never overwritten",
+            "Explain why a registered version, and its file in the artifact store, never change",
             "Load a model by version and by alias and say when to use each"
           ],
           "lo": [
@@ -176,12 +177,12 @@
             ],
             "stretch": "Write the same two registrations as MLflow calls, or as git tags on an artefact repository"
           },
-          "summary": "Immutable versions with metrics, tags and lineage, aliases for champion and challenger, and loading by version"
+          "summary": "Immutable versions with metrics, tags and lineage, files in an artifact store, aliases, and loading by version"
         },
         {
           "title": "A prediction API with a contract",
           "outcomes": [
-            "Choose online, batch or streaming prediction for a use case",
+            "Choose online, batch, streaming or asynchronous prediction for a use case",
             "Validate a request against a written contract before the model sees it",
             "Return typed errors that a caller can act on"
           ],
@@ -218,7 +219,7 @@
             ],
             "stretch": "Add a batch endpoint that takes up to 100 claims and reports errors per item"
           },
-          "summary": "Online, batch and streaming prediction, a contract written first, input validation, typed errors and a version in the path"
+          "summary": "Online, batch, streaming and asynchronous prediction, a contract written first, validation, typed errors and a version in the path"
         },
         {
           "title": "Health, readiness and warm-up",
@@ -272,11 +273,12 @@
       "deck": "slides/day2.html",
       "sessions": [
         {
-          "title": "Images that are small and reproducible",
+          "title": "Small, reproducible, pinned images",
           "outcomes": [
             "Read a container file and predict which layers a change rebuilds",
             "Write a multi-stage container file that installs from the lock file",
-            "Measure image size and build time and explain the difference"
+            "Measure image size and build time and explain the difference",
+            "Deploy by the digest that passed evaluation, not by a tag"
           ],
           "lo": [
             "LO4"
@@ -307,14 +309,15 @@
             ],
             "stretch": "Pin the base image by digest and rebuild twice: do the two images have the same id?"
           },
-          "summary": "Layers and the build cache, multi-stage builds from the lock file, slim bases, a non-root user and what to leave out"
+          "summary": "Layers and the build cache, multi-stage builds, slim bases, a non-root user, and shipping the digest that passed evaluation"
         },
         {
-          "title": "Scanning and configuration",
+          "title": "Scanning and environment configuration",
           "outcomes": [
             "Read a vulnerability report and pick the finding to fix first",
             "Fix a finding by moving to a fixed version and scan again",
-            "Move a secret out of an image into configuration the runtime supplies"
+            "Move a secret out of an image into configuration the runtime supplies",
+            "Compare the configuration of two environments to explain a difference in behaviour"
           ],
           "lo": [
             "LO4"
@@ -349,13 +352,14 @@
             ],
             "stretch": "Scan the multi-stage image of lab 2.1 and compare the counts by severity"
           },
-          "summary": "What a scanner reports, severities and fixes, secrets in image layers, and configuration bound at start or read at run time"
+          "summary": "What a scanner reports, fixes, secrets in image layers, and configuration that differs between staging and production"
         },
         {
-          "title": "Running on a local cluster",
+          "title": "A local cluster from manifests as code",
           "outcomes": [
             "Deploy a service with probes and resource limits to a single-node cluster",
             "Diagnose a pod that does not become ready from its events",
+            "Choose rolling-update and restart settings that keep capacity during a release or a crash",
             "Decide where each service may run from its data classification"
           ],
           "lo": [
@@ -391,14 +395,14 @@
             ],
             "stretch": "Change the image tag and watch a rolling update replace the pods one at a time"
           },
-          "summary": "Deployments, services and probes, requests and limits, rolling updates, and where a service may run under data rules"
+          "summary": "Deployments, probes, limits, restart and rolling-update settings, manifests kept as code, and where a service may run"
         },
         {
-          "title": "Serving the embedding model",
+          "title": "A second model with its own image",
           "outcomes": [
             "Serve a nearest-neighbour search behind a versioned endpoint",
             "Measure memory and time to ready for two models",
-            "Decide whether two models share a deployment"
+            "Decide whether two models share an image and a deployment"
           ],
           "lo": [
             "LO3"
@@ -429,10 +433,10 @@
             ],
             "stretch": "Halve the index with float16 vectors and measure what it saves and what it changes in the results"
           },
-          "summary": "An embedding model as a service: vectors and an index in memory, start-up time, a startup probe and a deployment of its own"
+          "summary": "An embedding model with its index in memory, a startup probe, its own deployment, and its own image when libraries conflict"
         }
       ],
-      "subtitle": "An image that is small, scanned and configured from outside, running on a local cluster"
+      "subtitle": "A small, scanned image pinned by digest, on a local cluster from manifests kept as code"
     },
     {
       "id": "day3",
@@ -441,10 +445,11 @@
       "deck": "slides/day3.html",
       "sessions": [
         {
-          "title": "Metrics that matter",
+          "title": "Metrics, SLIs and saturation",
           "outcomes": [
             "Instrument a service with request, error and latency metrics",
             "Compute the 50th, 95th and 99th percentiles from histogram buckets",
+            "State the latency SLI and SLO, and read saturation from utilisation and queue depth",
             "Define a dashboard as code with latency, errors and predictions"
           ],
           "lo": [
@@ -476,13 +481,14 @@
             ],
             "stretch": "Move the histogram buckets and see how far the estimated 95th percentile moves"
           },
-          "summary": "Rate, errors and duration, histograms and their buckets, percentiles, the distribution of predictions and dashboards defined as code"
+          "summary": "Rate, errors and duration, histogram percentiles, the latency SLI and SLO, saturation, predictions and dashboards as code"
         },
         {
-          "title": "Logs and traces",
+          "title": "Logs, capture and traces",
           "outcomes": [
             "Write one structured log line per request with a request id",
             "Redact personal fields before they reach a log or a trace, and test it",
+            "Specify what a capture log keeps, samples and leaves out",
             "Follow one slow request through its spans to the slow step"
           ],
           "lo": [
@@ -514,7 +520,7 @@
             ],
             "stretch": "Pass the request id to the policy lookup as a header and see it in the lookup's own log"
           },
-          "summary": "Structured logs with a request id, personal fields redacted at the edge, and traces that show where one slow request spent its time"
+          "summary": "Structured logs with a request id, redaction at the edge, a sampled capture of inputs and predictions, and traces of a slow request"
         },
         {
           "title": "Load testing",
@@ -558,7 +564,7 @@
           "title": "Sizing and cost",
           "outcomes": [
             "Measure the rate one worker carries within the objective",
-            "Choose workers and replicas for a target rate with headroom",
+            "Screen configurations by the objective, then choose workers and replicas with headroom and a spare",
             "Compute the cost per 1,000 predictions of a configuration"
           ],
           "lo": [
@@ -590,10 +596,10 @@
             ],
             "stretch": "Price the same load on the cheapest configuration that breaks the objective and say what the head of claims operations would lose"
           },
-          "summary": "Workers and replicas, concurrency on a processor, headroom, processor against graphics-processor serving and the cost of 1,000 predictions"
+          "summary": "Workers and replicas, headroom and a spare, saturation or model, screening by the objective, and the cost of 1,000 predictions"
         }
       ],
-      "subtitle": "Metrics, logs and traces that answer questions, then the load the service can carry and what it costs"
+      "subtitle": "Metrics, an SLI and saturation, logs, capture and traces, then the load the service carries and its cost"
     },
     {
       "id": "day4",
@@ -679,14 +685,14 @@
             ],
             "stretch": "Do the same rollback on the cluster with kubectl rollout undo and compare the time"
           },
-          "summary": "Rollback criteria written before the release, who decides, rolling back first and diagnosing second"
+          "summary": "Rollback criteria written before the release, who decides, rolling back first, and the recorded digest a rollback brings back"
         },
         {
-          "title": "Drift in replayed traffic",
+          "title": "Data drift and concept drift",
           "outcomes": [
             "Compute a drift statistic per feature against the training data",
             "Name the shifted features and rule out a noisy one",
-            "Say what delayed labels allow you to conclude, and when"
+            "Tell data drift from concept drift and say which evidence each one needs"
           ],
           "lo": [
             "LO7"
@@ -717,7 +723,7 @@
             ],
             "stretch": "Recompute the statistics with Evidently and compare its verdicts with yours"
           },
-          "summary": "Data drift and concept drift, distribution tests and population stability, delayed labels and when drift should start a retraining"
+          "summary": "Data drift and concept drift, stability per feature and segment, significant against large, and the evidence each needs"
         },
         {
           "title": "Alerts and a runbook",
@@ -758,7 +764,7 @@
           "summary": "Alerts on symptoms the caller feels, durations that stop flapping, a runbook the on-call engineer can follow and the person who decides a rollback"
         }
       ],
-      "subtitle": "Release a new version on evidence, roll back a bad one, watch the inputs drift and hand over to the on-call engineer"
+      "subtitle": "Release on evidence, roll back a bad version, tell data drift from concept drift, hand over to the on-call engineer"
     },
     {
       "id": "capstone",
@@ -942,6 +948,22 @@
         {
           "title": "The Twelve-Factor App: Config",
           "url": "https://12factor.net/config"
+        },
+        {
+          "title": "Kubernetes: Pod lifecycle (restart policy and back-off)",
+          "url": "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/"
+        },
+        {
+          "title": "Kubernetes: Declarative management of objects using configuration files",
+          "url": "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/declarative-config/"
+        },
+        {
+          "title": "OpenTofu documentation",
+          "url": "https://opentofu.org/docs/"
+        },
+        {
+          "title": "Docker Docs: docker image pull (pull by digest)",
+          "url": "https://docs.docker.com/reference/cli/docker/image/pull/"
         }
       ]
     },
@@ -1016,6 +1038,14 @@
         {
           "title": "KServe",
           "url": "https://kserve.github.io/website/"
+        },
+        {
+          "title": "MLflow: Artifact stores",
+          "url": "https://mlflow.org/docs/latest/self-hosting/architecture/artifact-store/"
+        },
+        {
+          "title": "scikit-learn: Model persistence",
+          "url": "https://scikit-learn.org/stable/model_persistence.html"
         }
       ]
     },
@@ -1081,6 +1111,10 @@
         {
           "title": "Evidently documentation",
           "url": "https://docs.evidentlyai.com/"
+        },
+        {
+          "title": "Google SRE book: Service level objectives",
+          "url": "https://sre.google/sre-book/service-level-objectives/"
         }
       ]
     },

@@ -7,7 +7,7 @@ AI Engineering Track · SDAIA Academy · AE-205 · Level 200
 
 Take a trained model from a notebook to a versioned, containerised, monitored service, size it against a latency objective, and release and roll it back on evidence
 
-Participants take two trained models from a notebook to a monitored service. For a fictional mutual insurer they package a claims-triage classifier and a similar-claims embedding model with pinned dependencies, register model versions, serve them behind a versioned API with input validation, build and scan a container image, run it on a single-node local cluster with health checks, add metrics, structured logs and traces, load-test and size the service, release a new version by canary and roll it back, and detect drift in a replayed stream of claims.
+Participants take two trained models from a notebook to a monitored service. For a fictional mutual insurer they package a claims-triage classifier and a similar-claims embedding model with pinned dependencies, register model versions with their files in an artifact store, serve them behind a versioned API with input validation and choose online, batch, streaming or asynchronous serving, build, scan and pin a container image by digest, run it on a single-node local cluster from manifests kept as code with health checks, restart and rolling-update settings, add metrics, an SLI and SLO, saturation signals, structured logs, a capture log and traces, load-test and size the service, release a new version by canary and roll it back, and tell data drift from concept drift in a replayed stream of claims.
 
 **Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
 
@@ -32,9 +32,9 @@ Participants take two trained models from a notebook to a monitored service. For
 | Unit | Title | Sessions | Slides |
 |---|---|---|---|
 | Day 1 | Package and serve | From notebook to artefact; A registry for model versions; A prediction API with a contract; Health, readiness and warm-up | [`slides/day1.html`](slides/day1.html) |
-| Day 2 | Containers and a cluster | Images that are small and reproducible; Scanning and configuration; Running on a local cluster; Serving the embedding model | [`slides/day2.html`](slides/day2.html) |
-| Day 3 | Observe and size | Metrics that matter; Logs and traces; Load testing; Sizing and cost | [`slides/day3.html`](slides/day3.html) |
-| Day 4 | Release and watch | Rolling, canary and shadow releases; Rollback on evidence; Drift in replayed traffic; Alerts and a runbook | [`slides/day4.html`](slides/day4.html) |
+| Day 2 | Containers and a cluster | Small, reproducible, pinned images; Scanning and environment configuration; A local cluster from manifests as code; A second model with its own image | [`slides/day2.html`](slides/day2.html) |
+| Day 3 | Observe and size | Metrics, SLIs and saturation; Logs, capture and traces; Load testing; Sizing and cost | [`slides/day3.html`](slides/day3.html) |
+| Day 4 | Release and watch | Rolling, canary and shadow releases; Rollback on evidence; Data drift and concept drift; Alerts and a runbook | [`slides/day4.html`](slides/day4.html) |
 | Capstone | Capstone: a monitored service and its defence |  | [`slides/capstone.html`](slides/capstone.html) |
 <!-- /academy:units -->
 
@@ -123,6 +123,10 @@ Each line is a capability; the examples are interchangeable.
 - [k3d (repository)](https://github.com/k3d-io/k3d)
 - [minikube start](https://minikube.sigs.k8s.io/docs/start/)
 - [The Twelve-Factor App: Config](https://12factor.net/config)
+- [Kubernetes: Pod lifecycle (restart policy and back-off)](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/)
+- [Kubernetes: Declarative management of objects using configuration files](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/declarative-config/)
+- [OpenTofu documentation](https://opentofu.org/docs/)
+- [Docker Docs: docker image pull (pull by digest)](https://docs.docker.com/reference/cli/docker/image/pull/)
 
 ### Scanning
 
@@ -145,6 +149,8 @@ Each line is a capability; the examples are interchangeable.
 - [RFC 9457: Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html)
 - [Ray Serve](https://docs.ray.io/en/latest/serve/index.html)
 - [KServe](https://kserve.github.io/website/)
+- [MLflow: Artifact stores](https://mlflow.org/docs/latest/self-hosting/architecture/artifact-store/)
+- [scikit-learn: Model persistence](https://scikit-learn.org/stable/model_persistence.html)
 
 ### Observability, load and releases
 
@@ -163,6 +169,7 @@ Each line is a capability; the examples are interchangeable.
 - [Google SRE workbook: Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/)
 - [SciPy: ks_2samp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html)
 - [Evidently documentation](https://docs.evidentlyai.com/)
+- [Google SRE book: Service level objectives](https://sre.google/sre-book/service-level-objectives/)
 
 ### National references
 
