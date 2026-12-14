@@ -9,7 +9,7 @@ source: "https://sdaiaacademy.github.io/ae-205/index.html"
 
 # Deploying AI Services: Containers, Serving and Monitoring
 
-نشر خدمات الذكاء الاصطناعي: الحاويات وتقديم النماذج والمراقبة
+نشر خدمات الذكاء الاصطناعي: الحاويات وخدمة النماذج والمراقبة
 
 AI Engineering Track · 4 teaching days + capstone day · 26 hours · Level 200
 
@@ -250,4 +250,4 @@ A model of the participant's choice taken to a monitored service, submitted as a
 
 SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring
 
-Course version 2027.2.0 · engine 1.0.2 · built 2026-12-10 · commit 93bb994
+Course version 2027.2.0 · engine 1.0.2 · built 2026-12-14 · commit 660bea3
