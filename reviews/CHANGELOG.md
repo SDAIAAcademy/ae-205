@@ -22,6 +22,7 @@ Aligned with the AI Engineering badge track: this course now owns the deployment
 - Review (practice): the key was the strictly longest option in 38 of 56 single-answer questions; wrong options of 27 questions now carry plausible, still-wrong detail and some keys are shorter (now 12 of 56). `q-artefact-pins` replaces a wrong option that also worked with a lower bound on the library; `q-cost-per-1000` replaces a wrong value its stated mistake did not produce and orders the amounts; `q-liveness-on-readyz` gives the restart at about 25 seconds (probes at 5, 15 and 25 s); `q-edit-undone` uses no clock times. Ids, keys, levels and sessions are unchanged.
 - Review (day 2): `placement` is now a recall of FN-106's classification levels and transfers, applied to each service; wording trimmed to stay within the pace band.
 - Review (day 4): the checkpoint `check-rollback` says "in the middle of the night" instead of a clock time.
+- Review (lab 3.2 kit): `tests/test_redaction.py` searched the raw text of the log and span files, so a random trace, span or request id that held ten digits starting with 1 or 2 failed the test in about 7% of runs. It now searches every value of every JSON line except the random hex ids (`trace_id`, `span_id`, `parent_id`, `request_id`), so it never flakes and still finds a national id or a mobile number in any field that carries data.
 
 ## 2027.2.0 (2026-11-24)
 

@@ -10,6 +10,35 @@ from conftest import HEALTH_OUT, MOTOR, make_client
 NATIONAL_ID = re.compile(r"(?<!\d)[12]\d{9}(?!\d)")
 MOBILE = re.compile(r"(?<!\d)05\d{8}(?!\d)")
 
+# Ids made at random by the service or the tracer: hex strings that hold no claim data, but now and
+# then hold ten digits in a row that look like a national id. They are left out of the search.
+GENERATED_IDS = {"trace_id", "span_id", "parent_id", "request_id"}
+RANDOM_HEX = re.compile(r"[0-9a-f]{16}|[0-9a-f]{32}")
+
+
+def data_values(path) -> str:
+    """Every value of every JSON line in the file, except the random ids above, one per line."""
+    out: list[str] = []
+
+    def walk(value, key=None):
+        if isinstance(value, dict):
+            for k, v in value.items():
+                walk(v, k)
+        elif isinstance(value, list):
+            for v in value:
+                walk(v, key)
+        elif not (key in GENERATED_IDS and isinstance(value, str) and RANDOM_HEX.fullmatch(value)):
+            out.append(str(value))
+
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                try:
+                    walk(json.loads(line))
+                except json.JSONDecodeError:
+                    out.append(line)  # a line that is not JSON is searched whole
+    return "\n".join(out)
+
 
 def test_logs_and_traces_carry_no_personal_field(tmp_path):
     log, spans = tmp_path / "service.log", tmp_path / "spans.jsonl"
@@ -17,10 +46,10 @@ def test_logs_and_traces_carry_no_personal_field(tmp_path):
         c.post("/v1/triage", json=MOTOR, headers={"X-Request-ID": "rid-1"})
         c.post("/v1/triage", json={**MOTOR, "amount_sar": -1})
         c.post("/v1/triage", json=HEALTH_OUT)
-    text = log.read_text(encoding="utf-8") + (spans.read_text(encoding="utf-8") if spans.exists() else "")
+    text = data_values(log) + "\n" + data_values(spans)
     assert "M-0412" not in text
     assert not NATIONAL_ID.search(text), NATIONAL_ID.search(text)
-    assert not MOBILE.search(text)
+    assert not MOBILE.search(text), MOBILE.search(text)
 
 
 def test_every_log_line_is_json_with_a_request_id(tmp_path):
