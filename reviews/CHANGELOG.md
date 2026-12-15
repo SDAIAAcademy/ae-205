@@ -1,5 +1,15 @@
 # Changes
 
+## 2027.4.0 (2026-12-16)
+
+Pacing pass to the teaching standard of 15 Dec 2026. Slides only: labs, data, solutions, the capstone brief, checkpoint keys and the practice bank are unchanged.
+
+- Day 1 opens with a course map and a four-line refresher (lock file, hash, contract and status codes, roll back); a slide that borrows an idea from another course now carries a one-line recap instead of a "Recall from" kicker, and points to the course with depth only in the notes.
+- Each of the 55 terms of the new course.json "terms" list is introduced with `<dfn>` where the room first meets it, and nothing on a slide, its kicker or its heading uses it earlier. Words used before their day (canary, drift, runbook, startup probe, percentile, trace, load test) are reworded on the earlier slides.
+- Progressive reveal on every content slide with three or more points, the closing slides included; each slide's notes say what each press shows and what to ask before it.
+- Headings no longer give away measured results before the press (the pickle's 8 of 10, the leaked log lines, the slow request, the GPU cost, the faulty release, the pooled amount); lab-step kickers name the idea instead. Day 4's rollback-by-digest slide now follows the faulty release whose log it shows, and Day 2 no longer gives the policy lookup's wait before Day 3's trace finds it.
+- Day 2's placement slide recaps the four classification levels itself, since FN-106 is not a prerequisite.
+
 ## 2027.3.1 (2026-12-15)
 
 - Lab 2.2: the check tells an advisory service it could not reach from a finding. When pip-audit ends without "Found" or "No known vulnerabilities found" (a connection reset, "Could not connect"), the check says nothing was scanned, that this is not a finding, and to run it again or point pip-audit at OSV (`PIP_AUDIT_VULNERABILITY_SERVICE=osv`). The lab page, the answer key, the trainer notes and `S2_2.py` (which falls back to OSV) say the same.
