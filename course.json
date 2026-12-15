@@ -1178,6 +1178,17 @@
     "readiness",
     "cluster|clusters",
     "pod|pods",
-    "warm-up|warm up|warm-ups"
+    "warm-up|warm up|warm-ups",
+    "layer|layers",
+    "container|containers",
+    "multi-stage build|multi-stage builds|multi-stage",
+    "digest|digests",
+    "scanner|scanners|vulnerability scanner|vulnerability scanners",
+    "advisory|advisories",
+    "replica|replicas",
+    "probe|probes",
+    "infrastructure as code",
+    "rolling update|rolling updates",
+    "classification level|classification levels"
   ]
 }
