@@ -43,7 +43,7 @@
     <div class="arrow">→</div>
     <div class="step c-navy"><b>Monitor</b>metrics, logs, traces</div>
   </div>
-  <p class="lead mt">This course builds each box for the triage model, one day at a time: artefact and endpoint today, image and runtime tomorrow, the monitor on Days 3 and 4.</p>
+  <p class="lead mt">This course builds each box for the triage model: artefact and endpoint today, image and runtime tomorrow, the monitor on Days 3 and 4.</p>
   <aside class="notes"><p>This is LO1: by the end of the course a participant labels this diagram from memory with one sentence per box; the exit check asks for it. Walk the boxes left to right and ask, for each, "what breaks if this box is missing?" Without a registry nobody can say which model answered; without a monitor nobody knows it is wrong.</p></aside>
 </section>
 
@@ -80,7 +80,7 @@ sklearn.linear_model._logistic
 sklearn.pipeline
 sklearn.preprocessing._data</code></pre>
   <div class="cols cols-2 mt">
-    <div class="callout tip small"><b>Load the pickle once,</b> where it was made or from someone you trust, and save it again in a safer format.</div>
+    <div class="callout tip small"><b>Load the pickle once,</b> where it was made or from a trusted source, and save it in a safer format.</div>
     <div class="callout note small"><b>skops says what it does not trust.</b> Triage model 1.1.0, gradient boosting, holds one type that is not on the default list; the course's loader accepts it by name.</div>
   </div>
   <aside class="notes"><p>Real output of the course's run (the list is shortened to the scikit-learn modules). The point is the habit, not this file: the four names are harmless, and a malicious file would name <code>os.system</code> instead. The type skops does not trust by default for gradient boosting is its tree predictor; <code>claims_service.artefact</code> keeps a list of reviewed types and refuses any other.</p></aside>
@@ -124,7 +124,7 @@ def label_from(proba):
     <div class="card c-teal tint"><h4>requirements.txt of the artefact</h4><p class="small mb0">The six libraries that load this model file, at the versions that wrote it: <code>scikit-learn==1.9.1</code>, <code>numpy==2.5.4</code>, <code>skops==0.16.0</code> and three more.</p></div>
   </div>
   <div class="callout tip mt"><b>Proof, not belief.</b> An environment with only the pins must reproduce the ten reference predictions.</div>
-  <aside class="notes"><p>FN-102, Day 2, session 3 taught lock files; this is one slide of recap, not a lesson. The versions are those of the course's run in November 2026 and will differ in your cohort: that is the point of writing them down. A model saved by one scikit-learn version is not guaranteed to load, or to predict the same, in another.</p></aside>
+  <aside class="notes"><p>FN-102 taught lock files; this is one slide of recap, not a lesson. The versions are those of the course's run in November 2026 and will differ in your cohort: that is the point of writing them down. A model saved by one scikit-learn version is not guaranteed to load, or to predict the same, in another.</p></aside>
 </section>
 
 <section class="slide" id="clean-reload" data-lo="LO2">
@@ -168,7 +168,7 @@ triage 1.0.0 loaded with pinned versions; 10 of 10 reference predictions match
   <h2>A registry answers "which model gave this answer?" in one lookup</h2>
   <ul class="bullets">
     <li>An adjuster disputes a triage: which version scored that claim, trained on which data?</li>
-    <li>A canary misbehaves: what exactly changed between the two versions?</li>
+    <li>A canary misbehaves: what changed between the two versions?</li>
     <li>An auditor asks for the model that ran in March: can you load it today?</li>
   </ul>
   <div class="callout warn mt"><b>What goes wrong.</b> A folder called <code>final_v2_really</code> on a shared drive answers none of these.</div>
@@ -204,9 +204,9 @@ register triage with a new version</code></pre>
   <h2>The registry records each version; an artifact store keeps its files</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>An <b>artifact store</b> keeps model files, one folder per name and version: an object store bucket in production</li>
+      <li>An <b>artifact store</b> keeps model files, one folder per version: an object store bucket in production</li>
       <li>The registry record holds the file's place in the store and its sha256</li>
-      <li>Git is for code. A 1.9 MB model at every retraining makes each clone carry every old model</li>
+      <li>Git is for code: a 1.9 MB model per retraining makes every clone carry all old models</li>
     </ul>
     <pre class="code s" data-file="registry/registry.json (excerpt)"><code class="language-json">"1.1.0": {
   "path": "store/triage/1.1.0",
@@ -228,7 +228,7 @@ register triage with a new version</code></pre>
     <div class="row"><span>1.1.0 investigate recall</span><div class="bar c-teal" style="--w:74.7%"></div><span class="val">0.747</span></div>
   </div>
   <div class="callout note mt"><b>Decide on live evidence.</b> A gap this small on one held-out set does not justify a release by itself; Day 4's canary does.</div>
-  <aside class="notes"><p>Real metrics of the course's run on the 10,000 held-out claims. 1.0.0 is logistic regression; 1.1.0 is gradient boosting, 38 times larger on disk (1.9 MB against 50 KB) and slower to predict. Ask what the head of claims operations gains from a 0.007 better F1, and what she pays.</p></aside>
+  <aside class="notes"><p>Real metrics of the course's run on the 10,000 held-out claims. 1.0.0 is logistic regression; 1.1.0 is gradient boosting, 38 times larger on disk (1.9 MB against 50 KB) and slower to predict. Ask what the head of claims operations gains from a 0.007 better F1, and what that gain costs.</p></aside>
 </section>
 
 <section class="slide" id="aliases" data-lo="LO2">
@@ -309,22 +309,21 @@ register triage with a new version</code></pre>
 </section>
 
 <section class="slide" id="async-endpoint" data-lo="LO3">
-  <div class="kicker">Long jobs</div>
-  <h2>A job that takes minutes gets a job id at once and its result later</h2>
+  <div class="kicker">Long jobs: AE-204's job id, deployed</div>
+  <h2>A job that takes minutes is deployed as four parts, each sized on its own</h2>
   <div class="flow">
-    <div class="step c-navy"><b>1 · Submit</b><code>POST /v1/similar-jobs</code> answers 202 with a job id</div>
+    <div class="step c-navy"><b>1 · Front end</b><code>POST /v1/similar-jobs</code> answers 202 with a job id</div>
     <div class="arrow">→</div>
-    <div class="step c-teal"><b>2 · Queue</b>the job waits in a durable queue</div>
+    <div class="step c-teal"><b>2 · Queue</b>durable; its depth is the backlog</div>
     <div class="arrow">→</div>
-    <div class="step c-purple"><b>3 · Work</b>workers take jobs at their own pace</div>
+    <div class="step c-purple"><b>3 · Workers</b>a deployment of their own, scaled on queue depth</div>
     <div class="arrow">→</div>
-    <div class="step c-coral"><b>4 · Collect</b><code>GET /v1/similar-jobs/{id}</code> says pending, done or failed</div>
+    <div class="step c-coral"><b>4 · Result store</b>claim ids only, kept for a stated time</div>
   </div>
   <ul class="bullets small mt">
     <li>A request held open 4 minutes meets a 60-second gateway timeout first</li>
-    <li>Queue depth says how far behind the workers are</li>
   </ul>
-  <aside class="notes"><p>The similar-claims model's portfolio comparison is the example: an adjuster asks for the five nearest past claims of each of 5,000 open claims, about four minutes of work. Held open as one request, it fails at the first proxy with a shorter timeout, and a retry starts the work again. With a job id the work is done once, the result is kept in a store for a stated time, and the caller polls the status address or is called back. The result store holds claim ids only, under the same personal data rules as the service. Managed platforms offer the same shape, often called asynchronous inference. The queue and its behaviour when a dependency is down, and the status codes, are AE-204's integration topics; here the point is the deployment shape: a front end that accepts, a queue, workers that scale on queue depth, and a store for results.</p></aside>
+  <aside class="notes"><p>The similar-claims model's portfolio comparison is the example: an adjuster asks for the five nearest past claims of each of 5,000 open claims, about four minutes of work. Held open as one request, it fails at the first proxy with a shorter timeout, and a retry starts the work again. With a job id the work is done once, the result is kept in a store for a stated time, and the caller polls the status address or is called back. The result store holds claim ids only, under the same personal data rules as the service. Managed platforms offer the same shape, often called asynchronous inference. AE-204's queues session taught the job id, the durable queue and dead letters; this slide adds only the deployment: the front end is small and always ready, the workers are their own deployment with the model's memory limit and probes, and their number follows the queue depth rather than the processor load.</p></aside>
 </section>
 
 <section class="slide" id="contract-first" data-lo="LO3">
@@ -363,17 +362,17 @@ register triage with a new version</code></pre>
 </section>
 
 <section class="slide" id="typed-errors" data-lo="LO3">
-  <div class="kicker">Typed errors</div>
+  <div class="kicker">Recall from AE-204: status semantics</div>
   <h2>A caller switches on the error's type, never on its text</h2>
   <table class="t small">
     <tr><th>type</th><th class="num">status</th><th>The caller</th></tr>
     <tr><td><code>validation-error</code></td><td class="num">422</td><td>fixes the claim; never retries it as it is</td></tr>
     <tr><td><code>model-unavailable</code></td><td class="num">503</td><td>retries later, or sends the claim to manual triage</td></tr>
-    <tr><td><code>dependency-failed</code></td><td class="num">502</td><td>retries later</td></tr>
+    <tr><td><code>dependency-failed</code></td><td class="num">502</td><td>does not retry; the team fixes it</td></tr>
     <tr><td><code>prediction-failed</code></td><td class="num">500</td><td>reports the request id</td></tr>
   </table>
   <div class="callout warn mt"><b>What goes wrong.</b> A 200 with <code>"error": "bad input"</code> in the body: every dashboard counts it as a success.</div>
-  <aside class="notes"><p>The types are URNs (<code>urn:claims:problem:validation-error</code>) so that they cannot be mistaken for a web page. The warning matters on Day 3: an error hidden in a 200 is invisible to the error-rate metric and to the alert.</p></aside>
+  <aside class="notes"><p>AE-204's HTTP contracts session taught which status tells a caller to fix the request and which to try again; this is the triage service's own table, not a new lesson. The 502 comes when the policy system refuses the lookup, for example because the key is missing: a retry meets the same refusal, so the caller does not retry and we fix the configuration. The types are URNs (<code>urn:claims:problem:validation-error</code>) so that they cannot be mistaken for a web page. The warning matters on Day 3: an error hidden in a 200 is invisible to the error-rate metric and to the alert.</p></aside>
 </section>
 
 <section class="slide" id="problem-details" data-lo="LO3">
@@ -398,7 +397,7 @@ register triage with a new version</code></pre>
     <div class="card c-navy"><h4>/v1/triage</h4><p class="small mb0">Changes only when the contract breaks a caller. <code>/v2/</code> runs beside <code>/v1/</code> until every caller has moved.</p></div>
     <div class="card c-teal"><h4>"model": {"version": "1.1.0"}</h4><p class="small mb0">Changes with every release, contract unchanged. The first hop of lineage, and the field Day 4's canary comparison groups by.</p></div>
   </div>
-  <aside class="notes"><p>Ask: a new model needs one extra input field. Is that /v2? Only if callers must send it; an optional field with a default keeps /v1. Keep the two version numbers apart: mixing them forces a contract change for every retraining.</p></aside>
+  <aside class="notes"><p>Ask: a new model needs one extra input field. Is that /v2? Only if callers must send it; an optional field with a default keeps /v1. Keep the two version numbers apart: mixing them forces a contract change for every retraining. AE-204 put the request id and the model version in every answer; what this course adds is the deployment view: <code>/v2/</code> is a second route, often a second deployment, that runs until the last caller has moved.</p></aside>
 </section>
 
 <section class="slide" id="personal-fields-dropped" data-lo="LO3">
@@ -421,7 +420,7 @@ register triage with a new version</code></pre>
   <div class="kicker">Lab 1.3</div>
   <h2>Sixteen contract tests, from all failing to all passing</h2>
   <div class="cols cols-2 mid">
-    <div class="stat center"><div class="big">0 → 16</div><div class="lbl">contract tests passing, start to finish, in the course's run</div></div>
+    <div class="stat center"><div class="big">0 → 16</div><div class="lbl">contract tests passing in the course's run</div></div>
     <ul class="bullets small">
       <li>valid motor and health claims, and the model version in the answer</li>
       <li>missing field, wrong type, out of range, unknown line, unknown field</li>
@@ -461,8 +460,8 @@ register triage with a new version</code></pre>
   <div class="kicker">Health and readiness</div>
   <h2>"Is it alive?" and "should it get traffic?" are two questions</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>/livez · liveness</h4><p class="small mb0">Can the process answer at all? If not, restart it. Never looks at the model or at a dependency.</p></div>
-    <div class="card c-cyan"><h4>/readyz · readiness</h4><p class="small mb0">Is the model loaded, verified and warm? If not, send no traffic here, and do not restart.</p></div>
+    <div class="card c-teal"><h4>/livez · liveness</h4><p class="small mb0">Can the process answer at all? If not, restart it. Never looks at the model or a dependency.</p></div>
+    <div class="card c-cyan"><h4>/readyz · readiness</h4><p class="small mb0">Is the model loaded, verified and warm? If not, send no traffic here; do not restart.</p></div>
   </div>
   <div class="callout warn mt"><b>What goes wrong.</b> One <code>/health</code> that says OK: traffic reaches a pod with no model, and every claim fails.</div>
   <aside class="notes"><p>Kubernetes acts on the two answers differently: a failed liveness probe restarts the container; a failed readiness probe removes the pod from the service's endpoints. Day 2 wires both into the manifest. Sources: Kubernetes documentation, liveness, readiness and startup probes.</p></aside>
@@ -534,9 +533,9 @@ def load_triage(app):
   <div class="kicker">Looking ahead to Day 2</div>
   <h2>Most of the time to ready is importing libraries, not loading the model</h2>
   <ul class="bullets">
-    <li>In the course's runs, the triage model took 11 to 22 seconds from process start to ready on a laptop</li>
+    <li>In the course's runs, the triage model took 11 to 22 seconds to get ready on a laptop</li>
     <li>Of that, loading the model took under a tenth of a second</li>
-    <li>The rest was Python importing the libraries</li>
+    <li>The rest was Python importing libraries</li>
     <li class="frag">A cluster that gives up after five seconds restarts a healthy pod: Day 2 adds a <b>startup probe</b></li>
   </ul>
   <aside class="notes"><p>Measured with <code>tools/measure.py</code> on the course's laptop, which was also running other work: expect less on a quiet machine, and measure your own. Lab 2.4 compares this with the similar-claims model, whose model load is much longer.</p></aside>
@@ -566,7 +565,7 @@ def load_triage(app):
   <div class="kicker">Day 1 · wrap-up</div>
   <h2>Three things to keep from today</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>The rule is part of the model</h4><p class="small mb0">An artefact holds the file, the signature, the decision rule and the pins, and proves itself on reference predictions.</p></div>
+    <div class="card c-teal"><h4>The rule is part of the model</h4><p class="small mb0">An artefact holds the file, signature, decision rule and pins, and proves itself on reference predictions.</p></div>
     <div class="card c-cyan"><h4>Versions never change</h4><p class="small mb0">Every answer names its version; the registry turns the version into data, code and evidence.</p></div>
     <div class="card c-coral"><h4>The contract is tested</h4><p class="small mb0">Validation, typed errors, and two checks that say alive and ready separately.</p></div>
   </div>

@@ -16,6 +16,7 @@ Aligned with the AI Engineering badge track: this course now owns the deployment
 - Tightened: wording on days 1 and 2 to keep each day within the pace band.
 - Sources: MLflow artifact stores, scikit-learn model persistence, Docker image pull by digest, Kubernetes Pod lifecycle, Kubernetes declarative management, OpenTofu, Google SRE book on service level objectives.
 - Case: the invented organisation and model names are replaced by descriptions (a cooperative insurer, the case organisation; the triage model; the similar-claims model) and the regions by coded labels r1 to r6. The kit's package is now `claims_service`, the workspace `claims-labs`, the variables `CLAIMS_*`; the Kubernetes files are `triage.yaml` and `similar.yaml`. Models, metrics and lab checks are unchanged.
+- Review (day 1): `typed-errors` is now the one recall of AE-204's status semantics, and a 502 `dependency-failed` tells the caller not to retry, as in AE-204 (the kit's `CONTRACT.md` says the same); `async-endpoint` recalls AE-204's job id and teaches the deployment: front end, queue, workers scaled on queue depth, result store; `versioned-path` notes build on AE-204's version ids; the FN-102 recall names the course only. Wording trimmed to keep day 1 within the pace band.
 
 ## 2027.2.0 (2026-11-24)
 

@@ -39,7 +39,7 @@ Every error is `application/problem+json` (RFC 9457) with `type`, `title`, `stat
 |---|---|---|---|
 | `urn:claims:problem:validation-error` | 422 | The claim breaks a rule above; `errors` lists each field | Fix the claim; do not retry as it is |
 | `urn:claims:problem:model-unavailable` | 503 | No model is loaded | Retry later, or route the claim to manual triage |
-| `urn:claims:problem:dependency-failed` | 502 | The policy system refused the lookup | Retry later |
+| `urn:claims:problem:dependency-failed` | 502 | The policy system refused the lookup | Do not retry: the call fails the same way until the service team fixes it; route the claim to manual triage |
 | `urn:claims:problem:prediction-failed` | 500 | Anything else | Report the request id |
 
 Every response carries the header `X-Request-ID` (the caller's, or a new one).
