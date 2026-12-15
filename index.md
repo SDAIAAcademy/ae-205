@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.3.0"
+version: "2027.3.1"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-205/index.html"
@@ -35,22 +35,22 @@ Slides: https://sdaiaacademy.github.io/ae-205/slides/day1.md
   - Name the artefact, image, registry, runtime, endpoint and monitor on a deployment path
   - Convert a notebook pickle into an artefact with a signature, pins and its decision rule
   - Prove an artefact by reloading it in a clean environment against reference predictions
-  - [Lab 1.1: Export the triage model as an artefact (25 min)](https://sdaiaacademy.github.io/ae-205/labs/D1_1_export_artefact.html)
+  - [Lab 1.1: Export the triage model as an artefact](https://sdaiaacademy.github.io/ae-205/labs/D1_1_export_artefact.html)
 - **Session 2: A registry for model versions**
   - Register a model version with metrics, a data hash and a commit
   - Explain why a registered version, and its file in the artifact store, never change
   - Load a model by version and by alias and say when to use each
-  - [Lab 1.2: Register two versions (25 min)](https://sdaiaacademy.github.io/ae-205/labs/D1_2_registry.html)
+  - [Lab 1.2: Register two versions](https://sdaiaacademy.github.io/ae-205/labs/D1_2_registry.html)
 - **Session 3: A prediction API with a contract**
   - Choose online, batch, streaming or asynchronous prediction for a use case
   - Validate a request against a written contract before the model sees it
   - Return typed errors that a caller can act on
-  - [Lab 1.3: A versioned endpoint with a contract (25 min)](https://sdaiaacademy.github.io/ae-205/labs/D1_3_prediction_api.html)
+  - [Lab 1.3: A versioned endpoint with a contract](https://sdaiaacademy.github.io/ae-205/labs/D1_3_prediction_api.html)
 - **Session 4: Health, readiness and warm-up**
   - Separate a liveness check from a readiness check
   - Load and warm a model before the service accepts traffic
   - Show the behaviour of each check when the model file fails to load
-  - [Lab 1.4: Health and readiness checks (25 min)](https://sdaiaacademy.github.io/ae-205/labs/D1_4_health_readiness.html)
+  - [Lab 1.4: Health and readiness checks](https://sdaiaacademy.github.io/ae-205/labs/D1_4_health_readiness.html)
 
 ### Day 2: Containers and a cluster
 
@@ -61,24 +61,24 @@ Slides: https://sdaiaacademy.github.io/ae-205/slides/day2.md
   - Write a multi-stage container file that installs from the lock file
   - Measure image size and build time and explain the difference
   - Deploy by the digest that passed evaluation, not by a tag
-  - [Lab 2.1: A multi-stage container file (25 min)](https://sdaiaacademy.github.io/ae-205/labs/D2_1_multi_stage_image.html)
+  - [Lab 2.1: A multi-stage container file](https://sdaiaacademy.github.io/ae-205/labs/D2_1_multi_stage_image.html)
 - **Session 2: Scanning and environment configuration**
   - Read a vulnerability report and pick the finding to fix first
   - Fix a finding by moving to a fixed version and scan again
   - Move a secret out of an image into configuration the runtime supplies
   - Compare the configuration of two environments to explain a difference in behaviour
-  - [Lab 2.2: Scan, fix, configure (25 min)](https://sdaiaacademy.github.io/ae-205/labs/D2_2_scan_and_config.html)
+  - [Lab 2.2: Scan, fix, configure](https://sdaiaacademy.github.io/ae-205/labs/D2_2_scan_and_config.html)
 - **Session 3: A local cluster from manifests as code**
   - Deploy a service with probes and resource limits to a single-node cluster
   - Diagnose a pod that does not become ready from its events
   - Choose rolling-update and restart settings that keep capacity during a release or a crash
   - Decide where each service may run from its data classification
-  - [Lab 2.3: Deploy to a local cluster (25 min)](https://sdaiaacademy.github.io/ae-205/labs/D2_3_local_cluster.html)
+  - [Lab 2.3: Deploy to a local cluster](https://sdaiaacademy.github.io/ae-205/labs/D2_3_local_cluster.html)
 - **Session 4: A second model with its own image**
   - Serve a nearest-neighbour search behind a versioned endpoint
   - Measure memory and time to ready for two models
   - Decide whether two models share an image and a deployment
-  - [Lab 2.4: The similar-claims endpoint (25 min)](https://sdaiaacademy.github.io/ae-205/labs/D2_4_similar_claims.html)
+  - [Lab 2.4: The similar-claims endpoint](https://sdaiaacademy.github.io/ae-205/labs/D2_4_similar_claims.html)
 
 ### Day 3: Observe and size
 
@@ -89,23 +89,23 @@ Slides: https://sdaiaacademy.github.io/ae-205/slides/day3.md
   - Compute the 50th, 95th and 99th percentiles from histogram buckets
   - State the latency SLI and SLO, and read saturation from utilisation and queue depth
   - Define a dashboard as code with latency, errors and predictions
-  - [Lab 3.1: Rate, errors and latency (25 min)](https://sdaiaacademy.github.io/ae-205/labs/D3_1_metrics.html)
+  - [Lab 3.1: Rate, errors and latency](https://sdaiaacademy.github.io/ae-205/labs/D3_1_metrics.html)
 - **Session 2: Logs, capture and traces**
   - Write one structured log line per request with a request id
   - Redact personal fields before they reach a log or a trace, and test it
   - Specify what a capture log keeps, samples and leaves out
   - Follow one slow request through its spans to the slow step
-  - [Lab 3.2: Logs, redaction and a trace (25 min)](https://sdaiaacademy.github.io/ae-205/labs/D3_2_logs_traces.html)
+  - [Lab 3.2: Logs, redaction and a trace](https://sdaiaacademy.github.io/ae-205/labs/D3_2_logs_traces.html)
 - **Session 3: Load testing**
   - Write a load test that sends realistic requests at a fixed rate
   - Run it at three rates and read percentiles, errors and throughput
   - Locate the rate at which the 95th percentile breaks the objective
-  - [Lab 3.3: Three rates against the objective (25 min)](https://sdaiaacademy.github.io/ae-205/labs/D3_3_load_test.html)
+  - [Lab 3.3: Three rates against the objective](https://sdaiaacademy.github.io/ae-205/labs/D3_3_load_test.html)
 - **Session 4: Sizing and cost**
   - Measure the rate one worker carries within the objective
   - Screen configurations by the objective, then choose workers and replicas with headroom and a spare
   - Compute the cost per 1,000 predictions of a configuration
-  - [Lab 3.4: Workers, replicas and cost (25 min)](https://sdaiaacademy.github.io/ae-205/labs/D3_4_sizing_cost.html)
+  - [Lab 3.4: Workers, replicas and cost](https://sdaiaacademy.github.io/ae-205/labs/D3_4_sizing_cost.html)
 
 ### Day 4: Release and watch
 
@@ -115,22 +115,22 @@ Slides: https://sdaiaacademy.github.io/ae-205/slides/day4.md
   - Choose a release strategy for a change and its risk
   - Send a fixed share of traffic to a new version
   - Compare two versions on errors, latency and predictions
-  - [Lab 4.1: A 10% canary (25 min)](https://sdaiaacademy.github.io/ae-205/labs/D4_1_canary.html)
+  - [Lab 4.1: A 10% canary](https://sdaiaacademy.github.io/ae-205/labs/D4_1_canary.html)
 - **Session 2: Rollback on evidence**
   - Apply written rollback criteria to a canary's metrics
   - Roll back within a time limit and record the evidence
   - Name the person accountable for the decision
-  - [Lab 4.2: Roll back a faulty version (25 min)](https://sdaiaacademy.github.io/ae-205/labs/D4_2_rollback.html)
+  - [Lab 4.2: Roll back a faulty version](https://sdaiaacademy.github.io/ae-205/labs/D4_2_rollback.html)
 - **Session 3: Data drift and concept drift**
   - Compute a drift statistic per feature against the training data
   - Name the shifted features and rule out a noisy one
   - Tell data drift from concept drift and say which evidence each one needs
-  - [Lab 4.3: Drift in four weeks (25 min)](https://sdaiaacademy.github.io/ae-205/labs/D4_3_drift.html)
+  - [Lab 4.3: Drift in four weeks](https://sdaiaacademy.github.io/ae-205/labs/D4_3_drift.html)
 - **Session 4: Alerts and a runbook**
   - Write an alert rule on error ratio and one on latency
   - Test both rules against a recorded error spike
   - Write a one-page runbook with the accountable person
-  - [Lab 4.4: Two alerts and a runbook (25 min)](https://sdaiaacademy.github.io/ae-205/labs/D4_4_alerts_runbook.html)
+  - [Lab 4.4: Two alerts and a runbook](https://sdaiaacademy.github.io/ae-205/labs/D4_4_alerts_runbook.html)
 
 ### Capstone: Capstone: a monitored service and its defence
 
@@ -265,4 +265,4 @@ A model of the participant's choice taken to a monitored service, submitted as a
 
 SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring
 
-Course version 2027.3.0 · engine 1.0.4 · built 2026-12-15 · commit 75682b0
+Course version 2027.3.1 · engine 1.0.5 · built 2026-12-15 · commit 9fc7002

@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.3.0"
+version: "2027.3.1"
 deck: "day3"
 day: 3
 language: "en"
@@ -156,7 +156,7 @@ Lab 3.1 · 25 min
 
 Expose request rate, error rate and latency histograms and graph the 50th, 95th and 99th percentiles.
 
-[D3_1_metrics.html](https://sdaiaacademy.github.io/ae-205/labs/D3_1_metrics.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-205/labs/D3_1_metrics.html)
 
 - [ ] Add the counters and the latency histogram (8 min)
 - [ ] Add the prediction distribution (4 min)
@@ -283,7 +283,7 @@ Lab 3.2 · 25 min
 
 Add structured logs with a request id, redact personal fields and follow one slow request through a trace.
 
-[D3_2_logs_traces.html](https://sdaiaacademy.github.io/ae-205/labs/D3_2_logs_traces.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-205/labs/D3_2_logs_traces.html)
 
 - [ ] Find the personal fields in the current logs (4 min)
 - [ ] Log JSON with a request id; redact at the edge (9 min)
@@ -371,7 +371,7 @@ Lab 3.3 · 25 min
 
 Run a load test at three request rates and find where latency breaks the objective.
 
-[D3_3_load_test.html](https://sdaiaacademy.github.io/ae-205/labs/D3_3_load_test.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-205/labs/D3_3_load_test.html)
 
 - [ ] Read the objective and the locust file (4 min)
 - [ ] Make the requests realistic (5 min)
@@ -480,7 +480,7 @@ Lab 3.4 · 25 min
 
 Tune workers and replicas to meet the latency objective and compute cost per 1,000 predictions.
 
-[D3_4_sizing_cost.html](https://sdaiaacademy.github.io/ae-205/labs/D3_4_sizing_cost.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-205/labs/D3_4_sizing_cost.html)
 
 - [ ] Measure one, two and four workers at the target rate (10 min)
 - [ ] Choose workers and replicas with headroom (6 min)

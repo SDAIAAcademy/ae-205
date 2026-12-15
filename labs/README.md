@@ -48,7 +48,10 @@ uv run ../lab.py check 2.4   # PASS, or the list of what is left to do
 ## Notes for trainers
 
 - Lab 2.2's supplied lock pins `h11 0.14.0` on purpose (advisory GHSA-vqfr-h8mv-ghfj); the scan
-  needs the network to fetch advisories. Run it the week before and update the slide.
+  needs the network to fetch advisories. Run it the week before and update the slide. If pip-audit's
+  default service (PyPI) cannot be reached from the room, `-s osv` asks OSV instead, and
+  `PIP_AUDIT_VULNERABILITY_SERVICE=osv` does the same for the check, which reports an unreachable
+  service as "nothing was scanned", not as a finding.
 - `labs/solutions/` holds one script per lab. Each starts its lab again from the supplied state,
   does the steps, and ends with the lab's own check:
 

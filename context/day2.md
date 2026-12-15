@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.3.0"
+version: "2027.3.1"
 deck: "day2"
 day: 2
 language: "en"
@@ -169,7 +169,7 @@ Lab 2.1 · 25 min
 
 Write a multi-stage container file and compare its size and build time with a naive one.
 
-[D2_1_multi_stage_image.html](https://sdaiaacademy.github.io/ae-205/labs/D2_1_multi_stage_image.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-205/labs/D2_1_multi_stage_image.html)
 
 - [ ] Build the naive image; record size and time (5 min)
 - [ ] Write the multi-stage file without AI help (10 min)
@@ -312,7 +312,7 @@ Lab 2.2 · 25 min
 
 Scan a supplied image, fix one critical finding and move secrets out of the image into configuration.
 
-[D2_2_scan_and_config.html](https://sdaiaacademy.github.io/ae-205/labs/D2_2_scan_and_config.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-205/labs/D2_2_scan_and_config.html)
 
 - [ ] Scan the supplied image and read the report (6 min)
 - [ ] Fix the critical finding and scan again (7 min)
@@ -465,7 +465,7 @@ Lab 2.3 · 25 min
 
 Deploy the supplied service image to a single-node cluster with probes and resource limits, and decide where each service may run.
 
-[D2_3_local_cluster.html](https://sdaiaacademy.github.io/ae-205/labs/D2_3_local_cluster.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-205/labs/D2_3_local_cluster.html)
 
 - [ ] Create the cluster and load the image (5 min)
 - [ ] Apply the supplied manifest; read why it fails (5 min)
@@ -562,7 +562,7 @@ Lab 2.4 · 25 min
 
 Add the similar-claims endpoint and compare its memory use and start-up time with the classifier.
 
-[D2_4_similar_claims.html](https://sdaiaacademy.github.io/ae-205/labs/D2_4_similar_claims.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-205/labs/D2_4_similar_claims.html)
 
 - [ ] Read the similar-claims model artefact and its index (4 min)
 - [ ] Add /v1/similar with a contract and no personal fields (9 min)

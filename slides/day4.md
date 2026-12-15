@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.3.0"
+version: "2027.3.1"
 deck: "day4"
 day: 4
 language: "en"
@@ -151,7 +151,7 @@ Lab 4.1 · 25 min
 
 Send 10% of traffic to a new version and compare its metrics with the current one.
 
-[D4_1_canary.html](https://sdaiaacademy.github.io/ae-205/labs/D4_1_canary.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-205/labs/D4_1_canary.html)
 
 - [ ] Start both versions and the router (5 min)
 - [ ] Replay claims with 10% to the canary (7 min)
@@ -261,7 +261,7 @@ Lab 4.2 · 25 min
 
 Trigger the rollback criteria with a seeded faulty version and roll back within five minutes.
 
-[D4_2_rollback.html](https://sdaiaacademy.github.io/ae-205/labs/D4_2_rollback.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-205/labs/D4_2_rollback.html)
 
 - [ ] Read the criteria; start the canary of 1.2.0 (5 min)
 - [ ] Watch until a criterion fires (6 min)
@@ -380,7 +380,7 @@ Lab 4.3 · 25 min
 
 Replay four weeks of claims, compute a drift statistic per feature and name the shifted ones.
 
-[D4_3_drift.html](https://sdaiaacademy.github.io/ae-205/labs/D4_3_drift.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-205/labs/D4_3_drift.html)
 
 - [ ] Replay the four weeks through the service (5 min)
 - [ ] Compute population stability and a KS test per feature (9 min)
@@ -485,7 +485,7 @@ Lab 4.4 · 25 min
 
 Write two alert rules and a one-page runbook for the on-call engineer, then choose the capstone model.
 
-[D4_4_alerts_runbook.html](https://sdaiaacademy.github.io/ae-205/labs/D4_4_alerts_runbook.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-205/labs/D4_4_alerts_runbook.html)
 
 - [ ] Write the two rules without AI help (8 min)
 - [ ] Test them on the recorded spike (6 min)

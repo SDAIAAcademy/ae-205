@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.3.0"
+version: "2027.3.1"
 lab: "2.2"
 language: "en"
 view: "trainee"
@@ -42,6 +42,8 @@ trivy image --severity HIGH,CRITICAL insurer/claims:supplied
 ```
 
 For each finding, note the package, the advisory, its severity and the version that fixes it. Open the advisory and read which requests trigger it.
+
+A scan ends with "Found … known vulnerabilities" or "No known vulnerabilities found". If it ends with an error instead, such as a connection reset or "Could not connect", pip-audit did not reach its advisory service and scanned nothing: that is neither a finding nor a clean result. Run it again, or ask OSV with `-s osv`; for the check, `PIP_AUDIT_VULNERABILITY_SERVICE=osv uv run ../lab.py check 2.2`.
 
 ### Fix the critical finding and scan again 7 min
 

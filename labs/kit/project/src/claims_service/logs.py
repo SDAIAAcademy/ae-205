@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import re
 import sys
+import uuid
 from typing import Any
 
 import structlog
@@ -47,6 +48,20 @@ def configure(log_file: str = "") -> None:
 
 def get() -> Any:
     return structlog.get_logger("claims")
+
+
+def new_request_id() -> str:
+    """16 random hex characters that the redaction leaves as they are.
+
+    About 1 random id in 300 holds ten digits in a row that look like a national id (or, more
+    rarely, a mobile number), and redact() would rewrite it on every log line: the log would no
+    longer match the X-Request-ID header. Such an id is drawn again. A caller's own id is not
+    changed here; if it holds a personal number, the log redacts it on purpose.
+    """
+    while True:
+        rid = uuid.uuid4().hex[:16]
+        if redact_value(rid) == rid:
+            return rid
 
 
 def bind_request(request_id: str) -> None:

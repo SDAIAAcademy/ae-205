@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.3.0"
+version: "2027.3.1"
 deck: "day1"
 day: 1
 language: "en"
@@ -178,7 +178,7 @@ Lab 1.1 · 25 min
 
 Export the claims-triage model with its signature and pinned dependencies and reload it in a clean environment, reproducing ten reference predictions.
 
-[D1_1_export_artefact.html](https://sdaiaacademy.github.io/ae-205/labs/D1_1_export_artefact.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-205/labs/D1_1_export_artefact.html)
 
 - [ ] Build the workspace and open lab 1.1 (4 min)
 - [ ] Load the notebook pickle and read what it needs (5 min)
@@ -312,7 +312,7 @@ Lab 1.2 · 25 min
 
 Register two supplied model versions with metrics and tags and load one by version.
 
-[D1_2_registry.html](https://sdaiaacademy.github.io/ae-205/labs/D1_2_registry.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-205/labs/D1_2_registry.html)
 
 - [ ] Read the two supplied artefacts and their metrics (4 min)
 - [ ] Register 1.0.0 and 1.1.0 with tags and a data hash (8 min)
@@ -466,7 +466,7 @@ Lab 1.3 · 25 min
 
 Build a versioned prediction endpoint that validates inputs and returns typed errors, until the supplied contract tests pass.
 
-[D1_3_prediction_api.html](https://sdaiaacademy.github.io/ae-205/labs/D1_3_prediction_api.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-205/labs/D1_3_prediction_api.html)
 
 - [ ] Run the contract tests against the naive endpoint (3 min)
 - [ ] Write the request and response schemas (8 min)
@@ -573,7 +573,7 @@ Lab 1.4 · 25 min
 
 Add health and readiness checks and show how they differ when the model file is missing.
 
-[D1_4_health_readiness.html](https://sdaiaacademy.github.io/ae-205/labs/D1_4_health_readiness.html)
+[Open the lab](https://sdaiaacademy.github.io/ae-205/labs/D1_4_health_readiness.html)
 
 - [ ] See the old health check say OK with no model (4 min)
 - [ ] Load and warm the model in the lifespan (7 min)
