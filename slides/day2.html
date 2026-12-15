@@ -280,7 +280,7 @@ $ docker compose exec review printenv REVIEW_HOLD_SCORE
 </section>
 
 <section class="slide lab" id="lab-2-2" data-auto="lab" data-lab="2.2">
-  <aside class="notes"><p>AI policy: tutor. pip-audit needs the network to fetch advisories; if the room's network is slow, run it once at the front and share the output. Usual problems: editing <code>uv.lock</code> by hand instead of running <code>uv lock</code>; leaving the key in <code>supplied/Dockerfile</code> (the check searches every file); creating <code>secrets/lookup.key</code> with a trailing space. Solution: <code>labs/solutions/S2_2.py</code>.</p></aside>
+  <aside class="notes"><p>AI policy: tutor. pip-audit needs the network to fetch advisories; if the room's network is slow, run it once at the front and share the output. A run that ends in a connection error, with neither "Found" nor "No known vulnerabilities", scanned nothing: it is not a finding, and the check says so. Run it again, or add <code>-s osv</code> to ask OSV. Usual problems: editing <code>uv.lock</code> by hand instead of running <code>uv lock</code>; leaving the key in <code>supplied/Dockerfile</code> (the check searches every file); creating <code>secrets/lookup.key</code> with a trailing space. Solution: <code>labs/solutions/S2_2.py</code>.</p></aside>
 </section>
 
 <!-- Session 3 -->

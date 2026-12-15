@@ -1,5 +1,10 @@
 # Changes
 
+## 2027.3.1 (2026-12-15)
+
+- Lab 2.2: the check tells an advisory service it could not reach from a finding. When pip-audit ends without "Found" or "No known vulnerabilities found" (a connection reset, "Could not connect"), the check says nothing was scanned, that this is not a finding, and to run it again or point pip-audit at OSV (`PIP_AUDIT_VULNERABILITY_SERVICE=osv`). The lab page, the answer key, the trainer notes and `S2_2.py` (which falls back to OSV) say the same.
+- Lab kit: the service's own request ids reach the log unchanged. The redaction rewrote a random id that held ten digits in a row looking like a national id or a mobile number (about 1 id in 300), so the log no longer matched the `X-Request-ID` header; `logs.new_request_id()` now draws such an id again. A caller's own id still goes through the redaction. New test `test_a_new_request_id_reaches_the_log_unchanged`.
+
 ## 2027.3.0 (2026-12-14)
 
 Aligned with the AI Engineering badge track: this course now owns the deployment and first-monitoring topics of the track, and recalls AE-204 for the software-engineering ones.

@@ -61,6 +61,25 @@ def test_every_log_line_is_json_with_a_request_id(tmp_path):
     assert {x["event"] for x in mine} >= {"triage", "request"}
 
 
+def test_a_new_request_id_reaches_the_log_unchanged(tmp_path, monkeypatch):
+    """An id the redaction would rewrite is drawn again, so the log matches the X-Request-ID header."""
+    from types import SimpleNamespace
+
+    from claims_service import logs
+
+    draws = iter(["ab2907347127ef01" + "0" * 16,   # ten digits from 2: looks like a national id
+                  "f0512345678abcde" + "0" * 16,   # 05 and eight digits: looks like a mobile number
+                  "abcdef0123abcdef" + "0" * 16])
+    monkeypatch.setattr(logs, "uuid", SimpleNamespace(uuid4=lambda: SimpleNamespace(hex=next(draws))))
+    log = tmp_path / "service.log"
+    with make_client(log_file=str(log)) as c:
+        rid = c.post("/v1/triage", json=MOTOR).headers["X-Request-ID"]
+    assert rid == "abcdef0123abcdef"
+    lines = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines() if x.strip()]
+    assert {x["request_id"] for x in lines if "request_id" in x} == {rid}
+    assert {x["event"] for x in lines if x.get("request_id") == rid} >= {"triage", "request"}
+
+
 def test_the_slow_step_has_its_own_span(tmp_path):
     spans = tmp_path / "spans.jsonl"
     with make_client(trace_file=str(spans), lookup_ms=40.0) as c:

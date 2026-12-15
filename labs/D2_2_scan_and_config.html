@@ -20,6 +20,7 @@ uv run pip-audit -r runs/requirements-audit.txt --no-deps --disable-pip --aliase
     <pre class="code" data-file="terminal"><code class="language-bash">docker build -f supplied/Dockerfile -t insurer/claims:supplied .
 trivy image --severity HIGH,CRITICAL insurer/claims:supplied</code></pre>
     <p>For each finding, note the package, the advisory, its severity and the version that fixes it. Open the advisory and read which requests trigger it.</p>
+    <p>A scan ends with "Found &hellip; known vulnerabilities" or "No known vulnerabilities found". If it ends with an error instead, such as a connection reset or "Could not connect", pip-audit did not reach its advisory service and scanned nothing: that is neither a finding nor a clean result. Run it again, or ask OSV with <code>-s osv</code>; for the check, <code>PIP_AUDIT_VULNERABILITY_SERVICE=osv uv run ../lab.py check 2.2</code>.</p>
   </div>
 
   <div class="step">

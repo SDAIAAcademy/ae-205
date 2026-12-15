@@ -182,6 +182,20 @@ def check_2_1() -> None:
         need(mb < 500, f"the image is {mb:.0f} MB, under 500 MB", f"the image is {mb:.0f} MB: the objective is under 500 MB")
 
 
+def audit_verdict(code: int, out: str) -> str:
+    """Read a pip-audit run: "clean", "found", or "unreachable" when it ended without a scan result.
+
+    pip-audit ends with "No known vulnerabilities found" or "Found N known vulnerabilities". Any other
+    ending (a connection reset, a timeout, "Could not connect to ... vulnerability feed") means the
+    advisory service was not reached: nothing was scanned, so it is neither clean nor vulnerable.
+    """
+    if code == 0 and "No known vulnerabilities found" in out:
+        return "clean"
+    if code != 0 and re.search(r"\bFound \d+ known vulnerabilit", out):
+        return "found"
+    return "unreachable"
+
+
 def check_2_2() -> None:
     lock = text("uv.lock")
     m = re.search(r'name = "h11"\nversion = "([^"]+)"', lock)
@@ -192,8 +206,16 @@ def check_2_2() -> None:
     code, out = sh(["uv", "export", "--no-dev", "--no-hashes", "--frozen", "--quiet", "-o", "runs/requirements-audit.txt"])
     if code == 0:
         code, out = sh(["uv", "run", "--quiet", "pip-audit", "-r", "runs/requirements-audit.txt", "--no-deps", "--disable-pip"], timeout=300)
-        need(code == 0, "pip-audit finds no known vulnerability in the service's dependencies",
-             "pip-audit still reports: " + " ".join(x for x in out.splitlines() if "GHSA" in x or "PYSEC" in x or "CVE" in x)[:300])
+        verdict = audit_verdict(code, out)
+        if verdict == "found":
+            problems.append("pip-audit still reports: " + " ".join(x for x in out.splitlines() if "GHSA" in x or "PYSEC" in x or "CVE" in x)[:300])
+        elif verdict == "unreachable":
+            last = next((x.strip() for x in reversed(out.splitlines()) if x.strip()), "no output")
+            problems.append("pip-audit could not reach its advisory service, so nothing was scanned: this is not a finding. "
+                            f"Its last line: {last[:160]}. Run the check again, or point pip-audit at OSV: "
+                            "PIP_AUDIT_VULNERABILITY_SERVICE=osv uv run ../lab.py check 2.2")
+        else:
+            passed.append("pip-audit finds no known vulnerability in the service's dependencies")
     key = "claims-lookup-key-for-the-labs-only"
     leaks = [str(p.relative_to(HERE)) for p in HERE.rglob("*") if p.is_file() and p.suffix in ("", ".py", ".toml", ".yaml", ".yml", ".md", ".txt", ".json")
              and ".venv" not in p.parts and "secrets" not in p.parts and "runs" not in p.parts and key in p.read_text(encoding="utf-8", errors="ignore")]

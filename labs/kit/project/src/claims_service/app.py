@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 import time
-import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
@@ -63,7 +62,7 @@ def create_app(settings: settings_mod.Settings | None = None) -> FastAPI:
 
     @app.middleware("http")
     async def observe(request: Request, call_next):
-        rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
+        rid = request.headers.get("x-request-id") or logs.new_request_id()
         request.state.request_id = rid
         logs.bind_request(rid)
         start = time.perf_counter()
