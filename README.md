@@ -7,7 +7,7 @@ AI Engineering Track · SDAIA Academy · AE-205 · Level 200
 
 Take a trained model from a notebook to a versioned, containerised, monitored service, size it against a latency objective, and release and roll it back on evidence
 
-Participants take two trained models from a notebook to a monitored service. For a fictional mutual insurer they package a claims-triage classifier and a similar-claims embedding model with pinned dependencies, register model versions with their files in an artifact store, serve them behind a versioned API with input validation and choose online, batch, streaming or asynchronous serving, build, scan and pin a container image by digest, run it on a single-node local cluster from manifests kept as code with health checks, restart and rolling-update settings, add metrics, an SLI and SLO, saturation signals, structured logs, a capture log and traces, load-test and size the service, release a new version by canary and roll it back, and tell data drift from concept drift in a replayed stream of claims.
+Participants take two trained models from a notebook to a monitored service. For a fictional cooperative insurer they package a claims-triage classifier and a similar-claims embedding model with pinned dependencies, register model versions with their files in an artifact store, serve them behind a versioned API with input validation and choose online, batch, streaming or asynchronous serving, build, scan and pin a container image by digest, run it on a single-node local cluster from manifests kept as code with health checks, restart and rolling-update settings, add metrics, an SLI and SLO, saturation signals, structured logs, a capture log and traces, load-test and size the service, release a new version by canary and roll it back, and tell data drift from concept drift in a replayed stream of claims.
 
 **Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
 
@@ -114,6 +114,7 @@ Each line is a capability; the examples are interchangeable.
 - [Kubernetes: Configure liveness, readiness and startup probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)
 - [Kubernetes: Resource management for pods and containers](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)
 - [Kubernetes: Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
+- [Kubernetes: Service](https://kubernetes.io/docs/concepts/services-networking/service/)
 - [Kubernetes: Horizontal Pod Autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/)
 - [Kubernetes: Secrets](https://kubernetes.io/docs/concepts/configuration/secret/)
 - [Kubernetes: ConfigMaps](https://kubernetes.io/docs/concepts/configuration/configmap/)
@@ -166,6 +167,7 @@ Each line is a capability; the examples are interchangeable.
 - [Grafana k6 documentation](https://grafana.com/docs/k6/latest/)
 - [Google SRE book: Monitoring distributed systems](https://sre.google/sre-book/monitoring-distributed-systems/)
 - [Google SRE workbook: Canarying releases](https://sre.google/workbook/canarying-releases/)
+- [Kubernetes Gateway API: HTTP request mirroring](https://gateway-api.sigs.k8s.io/guides/http-request-mirroring/)
 - [Google SRE workbook: Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/)
 - [SciPy: ks_2samp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ks_2samp.html)
 - [Evidently documentation](https://docs.evidentlyai.com/)
