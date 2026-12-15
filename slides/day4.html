@@ -233,7 +233,7 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
   <div class="kicker">Checkpoint</div>
   <h2>What does the on-call engineer do now?</h2>
   <div class="quiz" data-type="single" data-lo="LO7">
-    <p class="lead">At <time>02:10</time> a canary has served 350 requests. Errors and latency are normal; its investigate share is 14 points above the current version's. The written criteria say more than 10 points means roll back. The head of claims operations is asleep. What should the engineer do?</p>
+    <p class="lead">In the middle of the night, a canary has served 350 requests. Errors and latency are normal; its investigate share is 14 points above the current version's. The written criteria say more than 10 points means roll back. The head of claims operations is asleep. What should the engineer do?</p>
     <div class="opts">
       <div class="opt" data-ok>Set the canary's share to 0 now, then tell the head of claims operations, with evidence</div>
       <div class="opt" data-why="Waiting leaves claims triaged by a version that already broke a written criterion">Wait for the head of claims operations to decide in the morning</div>
@@ -242,7 +242,7 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
     </div>
     <div class="callout tip why"><b>Why.</b> The criteria were written so that the person on call can act at once; the accountable person is told, with the evidence.</div>
   </div>
-  <aside class="notes"><p>Answer: A. If someone picks B, ask what the criteria are for if they do not allow action at <time>02:10</time>. Accountability stays with the head of claims operations; execution does not wait for that decision.</p></aside>
+  <aside class="notes"><p>Answer: A. If someone picks B, ask what the criteria are for if they do not allow action in the middle of the night. Accountability stays with the head of claims operations; execution does not wait for that decision.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-4-2" data-auto="lab" data-lab="4.2">

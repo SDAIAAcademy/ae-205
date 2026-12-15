@@ -21,6 +21,7 @@ Aligned with the AI Engineering badge track: this course now owns the deployment
 - Review (day 4): added `blue-green-switch`, `shadow-mirror` and `canary-steps` (session 1), on switching a Service's selector, mirroring without side effects, and canary steps that wait for enough requests; `drift-reference` (session 3), on comparing each week with the training reference kept with the model version; `first-checks` (session 4), on the runbook's first three checks. Sources: Kubernetes Service, Kubernetes Gateway API request mirroring. The description says cooperative insurer, as the case does.
 - Review (practice): the key was the strictly longest option in 38 of 56 single-answer questions; wrong options of 27 questions now carry plausible, still-wrong detail and some keys are shorter (now 12 of 56). `q-artefact-pins` replaces a wrong option that also worked with a lower bound on the library; `q-cost-per-1000` replaces a wrong value its stated mistake did not produce and orders the amounts; `q-liveness-on-readyz` gives the restart at about 25 seconds (probes at 5, 15 and 25 s); `q-edit-undone` uses no clock times. Ids, keys, levels and sessions are unchanged.
 - Review (day 2): `placement` is now a recall of FN-106's classification levels and transfers, applied to each service; wording trimmed to stay within the pace band.
+- Review (day 4): the checkpoint `check-rollback` says "in the middle of the night" instead of a clock time.
 
 ## 2027.2.0 (2026-11-24)
 
