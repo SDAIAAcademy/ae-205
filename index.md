@@ -265,4 +265,4 @@ A model of the participant's choice taken to a monitored service, submitted as a
 
 SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring
 
-Course version 2027.3.1 · engine 1.0.5 · built 2026-12-15 · commit 9fc7002
+Course version 2027.3.1 · engine 1.0.6 · built 2026-12-15 · commit 9fc7002
