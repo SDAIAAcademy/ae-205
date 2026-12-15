@@ -1155,5 +1155,29 @@
         }
       ]
     }
+  ],
+  "terms": [
+    "lock file|lock files",
+    "roll back|rollback|rollbacks|rolled back|rolls back|rolling back",
+    "artefact|artefacts|artifact|artifacts",
+    "registry|registries",
+    "image|images",
+    "decision rule|decision rules",
+    "recall",
+    "macro F1|F1",
+    "artifact store|artifact stores",
+    "alias|aliases",
+    "manifest|manifests",
+    "lineage",
+    "online serving|online",
+    "batch serving|batch",
+    "streaming serving|streaming",
+    "asynchronous serving|asynchronous|async",
+    "worker|workers",
+    "liveness",
+    "readiness",
+    "cluster|clusters",
+    "pod|pods",
+    "warm-up|warm up|warm-ups"
   ]
 }
