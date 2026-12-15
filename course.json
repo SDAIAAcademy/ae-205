@@ -1189,6 +1189,20 @@
     "probe|probes",
     "infrastructure as code",
     "rolling update|rolling updates",
-    "classification level|classification levels"
+    "classification level|classification levels",
+    "percentile|percentiles|p50|p95|p99",
+    "histogram|histograms",
+    "SLI|SLIs",
+    "SLO|SLOs",
+    "saturation",
+    "structured log|structured logs",
+    "capture log|capture logs",
+    "trace|traces",
+    "span|spans",
+    "load test|load tests|load testing",
+    "closed load|closed loads",
+    "open load|open loads",
+    "knee",
+    "headroom"
   ]
 }

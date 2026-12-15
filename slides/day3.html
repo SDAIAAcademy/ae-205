@@ -13,16 +13,16 @@
   <h2>Rate, errors and duration describe what every caller felt</h2>
   <div class="cols cols-3">
     <div class="card c-teal"><h4>Rate</h4><p class="small mb0">Requests a second, by route. The claims system's traffic, as the triage model saw it.</p></div>
-    <div class="card c-coral"><h4>Errors</h4><p class="small mb0">The share of requests that failed, by status. A 5xx is the triage model's fault; a 4xx is the caller's.</p></div>
-    <div class="card c-navy"><h4>Duration</h4><p class="small mb0">How long requests took, as a distribution: percentiles, not an average.</p></div>
+    <div class="card c-coral frag"><h4>Errors</h4><p class="small mb0">The share of requests that failed, by status. A 5xx is the triage model's fault; a 4xx is the caller's.</p></div>
+    <div class="card c-navy frag"><h4>Duration</h4><p class="small mb0">How long requests took, as a distribution, not an average: the 95th <dfn data-term="percentile|percentiles|p50|p95|p99">percentile</dfn> is the time 95% of requests beat.</p></div>
   </div>
-  <div class="callout tip mt"><b>A model adds a fourth.</b> What it predicted: the share of each label, by version.</div>
-  <aside class="notes"><p>This is the RED method (rate, errors, duration), a reduction of Google's four golden signals, which add saturation. Saturation follows later in this session. The fourth metric is the one an ordinary web service does not have: a model can answer fast, with status 200, and be wrong for everyone.</p></aside>
+  <div class="callout tip mt frag"><b>A model adds a fourth.</b> What it predicted: the share of each label, by version.</div>
+  <aside class="notes"><p>Start on rate and ask what else a caller would notice. Press 1: errors. Press 2: duration, and the percentile; p50, p95 and p99 are the 50th, 95th and 99th. Ask what an ordinary web service would not measure. Press 3: the model's own signal. This is the RED method (rate, errors, duration), a reduction of Google's four golden signals, which add saturation. Saturation follows later in this session. The fourth metric is the one an ordinary web service does not have: a model can answer fast, with status 200, and be wrong for everyone.</p></aside>
 </section>
 
 <section class="slide" id="metric-types" data-lo="LO5">
   <div class="kicker">Prometheus metric types</div>
-  <h2>Counters only go up; a histogram counts observations into buckets</h2>
+  <h2>Counters only go up; a <dfn data-term="histogram|histograms">histogram</dfn> counts observations into buckets</h2>
   <table class="t small">
     <tr><th>Type</th><th>What it holds</th><th>The triage model uses it for</th></tr>
     <tr><td>Counter</td><td>a total that only increases; <code>rate()</code> turns it into a speed</td><td><code>claims_requests_total</code>, <code>claims_predictions_total</code></td></tr>
@@ -34,7 +34,7 @@
 </section>
 
 <section class="slide" id="labels-cardinality" data-lo="LO5">
-  <div class="kicker">Labels</div>
+  <div class="kicker">Labels on a metric</div>
   <h2>Every distinct set of label values is a new time series</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="src/claims_service/metrics.py"><code class="language-python">self.predictions = Counter(
@@ -42,12 +42,12 @@
     "Predictions made, by model version and label",
     ["model", "version", "label"])</code></pre>
     <ul class="bullets small">
-      <li>2 versions × 3 labels: <b>6 series</b></li>
-      <li>Add <code>claim_id</code>: a series per claim, and the monitoring system stores every one</li>
-      <li>A label value is also data that leaves the service: never a member field</li>
+      <li>Labels on a metric split its count: 2 versions × 3 triage labels: <b>6 series</b></li>
+      <li class="frag">Add <code>claim_id</code>: a series per claim, and the monitoring system stores every one</li>
+      <li class="frag">A label value is also data that leaves the service: never a member field</li>
     </ul>
   </div>
-  <aside class="notes"><p>High cardinality is the commonest way to break a Prometheus server. The second point ties back to Day 2's placement table: the dashboards may run outside the Kingdom only because their labels carry no personal data. A claim id is not personal by itself, but it links to a member in the claims system.</p></aside>
+  <aside class="notes"><p>Two senses of "label" meet here: the metric's labels (model, version, label) and the triage label that is one of their values. Ask before press 1: what if we also labelled each count with the claim id? Press 1: the cost. Press 2: the privacy point. High cardinality is the commonest way to break a Prometheus server. The second point ties back to Day 2's placement table: the dashboards may run outside the Kingdom only because their labels carry no personal data. A claim id is not personal by itself, but it links to a member in the claims system.</p></aside>
 </section>
 
 <section class="slide" id="histogram-quantile" data-lo="LO5">
@@ -56,23 +56,23 @@
   <pre class="code s" data-file="PromQL"><code class="language-text">histogram_quantile(0.95,
   sum by (le) (rate(claims_request_duration_seconds_bucket{route="/v1/triage"}[1m])))</code></pre>
   <div class="cols cols-2 mt">
-    <div class="callout tip small"><b>Sum, then estimate.</b> Bucket rates add up across replicas; the 95th percentile of the sum is the 95th percentile of the service.</div>
-    <div class="callout warn small"><b>Only as precise as the buckets.</b> The triage model's boundaries are 0.1, 0.15 and 0.2 around the objective; with only 0.1 and 0.5 the estimate could be anywhere in between.</div>
+    <div class="callout tip small frag"><b>Sum, then estimate.</b> Bucket rates add up across replicas; the 95th percentile of the sum is the 95th percentile of the service.</div>
+    <div class="callout warn small frag"><b>Only as precise as the buckets.</b> The triage model's boundaries are 0.1, 0.15 and 0.2 around the objective; with only 0.1 and 0.5 the estimate could be anywhere in between.</div>
   </div>
-  <aside class="notes"><p>The function assumes observations are spread evenly inside a bucket and interpolates. That is why the course's buckets are dense around 150 ms, where the latency objective is judged: <code>(0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.5, 1, 2.5)</code>. The stretch of lab 3.1 moves them and watches the estimate move.</p></aside>
+  <aside class="notes"><p>Read the query from the inside out. Ask: four replicas, so where do you add them up? Press 1: sum the buckets first. Press 2: the limit of the estimate. The function assumes observations are spread evenly inside a bucket and interpolates. That is why the course's buckets are dense around 150 ms, where the latency objective is judged: <code>(0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.5, 1, 2.5)</code>. The stretch of lab 3.1 moves them and watches the estimate move.</p></aside>
 </section>
 
 <section class="slide" id="sli-slo" data-lo="LO5 LO6">
   <div class="kicker">Indicator and objective</div>
-  <h2>An SLI counts the good requests; an SLO says what share must be good</h2>
+  <h2>An <dfn data-term="SLI|SLIs">SLI</dfn> counts the good requests; an <dfn data-term="SLO|SLOs">SLO</dfn> says what share must be good</h2>
   <div class="cols cols-2">
     <div class="card c-teal flat"><h4>SLI: service level indicator</h4><p class="small mb0">Good requests divided by valid requests. For the triage model: triage requests answered within 150 ms, divided by all triage requests.</p></div>
-    <div class="card c-navy flat"><h4>SLO: service level objective</h4><p class="small mb0">The target for the SLI: at least 95% within 150 ms at the peak, as the caller measures it. It is the head of claims operations' objective, written as a ratio.</p></div>
+    <div class="card c-navy flat frag"><h4>SLO: service level objective</h4><p class="small mb0">The target for the SLI: at least 95% within 150 ms at the peak, as the caller measures it. It is the head of claims operations' objective, written as a ratio.</p></div>
   </div>
   <pre class="code s mt" data-file="PromQL: the SLI over 5 minutes"><code class="language-text">sum(rate(claims_request_duration_seconds_bucket{route="/v1/triage",le="0.15"}[5m]))
   / sum(rate(claims_request_duration_seconds_count{route="/v1/triage"}[5m]))</code></pre>
-  <div class="callout tip mt"><b>The bucket at 0.15 s is the SLI.</b> That is why the triage model has a bucket boundary exactly at the objective.</div>
-  <aside class="notes"><p>"95th percentile at or under 150 ms" and "at least 95% of requests within 150 ms" say the same thing; the ratio form is easier to compute, to add across replicas and to alert on. Read the query: requests in the bucket up to 0.15 s, divided by all requests. If it reads 0.942, the objective is missed: 5.8% of requests were slower than 150 ms, more than the 5% allowed. A service also measures its own SLI from the inside, which leaves out the network and any queue in front of it; session 3 measures from the caller's side. AE-403 takes the SLO further: the error budget it leaves and the policies that spend it. Sources: Google, Site Reliability Engineering, chapter Service Level Objectives.</p></aside>
+  <div class="callout tip mt frag"><b>The bucket at 0.15 s is the SLI.</b> That is why the triage model has a bucket boundary exactly at the objective.</div>
+  <aside class="notes"><p>Start on the indicator. Press 1: the objective. Ask how the query on the slide counts good requests. Press 2: why a bucket sits exactly at 150 ms. "95th percentile at or under 150 ms" and "at least 95% of requests within 150 ms" say the same thing; the ratio form is easier to compute, to add across replicas and to alert on. Read the query: requests in the bucket up to 0.15 s, divided by all requests. If it reads 0.942, the objective is missed: 5.8% of requests were slower than 150 ms, more than the 5% allowed. A service also measures its own SLI from the inside, which leaves out the network and any queue in front of it; session 3 measures from the caller's side. Depth on the error budget an SLO leaves, and the policies that spend it, is in AE-403. Sources: Google, Site Reliability Engineering, chapter Service Level Objectives.</p></aside>
 </section>
 
 <section class="slide" id="prediction-panel" data-lo="LO5">
@@ -83,19 +83,19 @@
     <div class="stat center"><div class="big">47%</div><div class="lbl">standard</div></div>
     <div class="stat center"><div class="big">16%</div><div class="lbl">investigate</div></div>
   </div>
-  <p class="small mt">The panel <code>sum by (version, label) (rate(claims_predictions_total[1m]))</code> shows these shares live, per version. A canary whose shares differ by more than 10 points breaks one of the rollback criteria on Day 4.</p>
-  <aside class="notes"><p>Shares of the labels in the 50,000 generated claims (fast track 36.6%, standard 47.2%, investigate 16.3%). The triage model's own predictions on week 1 were 35% fast track, 45% standard and 20% investigate: a model does not reproduce the shares exactly, so the dashboard compares the model with itself over time and across versions.</p></aside>
+  <p class="small mt frag">The panel <code>sum by (version, label) (rate(claims_predictions_total[1m]))</code> shows these shares live, per version. On Day 4, a new version whose shares differ by more than 10 points breaks a rollback criterion.</p>
+  <aside class="notes"><p>Read the three shares and ask: if tomorrow investigate were 30%, what would you suspect? Press: the panel that watches it. Shares of the labels in the 50,000 generated claims (fast track 36.6%, standard 47.2%, investigate 16.3%). The triage model's own predictions on week 1 were 35% fast track, 45% standard and 20% investigate: a model does not reproduce the shares exactly, so the dashboard compares the model with itself over time and across versions.</p></aside>
 </section>
 
 <section class="slide" id="saturation" data-lo="LO5 LO6">
-  <div class="kicker">The fourth signal</div>
-  <h2>Saturation says how full the service is: utilisation and the queue</h2>
+  <div class="kicker">How full it is</div>
+  <h2><dfn>Saturation</dfn> says how full the service is: utilisation and the queue</h2>
   <div class="cols cols-2">
     <div class="card c-amber flat"><h4>Utilisation</h4><p class="small mb0">The share of its processor or memory that a replica uses, against what it may use. Near 100%, each extra request waits for a turn.</p></div>
-    <div class="card c-coral flat"><h4>Queue depth</h4><p class="small mb0">Requests accepted but not yet being worked on. When it keeps growing, requests arrive faster than the replicas can serve them.</p></div>
+    <div class="card c-coral flat frag"><h4>Queue depth</h4><p class="small mb0">Requests accepted but not yet being worked on. When it keeps growing, requests arrive faster than the replicas can serve them.</p></div>
   </div>
-  <div class="callout tip mt"><b>Saturation warns first.</b> The queue grows before the 95th percentile breaks the objective, and it says the cause is capacity, not the model.</div>
-  <aside class="notes"><p>Saturation is the fourth of the golden signals in Google's SRE book: latency, traffic, errors and saturation. The triage model's own metrics do not yet include it; on a cluster the container metrics give each pod's processor and memory use against its limit, and a gauge of requests in flight, or the length of a job queue for an asynchronous endpoint, gives the queue. Session 4 uses both to tell a capacity problem from a model problem. Ask: the triage model is at 60% processor, yet its 95th percentile is high. What else could be full? The connection pool to the policy system: a queue that the processor graph cannot see. Sources: Google, Site Reliability Engineering, chapter Monitoring Distributed Systems.</p></aside>
+  <div class="callout tip mt frag"><b>Saturation warns first.</b> The queue grows before the 95th percentile breaks the objective, and it says the cause is capacity, not the model.</div>
+  <aside class="notes"><p>Start on utilisation. Press 1: the queue. Ask which of the two moves first when traffic rises. Press 2: saturation warns first. Saturation is the fourth of the golden signals in Google's SRE book: latency, traffic, errors and saturation. The triage model's own metrics do not yet include it; on a cluster the container metrics give each pod's processor and memory use against its limit, and a gauge of requests in flight, or the length of a job queue for an asynchronous endpoint, gives the queue. Session 4 uses both to tell a capacity problem from a model problem. Ask: the triage model is at 60% processor, yet its 95th percentile is high. What else could be full? The connection pool to the policy system: a queue that the processor graph cannot see. Sources: Google, Site Reliability Engineering, chapter Monitoring Distributed Systems.</p></aside>
 </section>
 
 <section class="slide" id="dashboard-as-code" data-lo="LO5">
@@ -104,13 +104,13 @@
   <div class="cols cols-2">
     <ul class="bullets small">
       <li><code>monitoring/dashboard.json</code>: four panels, each a PromQL query</li>
-      <li>Grafana loads it at start from <code>monitoring/grafana/</code> (provisioning)</li>
-      <li>The lab's check reads the file: a test of the dashboard</li>
-      <li>A change to a metric name breaks a test, not the on-call engineer's night</li>
+      <li class="frag">Grafana loads it at start from <code>monitoring/grafana/</code> (provisioning)</li>
+      <li class="frag" data-frag="t">The lab's check reads the file: a test of the dashboard</li>
+      <li class="frag" data-frag="t">A change to a metric name breaks a test, not the on-call engineer's night</li>
     </ul>
     <div class="card c-teal"><h4>Four panels</h4><p class="small mb0">Requests a second by status; error ratio; p50, p95 and p99 of triage; predictions a second by version and label.</p></div>
   </div>
-  <aside class="notes"><p>With a container runtime, <code>docker compose -f monitoring/compose.yaml up</code> starts Prometheus 3.16 and Grafana 13.2 with this dashboard; the course's own run could not start containers, so the lab uses <code>promlite</code>, which reads the same queries. Ask: who reviews a dashboard change in your team today?</p></aside>
+  <aside class="notes"><p>Start on the file and its four panels. Press 1: how Grafana loads it. Press 2: why it is tested. With a container runtime, <code>docker compose -f monitoring/compose.yaml up</code> starts Prometheus 3.16 and Grafana 13.2 with this dashboard; the course's own run could not start containers, so the lab uses <code>promlite</code>, which reads the same queries. Ask: who reviews a dashboard change in your team today?</p></aside>
 </section>
 
 <section class="slide" id="check-metrics" data-lo="LO5">
@@ -138,29 +138,29 @@
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
 <section class="slide" id="structured-logs" data-lo="LO5">
-  <div class="kicker">Structured logs</div>
+  <div class="kicker">Logs a query can read</div>
   <h2>One JSON line per event, with the fields you will search on</h2>
   <pre class="code s" data-file="runs/service.log"><code class="language-json">{"claim_id": "CLM-050017", "line": "health", "label": "investigate", "version": "1.0.0",
  "event": "triage", "request_id": "bf97fe2e0dc94165", "level": "info", "timestamp": "2026-11-15T06:40:42Z"}
 {"method": "POST", "route": "/v1/triage", "status": 200, "ms": 28.37,
  "event": "request", "request_id": "bf97fe2e0dc94165", "level": "info", "timestamp": "2026-11-15T06:40:42Z"}</code></pre>
   <ul class="bullets small mt">
-    <li>The <b>request id</b> joins every line of one request, and the claims system's own log</li>
-    <li>Fields, not sentences: a query finds every investigate label of version 1.0.0</li>
+    <li class="frag">Fields, not sentences: a <dfn data-term="structured log|structured logs">structured log</dfn> lets a query find every investigate label of version 1.0.0</li>
+    <li class="frag">The <b>request id</b> joins every line of one request, and the claims system's own log</li>
   </ul>
-  <aside class="notes"><p>Two lines from the course's run, with the timestamp shortened and the first claim id changed for the slide. structlog renders them; the request id is bound once per request with context variables, so code deep inside the service does not pass it around. Ask: if the claims system sent its own correlation id, what would you do with it? Log both.</p></aside>
+  <aside class="notes"><p>Read the two lines and ask how you would find every investigate label of version 1.0.0 in last week's logs. Press 1: the name. Press 2: the field that ties lines together. Two lines from the course's run, with the timestamp shortened and the first claim id changed for the slide. structlog renders them; the request id is bound once per request with context variables, so code deep inside the service does not pass it around. Ask: if the claims system sent its own correlation id, what would you do with it? Log both.</p></aside>
 </section>
 
 <section class="slide" id="what-leaked" data-lo="LO5">
-  <div class="kicker">Lab 3.2 · step 1</div>
-  <h2>Half the start state's log lines held a national id or a mobile number</h2>
+  <div class="kicker">What the logs held</div>
+  <h2>The start state's log, after 200 claims</h2>
   <div class="cols cols-12 mid">
-    <div class="stat center"><div class="big">200 / 401</div><div class="lbl">log lines with personal numbers after 200 claims</div></div>
+    <div class="stat center frag"><div class="big">200 / 401</div><div class="lbl">log lines with personal numbers after 200 claims</div></div>
     <pre class="code s" data-file="src/claims_service/app.py · start state"><code class="language-python">logs.get().info("triage", claim=claim.model_dump(),
                 label=out["label"], version=m.version)</code></pre>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> Logging the whole object "for debugging" copies the member block into every log store, backup and search index.</div>
-  <aside class="notes"><p>Real count from the course's run: every triage line carried the member block. Under the Personal Data Protection Law a log is processing like any other: it needs a purpose, and triage logs have none for a national id. Ask where these logs would have gone: the log search tool, which on Day 2 the placement table kept inside the Kingdom for exactly this reason.</p></aside>
+  <div class="callout warn mt frag"><b>What goes wrong.</b> Logging the whole object "for debugging" copies the member block into every log store, backup and search index.</div>
+  <aside class="notes"><p>Lab 3.2, step 1. Read the logging line and ask: how many of the 401 lines hold a national id or a mobile number? Press 1: 200, every triage line. Press 2: where the habit comes from. Real count from the course's run: every triage line carried the member block. Under the Personal Data Protection Law a log is processing like any other: it needs a purpose, and triage logs have none for a national id. Ask where these logs would have gone: the log search tool, which on Day 2 the placement table kept inside the Kingdom for exactly this reason.</p></aside>
 </section>
 
 <section class="slide" id="redact-at-edge" data-lo="LO5">
@@ -168,76 +168,76 @@
   <h2>Do not log it; then redact what slips through; then test both</h2>
   <div class="flow">
     <div class="step c-teal"><b>1 · Do not log it</b>log claim id, line, label, version: never the body</div>
-    <div class="arrow">→</div>
-    <div class="step c-amber"><b>2 · Redact</b>a logger processor masks national ids, mobiles and member fields</div>
-    <div class="arrow">→</div>
-    <div class="step c-navy"><b>3 · Test</b><code>tests/test_redaction.py</code> sends a claim and searches the log</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-amber frag" data-frag="a"><b>2 · Redact</b>a logger processor masks national ids, mobiles and member fields</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-navy frag" data-frag="b"><b>3 · Test</b><code>tests/test_redaction.py</code> sends a claim and searches the log</div>
   </div>
-  <div class="callout tip mt"><b>The first line is the defence.</b> A pattern cannot know every way personal data is written; not logging the body can.</div>
-  <aside class="notes"><p>The same rule applies to traces: no claim content in span attributes, only the request id. The test is what lets the dashboards and metrics go to the monitoring service: the data protection officer signs the placement on condition that it passes in every build.</p></aside>
+  <div class="callout tip mt frag"><b>The first line is the defence.</b> A pattern cannot know every way personal data is written; not logging the body can.</div>
+  <aside class="notes"><p>Presses 1 and 2: the second and third defence; before each ask what could still slip through. Press 3: which one matters most. The same rule applies to traces: no claim content in span attributes, only the request id. The test is what lets the dashboards and metrics go to the monitoring service: the data protection officer signs the placement on condition that it passes in every build.</p></aside>
 </section>
 
 <section class="slide" id="capture-log" data-lo="LO5">
-  <div class="kicker">Capture at the endpoint</div>
-  <h2>A capture log keeps what the model saw and said, sampled and without personal data</h2>
+  <div class="kicker">Keeping the inputs</div>
+  <h2>A <dfn data-term="capture log|capture logs">capture log</dfn> keeps what the model saw and said, sampled and without personal data</h2>
   <pre class="code s" data-file="capture record (illustration)"><code class="language-json">{"request_id": "bf97fe2e0dc94165", "claim_id": "CLM-050017",
  "model": "triage", "version": "1.1.0", "image": "sha256:4c1d…",
  "features": {"line": "health", "amount_sar": 18400, "channel": "app", …},
  "label": "investigate", "p_investigate": 0.41}</code></pre>
   <ul class="bullets small mt">
-    <li>Written at the endpoint after validation: the inputs the model really received, never the member block or the description</li>
-    <li>Sampled by a hash of the claim id, for example 1 claim in 10, and kept for a stated time</li>
-    <li>The claim id joins a record to its label when the label arrives</li>
+    <li class="frag">Written at the endpoint after validation: the inputs the model really received, never the member block or the description</li>
+    <li class="frag">Sampled by a hash of the claim id, for example 1 claim in 10, and kept for a stated time</li>
+    <li class="frag">The claim id joins a record to its label when the label arrives</li>
   </ul>
-  <aside class="notes"><p>The request log answers "was the service healthy?"; the capture answers "what did the model see and decide?". It is the same minimisation rule as the logs: the features after <code>model_view()</code>, the version and the image digest, the label and the probability, and nothing the model did not need. Sampling by a hash, like the canary router, keeps a claim either always in or always out. At the triage model's peak of 200 a second, 1 in 10 is 20 records a second: size the store and its retention from the daily total, not from the peak. Managed serving platforms offer the same feature, often called data capture. The capture holds Restricted data under the rules of the cooperative insurer (the case organisation), so it lives on the in-Kingdom side of Day 2's placement table.</p></aside>
+  <aside class="notes"><p>Read the record and ask what is missing compared with the request. Presses 1 to 3: where it is written, how it is sampled, how labels join it later. The request log answers "was the service healthy?"; the capture answers "what did the model see and decide?". It is the same minimisation rule as the logs: the features after <code>model_view()</code>, the version and the image digest, the label and the probability, and nothing the model did not need. Sampling by a hash, like the canary router, keeps a claim either always in or always out. At the triage model's peak of 200 a second, 1 in 10 is 20 records a second: size the store and its retention from the daily total, not from the peak. Managed serving platforms offer the same feature, often called data capture. The capture holds Restricted data under the rules of the cooperative insurer (the case organisation), so it lives on the in-Kingdom side of Day 2's placement table.</p></aside>
 </section>
 
 <section class="slide" id="capture-uses" data-lo="LO5 LO7">
   <div class="kicker">What the capture is for</div>
-  <h2>Drift checks, label joins and the next training set all start from the capture</h2>
+  <h2>Input checks, label joins and the next training set all start from the capture</h2>
   <div class="flow">
     <div class="step c-navy"><b>Endpoint</b>one record per sampled claim</div>
     <div class="arrow">→</div>
     <div class="step c-teal"><b>Capture store</b>in the Kingdom, kept 90 days</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>Drift check</b>Day 4: inputs this week against training</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Labels joined</b>weeks later, by claim id</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-purple frag" data-frag="a"><b>Input check</b>Day 4: inputs this week against training</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-coral frag" data-frag="b"><b>Labels joined</b>weeks later, by claim id</div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> Without a capture, a drift check runs on what someone believes the traffic was. A request log holds status and time, not features.</div>
-  <aside class="notes"><p>The 90 days are the insurer's rule in the case study, chosen to cover the two weeks before labels arrive and a quarter of comparison; retention is a decision the data protection officer signs, not a technical default. Day 4's lab replays four weeks of claims from files: in production those weeks would come from this store. AE-305 builds on it: training and serving skew, delayed labels and retraining all need the same records.</p></aside>
+  <div class="callout warn mt frag"><b>What goes wrong.</b> Without a capture, Day 4's input check runs on what someone believes the traffic was. A request log holds status and time, not features.</div>
+  <aside class="notes"><p>Start on the store and ask what you would do with 90 days of model inputs. Press 1: compare them with training. Press 2: join the labels. Press 3: what happens without it. The 90 days are the insurer's rule in the case study, chosen to cover the two weeks before labels arrive and a quarter of comparison; retention is a decision the data protection officer signs, not a technical default. Day 4's lab replays four weeks of claims from files: in production those weeks would come from this store. Training and serving skew, delayed labels and retraining need the same records; depth is in AE-305.</p></aside>
 </section>
 
 <section class="slide" id="spans" data-lo="LO5">
-  <div class="kicker">Traces</div>
-  <h2>A trace is one request; each span is one step inside it</h2>
+  <div class="kicker">One request, step by step</div>
+  <h2>A <dfn data-term="trace|traces">trace</dfn> is one request; each <dfn data-term="span|spans">span</dfn> is one step inside it</h2>
   <div class="cols cols-2">
     <table class="t small">
       <tr><th>Span</th><th>Parent</th></tr>
       <tr><td><code>POST /v1/triage</code></td><td>none: the root</td></tr>
       <tr><td><code>fastapi.endpoint</code></td><td>the root</td></tr>
       <tr><td><code>triage</code></td><td>fastapi.endpoint</td></tr>
-      <tr class="hl"><td><code>policy_lookup</code></td><td>triage</td></tr>
+      <tr><td><code>policy_lookup</code></td><td>triage</td></tr>
       <tr><td><code>predict</code></td><td>triage</td></tr>
     </table>
     <ul class="bullets small">
-      <li>Every span has a trace id, its own id, its parent's id and a duration</li>
-      <li>OpenTelemetry writes them; the lab saves them to a file instead of a collector</li>
-      <li>The same code sends them over OTLP in production</li>
+      <li class="frag">Every span has a trace id, its own id, its parent's id and a duration</li>
+      <li class="frag" data-frag="o">OpenTelemetry writes them; the lab saves them to a file instead of a collector</li>
+      <li class="frag" data-frag="o">The same code sends them over OTLP in production</li>
     </ul>
   </div>
-  <aside class="notes"><p>Parentage as the course's run recorded it. The root and the <code>fastapi.*</code> spans (endpoint, dependencies, serialisation) come from the instrumentation; <code>triage</code>, <code>policy_lookup</code> and <code>predict</code> are written in the service. In lab 3.2 the span around the policy lookup is missing, so its time hides inside <code>triage</code>: the lab puts it back and then looks for the slow step.</p></aside>
+  <aside class="notes"><p>Read the tree from the root down. Press 1: what each span records. Press 2: who writes them and where they go. Do not say yet which span is slow; the lab finds it. Parentage as the course's run recorded it. The root and the <code>fastapi.*</code> spans (endpoint, dependencies, serialisation) come from the instrumentation; <code>triage</code>, <code>policy_lookup</code> and <code>predict</code> are written in the service. In lab 3.2 the span around the policy lookup is missing, so its time hides inside <code>triage</code>: the lab puts it back and then looks for the slow step.</p></aside>
 </section>
 
 <section class="slide" id="slow-request" data-lo="LO5">
-  <div class="kicker">Lab 3.2 · step 3</div>
-  <h2>The slowest request spent its time waiting for the policy system</h2>
+  <div class="kicker">Where the time went</div>
+  <h2>Inside the slowest request</h2>
   <div class="cols cols-2">
-    <div class="card c-coral tint"><h4>policy_lookup</h4><p class="small mb0">A 120 ms call to the policy system, made only for health claims outside the network: <b>7.0%</b> of 401 requests in the course's run.</p></div>
     <div class="card c-teal tint"><h4>predict</h4><p class="small mb0">About 2 ms. Making the model faster would change nothing the caller feels.</p></div>
+    <div class="card c-coral tint frag"><h4>policy_lookup</h4><p class="small mb0">A 120 ms call to the policy system, made only for health claims outside the network: <b>7.0%</b> of 401 requests in the course's run.</p></div>
   </div>
-  <div class="callout tip mt"><b>7% is more than 5%.</b> When more than one request in twenty takes the slow path, the 95th percentile falls inside it.</div>
-  <aside class="notes"><p>From the course's run. On the shared laptop of that run the 120 ms wait stretched to several hundred milliseconds under load, so the absolute times on your machines will differ; the shape will not. This is the bridge to session 3: a load test that never sends a health claim outside the network never sees this path.</p></aside>
+  <div class="callout tip mt frag"><b>7% is more than 5%.</b> When more than one request in twenty takes the slow path, the 95th percentile falls inside it.</div>
+  <aside class="notes"><p>Lab 3.2, step 3. Start on the model's span and ask: if the model takes 2 ms, where did the rest go? Press 1: the policy lookup. Ask: it happens in 7% of requests; does it matter for the 95th percentile? Press 2: yes. From the course's run. On the shared laptop of that run the 120 ms wait stretched to several hundred milliseconds under load, so the absolute times on your machines will differ; the shape will not. This is the bridge to session 3: a load test that never sends a health claim outside the network never sees this path.</p></aside>
 </section>
 
 <section class="slide" id="check-logs" data-lo="LO5">
@@ -272,31 +272,31 @@
     <div class="stat center"><div class="big">200 / s</div><div class="lbl">the peak after a sandstorm or a flood</div></div>
     <div class="stat center"><div class="big">1%</div><div class="lbl">most errors allowed</div></div>
   </div>
-  <p class="small mt">Written in <code>../data/objective.json</code> by the owner of the service, before anyone measured anything. As an SLO: at least 95% of requests within 150 ms.</p>
-  <aside class="notes"><p>The objective belongs to the business, not to the engineers: the head of claims operations decided what a claims handler can wait for at the worst hour. "Measured by the caller" matters: the service's own histogram leaves out the network and the queue in front of it, so the load test measures from outside.</p></aside>
+  <p class="small mt">Written in <code>../data/objective.json</code> by the owner of the service, before anyone measured anything. A <dfn data-term="load test|load tests|load testing">load test</dfn> checks it by sending that traffic on purpose.</p>
+  <aside class="notes"><p>As an SLO, the first number reads: at least 95% of requests within 150 ms. The objective belongs to the business, not to the engineers: the head of claims operations decided what a claims handler can wait for at the worst hour. "Measured by the caller" matters: the service's own histogram leaves out the network and the queue in front of it, so the load test measures from outside.</p></aside>
 </section>
 
 <section class="slide" id="open-closed" data-lo="LO6">
   <div class="kicker">Two kinds of load</div>
-  <h2>Real callers do not wait for each other: test with an open load</h2>
+  <h2>Do real callers wait for each other's answers?</h2>
   <div class="cols cols-2">
-    <div class="card c-coral flat"><h4>Closed</h4><p class="small mb0">N users, each sends the next request after the last answer. When the triage model slows, the test sends less, and the queue a real caller meets never forms.</p></div>
-    <div class="card c-teal flat"><h4>Open</h4><p class="small mb0">Requests leave on a schedule, 200 a second, whatever the answers do. A slowdown shows as a queue and a higher percentile.</p></div>
+    <div class="card c-coral flat frag"><h4>Closed</h4><p class="small mb0">A <dfn data-term="closed load|closed loads">closed load</dfn>: N users, each sends the next request after the last answer. When the triage model slows, the test sends less, and the queue a real caller meets never forms.</p></div>
+    <div class="card c-teal flat frag"><h4>Open</h4><p class="small mb0">An <dfn data-term="open load|open loads">open load</dfn>: requests leave on a schedule, 200 a second, whatever the answers do. A slowdown shows as a queue and a higher percentile.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> A closed test reports good percentiles exactly when the service is overloaded.</div>
-  <aside class="notes"><p>Gil Tene called the closed-loop bias "coordinated omission". <code>tools/loadtest.py</code> is open: requests leave on schedule from a thread pool. Locust with <code>constant_throughput(1)</code> per user is open only while each answer takes under a second; k6's constant-arrival-rate executor is open. On the course's Windows laptops Locust itself added latency, so the lab uses the course's tool and keeps Locust as an option.</p></aside>
+  <div class="callout warn mt frag"><b>What goes wrong.</b> A closed test reports good percentiles exactly when the service is overloaded.</div>
+  <aside class="notes"><p>Ask the heading's question: claims handlers file claims whether or not the last answer came back. Press 1: the closed load, which many tools use by default. Press 2: the open load, which matches real callers. Press 3: the trap. Gil Tene called the closed-loop bias "coordinated omission". <code>tools/loadtest.py</code> is open: requests leave on schedule from a thread pool. Locust with <code>constant_throughput(1)</code> per user is open only while each answer takes under a second; k6's constant-arrival-rate executor is open. On the course's Windows laptops Locust itself added latency, so the lab uses the course's tool and keeps Locust as an option.</p></aside>
 </section>
 
 <section class="slide" id="realistic-requests" data-lo="LO6">
-  <div class="kicker">Lab 3.3 · step 2</div>
+  <div class="kicker">Realistic traffic</div>
   <h2>One claim a hundred times a second is not the triage model's traffic</h2>
   <table class="t small">
     <tr><th></th><th>loadtest/one_claim.csv</th><th>../data/replay/week1.csv</th></tr>
     <tr><td>Claims</td><td>one motor claim</td><td>3,000 claims: motor, health, property</td></tr>
-    <tr><td>Calls the policy lookup</td><td>never</td><td>about 7% of claims</td></tr>
-    <tr class="hl"><td>What its 95th percentile measures</td><td>the fast path only</td><td>the path a claims handler waits on</td></tr>
+    <tr class="frag"><td>Calls the policy lookup</td><td>never</td><td>about 7% of claims</td></tr>
+    <tr class="hl frag"><td>What its 95th percentile measures</td><td>the fast path only</td><td>the path a claims handler waits on</td></tr>
   </table>
-  <aside class="notes"><p>The supplied load test sends one claim, so it never meets the slow path that session 2's trace found. The fix is one argument: <code>--file ../data/replay/week1.csv</code>. Ask the room what else a realistic load test needs: the mix of lines and channels, the size of the descriptions, and the rate of the peak hour.</p></aside>
+  <aside class="notes"><p>Lab 3.3, step 2. Start on the claims row. Press 1: the slow path, which the trace found. Press 2: what each one measures. The supplied load test sends one claim, so it never meets the slow path that session 2's trace found. The fix is one argument: <code>--file ../data/replay/week1.csv</code>. Ask the room what else a realistic load test needs: the mix of lines and channels, the size of the descriptions, and the rate of the peak hour.</p></aside>
 </section>
 
 <section class="slide" id="warm-up-rates" data-lo="LO6">
@@ -305,25 +305,25 @@
   <pre class="code s" data-file="terminal"><code class="language-bash">uv run python tools/loadtest.py --rates 80 150 220 --seconds 20 --warmup 3 \
   --file ../data/replay/week1.csv --label "1 worker" --out runs/load.json</code></pre>
   <ul class="bullets small mt">
-    <li>The warm-up is not counted: first connections and caches are not the steady state</li>
-    <li>20 s at 150 a second is 3,000 requests: 150 of them are in the slowest 5%</li>
-    <li>Choose rates so that one holds the objective and one breaks it</li>
+    <li class="frag">The warm-up is not counted: first connections and caches are not the steady state</li>
+    <li class="frag">20 s at 150 a second is 3,000 requests: 150 of them are in the slowest 5%</li>
+    <li class="frag">Choose rates so that one holds the objective and one breaks it</li>
   </ul>
-  <aside class="notes"><p>A 99th percentile from 200 requests is two requests: hold the rate longer before you quote it. The rates on the slide are those of the course's solution; on a slower laptop choose lower ones. Close other programs: a load generator and a service on one laptop compete for the same processors.</p></aside>
+  <aside class="notes"><p>Read the command. Presses 1 to 3: why the first seconds are dropped, why 20 seconds is enough, how to choose the rates. A 99th percentile from 200 requests is two requests: hold the rate longer before you quote it. The rates on the slide are those of the course's solution; on a slower laptop choose lower ones. Close other programs: a load generator and a service on one laptop compete for the same processors.</p></aside>
 </section>
 
 <section class="slide" id="the-knee" data-lo="LO6">
   <div class="kicker">Reading the result</div>
-  <h2>Latency stays flat, then rises sharply: that bend is the capacity</h2>
+  <h2>Latency stays flat, then rises sharply: that bend, the <dfn>knee</dfn>, is the capacity</h2>
   <div class="flow">
     <div class="step c-teal"><b>Below the knee</b>p95 set by the slow path, about 120 to 130 ms</div>
-    <div class="arrow">→</div>
-    <div class="step c-amber"><b>At the knee</b>requests start to queue; p95 climbs past 150 ms</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>Above it</b>the achieved rate stops following the target</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-amber frag" data-frag="a"><b>At the knee</b>requests start to queue; p95 climbs past 150 ms</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-coral frag" data-frag="b"><b>Above it</b>the achieved rate stops following the target</div>
   </div>
-  <div class="callout tip mt"><b>Read three columns.</b> The 95th percentile, the error ratio, and whether the achieved rate kept up with the target.</div>
-  <aside class="notes"><p>In the course's final run one worker held the objective at 120 a second (95th percentile 129 ms) and broke it at 160 (262 ms); an earlier quiet run put the knee near 160. Later runs on the same laptop, shared with other heavy jobs, held the objective only at 40 a second, and the achieved rate stopped near 85: show participants that a load test measures the machine too, and that capacity must be measured on the hardware that will serve.</p></aside>
+  <div class="callout tip mt frag"><b>Read three columns.</b> The 95th percentile, the error ratio, and whether the achieved rate kept up with the target.</div>
+  <aside class="notes"><p>Start below the knee and ask what happens as the rate climbs. Press 1: at the knee. Press 2: above it. Press 3: what to read in the results. In the course's final run one worker held the objective at 120 a second (95th percentile 129 ms) and broke it at 160 (262 ms); an earlier quiet run put the knee near 160. Later runs on the same laptop, shared with other heavy jobs, held the objective only at 40 a second, and the achieved rate stopped near 85: show participants that a load test measures the machine too, and that capacity must be measured on the hardware that will serve.</p></aside>
 </section>
 
 <section class="slide" id="check-load" data-lo="LO6">
@@ -354,11 +354,11 @@
   <div class="kicker">Two ways to add capacity</div>
   <h2>Workers share a container; replicas are containers of their own</h2>
   <div class="cols cols-2">
-    <div class="card c-navy flat"><h4>Workers</h4><p class="small mb0"><code>uvicorn --workers 2</code>: two Python processes in one container. Each holds its own copy of the model; together they use more than one processor.</p></div>
-    <div class="card c-teal flat"><h4>Replicas</h4><p class="small mb0"><code>replicas: 3</code>: three pods, which the cluster can place on different nodes and replace one at a time.</p></div>
+    <div class="card c-navy flat"><h4>Workers</h4><p class="small mb0"><code>uvicorn --workers 2</code>: two Python processes in one container, each taking requests. Each holds its own copy of the model; together they use more than one processor.</p></div>
+    <div class="card c-teal flat frag"><h4>Replicas</h4><p class="small mb0"><code>replicas: 3</code>: three pods, which the cluster can place on different machines and replace one at a time.</p></div>
   </div>
-  <div class="callout tip mt"><b>One process per processor is the usual start.</b> Python runs one thread of Python code at a time per process, so a CPU-bound service scales with processes.</div>
-  <aside class="notes"><p>One more setting matters: <code>OMP_NUM_THREADS=1</code>, set in <code>claims_service/__init__.py</code>. In the course's run, without it, triage 1.2.0's gradient boosting started a thread per core for every one-row prediction and took about 2 s per request on a busy laptop; with it, about 45 ms. The note is about CPython's global interpreter lock; free-threaded builds exist but the libraries the triage model uses are not tested on them in this course. On a cluster, many teams run one worker per pod and scale replicas, so the cluster sees each process; lab 3.4 measures both ways on one laptop. Autoscaling on the right signal and accelerators are the subject of AE-307, which follows this course.</p></aside>
+  <div class="callout tip mt frag"><b>One process per processor is the usual start.</b> Python runs one thread of Python code at a time per process, so a CPU-bound service scales with processes.</div>
+  <aside class="notes"><p>Day 1's workers took jobs from a queue; these take requests, the same idea inside one container. Press 1: replicas. Ask: why do more Python threads not help? Press 2: one process per processor. One more setting matters: <code>OMP_NUM_THREADS=1</code>, set in <code>claims_service/__init__.py</code>. In the course's run, without it, triage 1.2.0's gradient boosting started a thread per core for every one-row prediction and took about 2 s per request on a busy laptop; with it, about 45 ms. The note is about CPython's global interpreter lock; free-threaded builds exist but the libraries the triage model uses are not tested on them in this course. On a cluster, many teams run one worker per pod and scale replicas, so the cluster sees each process; lab 3.4 measures both ways on one laptop. Depth on autoscaling on the right signal and on accelerators is in AE-307, which follows this course.</p></aside>
 </section>
 
 <section class="slide" id="headroom" data-lo="LO6">
@@ -367,10 +367,10 @@
   <pre class="code s" data-file="tools/sizing.py"><code class="language-python">def replicas_needed(target_rps, capacity_rps, headroom, spare=1):
     return math.ceil(target_rps / (capacity_rps * (1 - headroom))) + spare</code></pre>
   <div class="cols cols-2 mt">
-    <div class="callout note small"><b>Headroom 30%.</b> A replica measured at 160 a second is planned at 112: bursts and a noisy neighbour stay inside the objective.</div>
-    <div class="callout note small"><b>One spare.</b> A rolling update or a lost node takes one replica away without breaking the objective.</div>
+    <div class="callout note small frag"><b><dfn>Headroom</dfn> 30%.</b> The share of capacity left unused: a replica measured at 160 a second is planned at 112.</div>
+    <div class="callout note small frag"><b>One spare.</b> A rolling update or a lost node takes one replica away without breaking the objective.</div>
   </div>
-  <aside class="notes"><p>Worked example with the quiet-run capacity: ceil(200 / 112) = 2, plus one spare: 3 replicas of one worker. Headroom and spares are the insurer's choices in the case study, written in the lab, not universal numbers. Ask: what would you change if the peak lasted only ten minutes a month?</p></aside>
+  <aside class="notes"><p>Read the function and ask what the two extra arguments are for. Press 1: headroom, so bursts and a noisy neighbour stay inside the objective. Press 2: the spare. Worked example with the quiet-run capacity: ceil(200 / 112) = 2, plus one spare: 3 replicas of one worker. Headroom and spares are the insurer's choices in the case study, written in the lab, not universal numbers. Ask: what would you change if the peak lasted only ten minutes a month?</p></aside>
 </section>
 
 <section class="slide" id="saturation-or-model" data-lo="LO5 LO6">
@@ -381,11 +381,11 @@
     <tr><td>95th percentile</td><td>rises with the rate</td><td>as usual</td></tr>
     <tr class="hl"><td>Processor use, queue depth</td><td>near 100%, growing</td><td>as usual</td></tr>
     <tr><td>Errors</td><td>timeouts and 503 at the peak</td><td>as usual</td></tr>
-    <tr><td>Label shares</td><td>as usual</td><td>moved</td></tr>
-    <tr><td>First action</td><td>add replicas, then check the sizing</td><td>compare inputs and versions; hold or roll back</td></tr>
+    <tr class="frag"><td>Label shares</td><td>as usual</td><td>moved</td></tr>
+    <tr class="frag"><td>First action</td><td>add replicas, then check the sizing</td><td>compare inputs and versions; hold or roll back</td></tr>
   </table>
-  <div class="callout warn mt"><b>What goes wrong.</b> Retraining does not empty a full queue, and more replicas do not fix a wrong decision rule.</div>
-  <aside class="notes"><p>The two columns are the two halves of the dashboard: the RED and saturation panels, and the prediction panel. A real hour can show both, for example a release that is slower and also sends more claims to investigation; then the release is the first suspect, and Day 4's rollback criteria decide. Ask the room to read one row each and say which column a 30-minute slowdown with 97% processor use and steady label shares belongs to: saturation.</p></aside>
+  <div class="callout warn mt frag"><b>What goes wrong.</b> Retraining does not empty a full queue, and more replicas do not fix a wrong decision rule.</div>
+  <aside class="notes"><p>Read the first three rows: each moves for saturation only. Ask what would move for a model problem. Press 1: label shares. Press 2: the first action for each. Press 3: the two mistakes. The two columns are the two halves of the dashboard: the RED and saturation panels, and the prediction panel. A real hour can show both, for example a release that is slower and also sends more claims to investigation; then the release is the first suspect, and Day 4's rollback criteria decide. Ask the room to read one row each and say which column a 30-minute slowdown with 97% processor use and steady label shares belongs to: saturation.</p></aside>
 </section>
 
 <section class="slide" id="cost-per-1000" data-lo="LO6">
@@ -394,16 +394,16 @@
   <div class="cols cols-2">
     <table class="t small">
       <tr><th>The insurer's price sheet</th><th>SAR an hour</th></tr>
-      <tr><td>1 vCPU</td><td>0.19</td></tr>
+      <tr><td>1 virtual processor (vCPU)</td><td>0.19</td></tr>
       <tr><td>1 GiB of memory</td><td>0.025</td></tr>
-      <tr><td>1 GPU</td><td>7.40</td></tr>
+      <tr><td>1 graphics processor (GPU)</td><td>7.40</td></tr>
     </table>
     <div class="stack">
-      <p class="small mb0">Three replicas of one worker (1 vCPU, 0.25 GiB each): 3 × 0.19625 = <b>SAR 0.589 an hour</b>.</p>
-      <p class="small mb0">200 a second is 720,000 predictions an hour: <b>SAR 0.00082 per 1,000</b>.</p>
+      <p class="small mb0 frag">Three replicas of one worker (1 vCPU, 0.25 GiB each): 3 × 0.19625 = <b>SAR 0.589 an hour</b>.</p>
+      <p class="small mb0 frag">200 a second is 720,000 predictions an hour: <b>SAR 0.00082 per 1,000</b>.</p>
     </div>
   </div>
-  <aside class="notes"><p>The prices are invented for the course and labelled so in the data. The sheet prices what a replica reserves (its CPU and memory requests), not what it happens to use, which is how the quote the insurer was given works. The arithmetic is the point: cost per hour divided by thousands of predictions per hour. Participants compute it for their own configurations in the lab.</p></aside>
+  <aside class="notes"><p>Read the sheet and ask what three replicas cost an hour. Press 1: the hour. Press 2: per 1,000 predictions. The prices are invented for the course and labelled so in the data. The sheet prices what a replica reserves (its CPU and memory requests), not what it happens to use, which is how the quote the insurer was given works. The arithmetic is the point: cost per hour divided by thousands of predictions per hour. Participants compute it for their own configurations in the lab.</p></aside>
 </section>
 
 <section class="slide" id="screen-then-cost" data-lo="LO6">
@@ -416,22 +416,22 @@
     <tr><td>C · 2 replicas, 2 workers</td><td class="num">128 ms</td><td class="num">0.785</td><td class="num">0.00109</td><td>meets, costs more</td></tr>
     <tr><td>D · 1 GPU replica</td><td class="num">125 ms</td><td class="num">7.40</td><td class="num">0.0103</td><td>meets, costs most</td></tr>
   </table>
-  <div class="callout tip mt"><b>The objective is a filter, not a weight.</b> A cheap configuration that misses it is not a saving; it is a broken promise.</div>
-  <aside class="notes"><p>The 95th percentiles are an illustration; the prices are the insurer's sheet: one worker with 1 vCPU and 0.25 GiB costs 0.19625 SAR an hour, so A is 2 × 0.19625 = 0.3925, B 0.589, C 0.785, and D the graphics processor alone, 7.40. Per 1,000: the hourly cost divided by 720, the thousands of predictions in an hour at 200 a second. <code>tools/sizing.py</code> does the same in lab 3.4: a configuration with no measured rate within the objective is set aside before any cost is compared. Ask: the finance team prefers A because it halves the bill. What do you answer? That A breaks the objective at the peak, which the head of claims operations owns; the choice between B and A is that owner's to make knowingly, not a sizing default.</p></aside>
+  <div class="callout tip mt frag"><b>The objective is a filter, not a weight.</b> A cheap configuration that misses it is not a saving; it is a broken promise.</div>
+  <aside class="notes"><p>Read the four rows; ask which is cheapest, then which the insurer can use. Press: the rule. The 95th percentiles are an illustration; the prices are the insurer's sheet: one worker with 1 vCPU and 0.25 GiB costs 0.19625 SAR an hour, so A is 2 × 0.19625 = 0.3925, B 0.589, C 0.785, and D the graphics processor alone, 7.40. Per 1,000: the hourly cost divided by 720, the thousands of predictions in an hour at 200 a second. <code>tools/sizing.py</code> does the same in lab 3.4: a configuration with no measured rate within the objective is set aside before any cost is compared. Ask: the finance team prefers A because it halves the bill. What do you answer? That A breaks the objective at the peak, which the head of claims operations owns; the choice between B and A is that owner's to make knowingly, not a sizing default.</p></aside>
 </section>
 
 <section class="slide" id="cpu-or-gpu" data-lo="LO6">
   <div class="kicker">Processor or graphics processor?</div>
-  <h2>For the triage model, a graphics processor would cost over twelve times more and help nothing</h2>
+  <h2>Would a graphics processor help the triage model?</h2>
   <div class="cols cols-2">
-    <div class="stat center"><div class="big">SAR 0.0103</div><div class="lbl">per 1,000 predictions on one GPU replica alone, at 200 a second</div></div>
+    <div class="stat center frag"><div class="big">SAR 0.0103</div><div class="lbl">per 1,000 predictions on one GPU replica alone, at 200 a second</div></div>
     <ul class="bullets small">
-      <li>The model takes about a millisecond; the slow path is a 120 ms wait for another system</li>
-      <li>A logistic regression on ten features has little to run in parallel</li>
-      <li>Graphics processors pay off for large neural networks and batches</li>
+      <li class="frag">The model takes about a millisecond; the slow path is a 120 ms wait for another system</li>
+      <li class="frag">A logistic regression on ten features has little to run in parallel</li>
+      <li class="frag">Graphics processors pay off for large neural networks and batches</li>
     </ul>
   </div>
-  <aside class="notes"><p>7.40 / (200 × 3.6) = 0.0103 SAR per 1,000, against about 0.0008 for three CPU replicas: over twelve times more, before counting that one replica has no spare. The lesson is the order of questions: where does the time go (the trace), what does it cost (the sheet), then which hardware. AE-401 covers serving large language models, where the answer differs.</p></aside>
+  <aside class="notes"><p>Ask the heading's question and take a show of hands. Press 1: the cost, over twelve times that of three processor replicas. Presses 2 to 4: why it would not help, and when it would. 7.40 / (200 × 3.6) = 0.0103 SAR per 1,000, against about 0.0008 for three CPU replicas: over twelve times more, before counting that one replica has no spare. The lesson is the order of questions: where does the time go (the trace), what does it cost (the sheet), then which hardware. Depth on serving large language models, where the answer differs, is in AE-401.</p></aside>
 </section>
 
 <section class="slide" id="check-sizing" data-lo="LO6">
@@ -458,20 +458,20 @@
   <div class="kicker">Day 3 · wrap-up</div>
   <h2>Three things to keep from today</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Measure what callers feel</h4><p class="small mb0">Rate, errors, latency, saturation and label shares; the SLI is the share of good requests.</p></div>
-    <div class="card c-cyan"><h4>Never write what you must protect</h4><p class="small mb0">Log fields, not bodies; capture features, sampled and redacted; traces find the slow step.</p></div>
-    <div class="card c-coral"><h4>Size from a realistic open load</h4><p class="small mb0">Find the knee, screen by the objective, then add headroom and a spare and compare cost.</p></div>
+    <div class="card c-teal frag"><h4>Measure what callers feel</h4><p class="small mb0">Rate, errors, latency, saturation and label shares; the SLI is the share of good requests.</p></div>
+    <div class="card c-cyan frag"><h4>Never write what you must protect</h4><p class="small mb0">Log fields, not bodies; capture features, sampled and redacted; traces find the slow step.</p></div>
+    <div class="card c-coral frag"><h4>Size from a realistic open load</h4><p class="small mb0">Find the knee, screen by the objective, then add headroom and a spare and compare cost.</p></div>
   </div>
-  <aside class="notes"><p>Ask each participant which of their own services has a written latency objective. Tomorrow two new versions of the triage model are released as canaries: one is judged against written criteria, one is rolled back on evidence, and four weeks of claims show drift.</p></aside>
+  <aside class="notes"><p>Before each press ask the room to name the next idea of the day; presses 1 to 3 show one card each. Ask each participant which of their own services has a written latency objective. Tomorrow two new versions of the triage model are released as canaries: one is judged against written criteria, one is rolled back on evidence, and four weeks of claims show drift.</p></aside>
 </section>
 
 <section class="slide dark" id="next" data-lo="LO7">
   <div class="kicker">Next</div>
   <h2>Day 4: release and watch</h2>
   <ul class="bullets">
-    <li>A 10% canary of the triage model 1.1.0, compared like with like</li>
+    <li>The triage model 1.1.0 on 10% of live traffic, compared like with like</li>
     <li>A faulty 1.2.0, rolled back within five minutes on written criteria</li>
-    <li>Drift in four weeks of claims, two alert rules and a runbook</li>
+    <li>Four weeks of changing claims, two alert rules and the on-call notes</li>
   </ul>
   <aside class="notes"><p>Tonight: read <code>../data/rollback_criteria.md</code> and decide what you would add. Lab 4.4's alert rules are written without AI help first.</p></aside>
 </section>
