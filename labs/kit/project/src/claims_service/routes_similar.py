@@ -1,4 +1,4 @@
-"""Shabih's routes: POST /v1/similar returns past claims like the one described (lab 2.4)."""
+"""The similar-claims model's routes: POST /v1/similar returns past claims like the one described (lab 2.4)."""
 
 from __future__ import annotations
 
@@ -6,9 +6,9 @@ import time
 
 from fastapi import FastAPI, Request
 
-from rifd import errors, logs, tracing
-from rifd.schemas import Similar, SimilarQuery
-from rifd.similar import SimilarModel
+from claims_service import errors, logs, tracing
+from claims_service.schemas import Similar, SimilarQuery
+from claims_service.similar import SimilarModel
 
 
 def add_similar_routes(app: FastAPI) -> None:

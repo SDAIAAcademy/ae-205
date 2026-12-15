@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.2.0"
+version: "2027.3.0"
 lab: "3.3"
 language: "en"
 view: "trainee"
@@ -16,11 +16,11 @@ Day 3 · Session 3: Load testing
 
 ### Goal
 
-Load Farz the way the claims system will after a flood: an open load of real claims at fixed rates. Find the rate at which the 95th percentile breaks the latency objective of 150 ms, and say why it breaks there.
+Load the triage model the way the claims system will after a flood: an open load of real claims at fixed rates. Find the rate at which the 95th percentile breaks the latency objective of 150 ms, and say why it breaks there.
 
 ## What you need
 
-- The lab folder `rifd-labs/3.3`: `tools/loadtest.py`, which sends `loadtest/one_claim.csv` by default, and `loadtest/locustfile.py`
+- The lab folder `claims-labs/3.3`: `tools/loadtest.py`, which sends `loadtest/one_claim.csv` by default, and `loadtest/locustfile.py`
 - `../data/objective.json`: p95 at or under 150 ms at 200 requests a second, errors at or under 1%
 - A quiet laptop: close other heavy programs, because the load generator and the service share its processors
 - AI policy: tutor.
@@ -29,7 +29,7 @@ Load Farz the way the claims system will after a flood: an open load of real cla
 
 ```bash
 # file: terminal
-cd rifd-labs/3.3
+cd claims-labs/3.3
 cat ../data/objective.json
 sed -n 1,12p loadtest/locustfile.py
 ```
@@ -40,11 +40,11 @@ Note who owns the objective and where latency is measured. In the locust file, f
 
 ```bash
 # file: terminal
-uv run uvicorn rifd.app:app --host 127.0.0.1 --port 8000 --log-level warning &
+uv run uvicorn claims_service.app:app --host 127.0.0.1 --port 8000 --log-level warning &
 uv run python tools/loadtest.py --rates 100 --seconds 15 --out runs/load_one_claim.json
 ```
 
-That is the supplied test: one motor claim, over and over. In `tools/loadtest.py`, change the default `--file` to `../data/replay/week1.csv`, the week of claims Farz will see.
+That is the supplied test: one motor claim, over and over. In `tools/loadtest.py`, change the default `--file` to `../data/replay/week1.csv`, the week of claims the triage model will see.
 
 ### Run three rates with a warm-up 10 min
 

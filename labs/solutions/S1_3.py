@@ -8,7 +8,7 @@ print(out.splitlines()[-1])
 assert code != 0
 expect_fail("1.3")
 say("the finished schemas, error handlers and route")
-restore(lab, "src/rifd/schemas.py", "src/rifd/errors.py", "src/rifd/app.py")
+restore(lab, "src/claims_service/schemas.py", "src/claims_service/errors.py", "src/claims_service/app.py")
 out = sh(["uv", "run", "--quiet", "pytest", "tests/test_contract.py"], lab)[1]
 print(out.splitlines()[-1])
 check("1.3")

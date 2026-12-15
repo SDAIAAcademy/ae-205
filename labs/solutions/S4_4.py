@@ -4,19 +4,19 @@ import json
 
 from common import check, expect_fail, fresh, restore, say, uv, write
 
-RUNBOOK = """# Runbook: Farz, the claims-triage service
+RUNBOOK = """# Runbook: the claims-triage service
 
 On call: the platform engineer of the week. Accountable for a rollback decision: the head of claims operations
 
 ## errors
-Alert FarzErrorRatioHigh.
+Alert TriageErrorRatioHigh.
 - What the caller sees: the claims system gets 5xx answers; its claims wait for manual triage
-- First three checks: which version answers the errors (rifd_requests_total by version); /readyz of each pod; a release in the last hour (router events, rollout history)
+- First three checks: which version answers the errors (claims_requests_total by version); /readyz of each pod; a release in the last hour (router events, rollout history)
 - Roll back when: the errors come from a version released in the last hour, or any criterion of ../data/rollback_criteria.md holds
-- How to roll back: set the canary share to 0 (POST /admin/weight {"canary": 0}) or kubectl rollout undo deployment/farz; then tell the head of claims operations
+- How to roll back: set the canary share to 0 (POST /admin/weight {"canary": 0}) or kubectl rollout undo deployment/triage; then tell the head of claims operations
 
 ## latency
-Alert FarzLatencyP95High.
+Alert TriageLatencyP95High.
 - What the caller sees: triage answers slower than the 150 ms objective at the 95th percentile
 - First three checks: the trace of a slow request (is it policy_lookup?); the request rate against the measured capacity; CPU throttling of the pods
 - What to change: add a replica if the rate is above capacity; ask the policy team if policy_lookup is slow; roll back if a release started it
@@ -27,7 +27,7 @@ The head of claims operations for a rollback or a breach of the objective; the p
 
 CAPSTONE = """# My capstone model
 
-Model: Farz (the claims-triage model), from the artefact to a monitored service
+Model: the claims-triage model, from the artefact to a monitored service
 Why: it has a contract, a slow dependency and a planted faulty version, so every part of the path can be shown with evidence
 Latency objective I will defend: p95 at or under 150 ms at 200 requests a second, errors at or under 1%
 """

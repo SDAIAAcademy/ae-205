@@ -1,4 +1,4 @@
-"""Write the synthetic claims of Rifd Mutual Insurance into a data folder.
+"""Write the synthetic claims of a cooperative insurer (the case organisation) into a data folder.
 
     uv run python tools/prepare_data.py --out ../data
 
@@ -8,7 +8,7 @@ Files:
   replay/week1..4.csv   3,000 new claims a week; drift is injected from week 3
   replay/labels_week1.csv, labels_week2.csv   the delayed labels that have arrived so far
   objective.json        the latency objective of the head of claims operations, and the target rate
-  price_sheet.json      Rifd's in-Kingdom hosting quote (invented prices)
+  price_sheet.json      the insurer's in-Kingdom hosting quote (invented prices)
   rollback_criteria.json, rollback_criteria.md   written before any release
   recordings/spike.jsonl   a recorded scrape series with an error spike (lab 4.4)
 """
@@ -25,7 +25,7 @@ import numpy as np
 
 SEED = 205
 LINES = ["motor", "health", "property"]
-REGIONS = ["riyadh", "makkah", "eastern", "madinah", "qassim", "asir"]
+REGIONS = ["r6", "r4", "r2", "r3", "r5", "r1"]  # coded region labels, in the order of the draw probabilities below
 CHANNELS = ["app", "branch", "broker"]
 LABELS = ["fast_track", "standard", "investigate"]
 
@@ -153,12 +153,12 @@ def spike_series() -> list[dict]:
         total_sum += float(lat.sum())
         samples = {}
         for code, v in total.items():
-            samples[f'rifd_requests_total{{route="/v1/triage",status="{code}"}}'] = v
+            samples[f'claims_requests_total{{route="/v1/triage",status="{code}"}}'] = v
         for j, b in enumerate(buckets):
-            samples[f'rifd_request_duration_seconds_bucket{{route="/v1/triage",le="{b}"}}'] = hist[j]
-        samples['rifd_request_duration_seconds_bucket{route="/v1/triage",le="+Inf"}'] = count
-        samples['rifd_request_duration_seconds_count{route="/v1/triage"}'] = count
-        samples['rifd_request_duration_seconds_sum{route="/v1/triage"}'] = round(total_sum, 4)
+            samples[f'claims_request_duration_seconds_bucket{{route="/v1/triage",le="{b}"}}'] = hist[j]
+        samples['claims_request_duration_seconds_bucket{route="/v1/triage",le="+Inf"}'] = count
+        samples['claims_request_duration_seconds_count{route="/v1/triage"}'] = count
+        samples['claims_request_duration_seconds_sum{route="/v1/triage"}'] = round(total_sum, 4)
         out.append({"t": t, "samples": samples})
     return out
 
@@ -184,12 +184,12 @@ def main() -> None:
         write_csv(out / "replay" / f"labels_week{w}.csv", weeks[w], ["claim_id", "label"])
     (out / "objective.json").write_text(json.dumps({
         "owner": "head of claims operations",
-        "service": "farz /v1/triage",
+        "service": "triage /v1/triage",
         "p95_ms": 150, "target_rps": 200, "error_ratio_max": 0.01,
         "note": "Peak after a sandstorm or a flood: 200 claims a second for triage. p95 at or under 150 ms, measured by the caller."
     }, indent=2) + "\n", encoding="utf-8")
     (out / "price_sheet.json").write_text(json.dumps({
-        "provider": "Rifd's in-Kingdom hosting quote (invented prices for the course)",
+        "provider": "The insurer's in-Kingdom hosting quote (invented prices for the course)",
         "currency": "SAR",
         "vcpu_hour": 0.19, "gib_hour": 0.025, "gpu_hour": 7.40,
         "billing": "per container, on its requests, per hour"
@@ -204,7 +204,7 @@ def main() -> None:
     }
     (out / "rollback_criteria.json").write_text(json.dumps(criteria, indent=2) + "\n", encoding="utf-8")
     (out / "rollback_criteria.md").write_text(
-        "# Rollback criteria for a Farz release\n\n"
+        "# Rollback criteria for a triage release\n\n"
         "Written by the head of claims operations before the release. She decides; the on-call engineer executes.\n\n"
         "Judge the canary only after it has served at least 200 requests. Roll back when any one holds:\n\n"
         "1. The canary's error ratio (status 500 or 503) is above 1%.\n"

@@ -1,14 +1,14 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.2.0"
+version: "2027.3.0"
 lab: "1.1"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-205/labs/D1_1_export_artefact.html"
 ---
 
-# Lab 1.1 · Export Farz as an artefact
+# Lab 1.1 · Export the triage model as an artefact
 
 Export the claims-triage model with its signature and pinned dependencies and reload it in a clean environment, reproducing ten reference predictions.
 
@@ -16,7 +16,7 @@ Day 1 · Session 1: From notebook to artefact
 
 ### Goal
 
-Turn the data scientist's notebook pickle of Farz into an artefact that a fresh environment loads and that reproduces the notebook's ten reference predictions. On the way you find the part of the model that was never in the pickle.
+Turn the data scientist's notebook pickle of the triage model into an artefact that a fresh environment loads and that reproduces the notebook's ten reference predictions. On the way you find the part of the model that was never in the pickle.
 
 ## What you need
 
@@ -29,9 +29,9 @@ Turn the data scientist's notebook pickle of Farz into an artefact that a fresh 
 ```bash
 # file: terminal
 git clone https://github.com/SDAIAAcademy/ae-205
-uv run ae-205/labs/kit/setup.py        # writes rifd-labs/ beside the course
-cd rifd-labs/1.1
-uv run python -c "import rifd; print('ready')"
+uv run ae-205/labs/kit/setup.py        # writes claims-labs/ beside the course
+cd claims-labs/1.1
+uv run python -c "import claims_service; print('ready')"
 ```
 
 The workspace holds the claims (`data/`), the data scientist's notebook output (`notebook/`), the supplied models (`models/`) and one folder per lab. On Windows, keep the path short; if an install fails with a long-path error, set `UV_PROJECT_ENVIRONMENT` to a short folder first.
@@ -42,7 +42,7 @@ A pickle is a program: loading it imports and calls whatever it names. List what
 
 ```bash
 # file: terminal
-uv run python -m pickletools ../notebook/farz_notebook.pkl | grep -i sklearn | sort -u
+uv run python -m pickletools ../notebook/triage_notebook.pkl | grep -i sklearn | sort -u
 uv run python tools/export_artefact.py
 ```
 
@@ -50,12 +50,12 @@ The export runs, and then says how many of the ten reference predictions it repr
 
 ### Export with a signature, pins and the decision rule 8 min
 
-Open `tools/export_artefact.py`. Two lines are marked `TODO lab 1.1`: record the rule of the notebook's cell 14 in `decision`, and write `requirements.txt` with the exact versions of this environment (`rifd.artefact` has a function for it). Run the export again until it reports 10 of 10.
+Open `tools/export_artefact.py`. Two lines are marked `TODO lab 1.1`: record the rule of the notebook's cell 14 in `decision`, and write `requirements.txt` with the exact versions of this environment (`claims_service.artefact` has a function for it). Run the export again until it reports 10 of 10.
 
 ```bash
 # file: terminal
 uv run python tools/export_artefact.py
-cat artefacts/farz-1.0.0/signature.json artefacts/farz-1.0.0/requirements.txt
+cat artefacts/triage-1.0.0/signature.json artefacts/triage-1.0.0/requirements.txt
 ```
 
 ### Reload in a clean environment; match ten predictions 6 min
@@ -64,8 +64,8 @@ The test that matters: an environment that holds the pins and nothing else.
 
 ```bash
 # file: terminal
-uv run --isolated --no-project --with-requirements artefacts/farz-1.0.0/requirements.txt \
-  python tools/check_reload.py artefacts/farz-1.0.0
+uv run --isolated --no-project --with-requirements artefacts/triage-1.0.0/requirements.txt \
+  python tools/check_reload.py artefacts/triage-1.0.0
 ```
 
 It prints each reference claim with the expected and the predicted label. Then change one pin in a copy of `requirements.txt` and see what `check_reload.py` says.

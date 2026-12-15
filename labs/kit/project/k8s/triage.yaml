@@ -1,37 +1,37 @@
-# Farz, the claims-triage service, on a single-node cluster (kind, k3d or minikube).
-#   kind load docker-image rifd/claims:1.0.0 --name rifd
-#   kubectl apply -f k8s/config.yaml -f k8s/farz.yaml
-#   kubectl rollout status deployment/farz
+# The claims-triage service, on a single-node cluster (kind, k3d or minikube).
+#   kind load docker-image insurer/claims:1.0.0 --name claims
+#   kubectl apply -f k8s/config.yaml -f k8s/triage.yaml
+#   kubectl rollout status deployment/triage
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: farz
-  labels: {app: farz, app.kubernetes.io/part-of: rifd-claims}
+  name: triage
+  labels: {app: triage, app.kubernetes.io/part-of: claims-service}
 spec:
   replicas: 2
   selector:
-    matchLabels: {app: farz}
+    matchLabels: {app: triage}
   strategy:
     type: RollingUpdate
     rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
   template:
     metadata:
-      labels: {app: farz, version: "1.0.0"}
+      labels: {app: triage, version: "1.0.0"}
     spec:
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
-        - name: farz
-          image: rifd/claims:1.0.0
+        - name: triage
+          image: insurer/claims:1.0.0
           imagePullPolicy: IfNotPresent
           ports: [{containerPort: 8000, name: http}]
           env:
-            - {name: RIFD_SERVICE, value: farz}
-            - {name: RIFD_MODEL_DIR, value: /app/models/farz-1.0.0}
-            - name: RIFD_LOOKUP_KEY
+            - {name: CLAIMS_SERVICE, value: triage}
+            - {name: CLAIMS_MODEL_DIR, value: /app/models/triage-1.0.0}
+            - name: CLAIMS_LOOKUP_KEY
               valueFrom:
-                secretKeyRef: {name: rifd-lookup, key: key}
+                secretKeyRef: {name: claims-lookup, key: key}
           envFrom:
-            - configMapRef: {name: rifd-config}
+            - configMapRef: {name: claims-config}
           resources:
             requests: {cpu: 250m, memory: 256Mi}
             limits: {cpu: "1", memory: 512Mi}
@@ -51,8 +51,8 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: farz
-  labels: {app: farz}
+  name: triage
+  labels: {app: triage}
 spec:
-  selector: {app: farz}
+  selector: {app: triage}
   ports: [{port: 80, targetPort: http, name: http}]

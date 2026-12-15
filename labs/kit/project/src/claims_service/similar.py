@@ -1,4 +1,4 @@
-"""Shabih, the similar-claims model: a text encoder and an index of past claims held in memory.
+"""The similar-claims model: a text encoder and an index of past claims held in memory.
 
 An artefact folder holds:
   model.skops     the encoder (character n-gram TF-IDF, then SVD to 96 dimensions, then unit length)
@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import skops.io as sio
 
-from rifd.artefact import ArtefactError, sha256
+from claims_service.artefact import ArtefactError, sha256
 
 
 class SimilarModel:

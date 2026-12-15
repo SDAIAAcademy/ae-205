@@ -1,7 +1,7 @@
 """Build the lab workspace of AE-205: the data, the supplied models and one folder per lab.
 
-    uv run labs/kit/setup.py                      # builds rifd-labs/ beside the course folder
-    uv run labs/kit/setup.py --to D:/rifd-labs    # somewhere else (keep the path short on Windows)
+    uv run labs/kit/setup.py                      # builds claims-labs/ beside the course folder
+    uv run labs/kit/setup.py --to D:/claims-labs    # somewhere else (keep the path short on Windows)
     uv run labs/kit/setup.py --only 2.1 --force   # rebuild one lab's folder from its start state
 
 Standard library only. It runs the data generator and trains the models with uv inside the
@@ -24,7 +24,7 @@ sys.path.insert(0, str(KIT))
 from states import STATES  # noqa: E402
 
 SKIP = {".venv", "__pycache__", ".pytest-tmp", "runs", "artefacts", "registry", "secrets"}
-LAB_KEY = "rifd-lookup-key-for-the-labs-only"
+LAB_KEY = "claims-lookup-key-for-the-labs-only"
 
 
 def copy_project(dest: Path) -> None:
@@ -67,7 +67,7 @@ def apply(lab: str, dest: Path, ws: Path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--to", default=str(KIT.parents[2] / "rifd-labs"))
+    ap.add_argument("--to", default=str(KIT.parents[2] / "claims-labs"))
     ap.add_argument("--only", action="append", help="a lab id such as 2.1; repeatable")
     ap.add_argument("--force", action="store_true", help="replace lab folders that exist")
     ap.add_argument("--rebuild-data", action="store_true", help="make the data and models again")
@@ -77,7 +77,7 @@ def main() -> None:
     print(f"workspace: {ws}")
     base = ws / "_build"
     copy_project(base)
-    if a.rebuild_data or not (ws / "models" / "shabih-1.0.0" / "metadata.json").is_file():
+    if a.rebuild_data or not (ws / "models" / "similar-1.0.0" / "metadata.json").is_file():
         print("making the data and training the models (about two minutes)")
         run(["uv", "run", "python", "tools/prepare_data.py", "--out", str(ws / "data")], base)
         run(["uv", "run", "python", "tools/train_models.py", "--data", str(ws / "data"), "--out", str(ws / "models"), "--notebook", str(ws / "notebook")], base)

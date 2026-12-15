@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.2.0"
+version: "2027.3.0"
 lab: "1.4"
 language: "en"
 view: "trainee"
@@ -16,11 +16,11 @@ Day 1 · Session 4: Health, readiness and warm-up
 
 ### Goal
 
-Give Farz two checks that answer two questions: is the process alive, and should traffic come here now. Load and warm the model before the first request, and show what each check says when the model file is missing.
+Give the triage model two checks that answer two questions: is the process alive, and should traffic come here now. Load and warm the model before the first request, and show what each check says when the model file is missing.
 
 ## What you need
 
-- The lab folder `rifd-labs/1.4`: a service with one `/health` that always says OK and a model loaded on the first request
+- The lab folder `claims-labs/1.4`: a service with one `/health` that always says OK and a model loaded on the first request
 - The tests `tests/test_health.py`
 - AI policy: tutor.
 
@@ -28,8 +28,8 @@ Give Farz two checks that answer two questions: is the process alive, and should
 
 ```bash
 # file: terminal
-cd rifd-labs/1.4
-RIFD_MODEL_DIR=models/missing uv run uvicorn rifd.app:app --port 8000 &
+cd claims-labs/1.4
+CLAIMS_MODEL_DIR=models/missing uv run uvicorn claims_service.app:app --port 8000 &
 curl -s 127.0.0.1:8000/health
 curl -s -X POST 127.0.0.1:8000/v1/triage -H "content-type: application/json" -d @examples/motor.json
 ```
@@ -38,7 +38,7 @@ A cluster that trusts `/health` sends this pod traffic, and every claim fails. S
 
 ### Load and warm the model in the lifespan 7 min
 
-In `src/rifd/app.py`, call `load_farz(app)` in the lifespan where the TODO is, and take the lazy loading out of the route. `load_farz` verifies the sha256, makes one warm-up prediction on the artefact's first reference claim and records how long loading and warming took.
+In `src/claims_service/app.py`, call `load_triage(app)` in the lifespan where the TODO is, and take the lazy loading out of the route. `load_triage` verifies the sha256, makes one warm-up prediction on the artefact's first reference claim and records how long loading and warming took.
 
 ### Write /livez and /readyz 6 min
 
@@ -48,7 +48,7 @@ Replace `/health` with `/livez`, which answers while the process runs and never 
 
 ```bash
 # file: terminal
-RIFD_MODEL_DIR=models/missing uv run uvicorn rifd.app:app --port 8000 &
+CLAIMS_MODEL_DIR=models/missing uv run uvicorn claims_service.app:app --port 8000 &
 curl -si 127.0.0.1:8000/livez | head -1
 curl -si 127.0.0.1:8000/readyz
 kill %1

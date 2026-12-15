@@ -4,13 +4,13 @@ from common import check, expect_fail, fresh, restore, say, server, sh
 
 lab = fresh("1.4")
 say("the old /health says OK with no model file")
-with server(lab, 18140, env={"RIFD_MODEL_DIR": "models/missing"}, ready_path="/health") as info:
+with server(lab, 18140, env={"CLAIMS_MODEL_DIR": "models/missing"}, ready_path="/health") as info:
     print("GET /health with no model:", info)
     assert info == {"status": "ok"}
 expect_fail("1.4")
-restore(lab, "src/rifd/app.py")
+restore(lab, "src/claims_service/app.py")
 say("with the model missing: alive, not ready, and predictions refused with a reason")
-with server(lab, 18141, env={"RIFD_MODEL_DIR": "models/missing"}, ready_path="/livez") as info:
+with server(lab, 18141, env={"CLAIMS_MODEL_DIR": "models/missing"}, ready_path="/livez") as info:
     import json
     import urllib.error
     import urllib.request

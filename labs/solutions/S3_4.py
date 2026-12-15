@@ -22,7 +22,7 @@ s = json.loads((lab / "runs" / "sizing.json").read_text(encoding="utf-8"))
 chosen = next(o for o in s["options"] if o["config"] == s["chosen"])
 rows = "\n".join(f"| {o['config']} | {o.get('capacity_rps')} | {o.get('replicas', '-')} | {o.get('vcpu', '-')} | {o.get('cost_per_hour_sar', '-')} | {o.get('cost_per_1000_sar', '-')} |"
                  for o in s["options"])
-note = f"""# Sizing: Farz at 200 requests a second
+note = f"""# Sizing: the triage model at 200 requests a second
 
 Headroom {s['headroom']:.0%}, one spare replica, prices from ../data/price_sheet.json.
 

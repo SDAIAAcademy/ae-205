@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -13,13 +13,13 @@ source: "https://sdaiaacademy.github.io/ae-205/slides/day4.html"
 
 ## Day 4: Release and watch
 
-Release a new version on evidence, roll back a bad one, watch the inputs drift and hand over to the on-call engineer
+Release on evidence, roll back a bad version, tell data drift from concept drift, hand over to the on-call engineer
 
 #### [day4#title] Release and watch
 
 *SDAIA Academy · Deploying AI Services: Containers, Serving and Monitoring*
 
-Day 4: Release a new version on evidence, roll back a bad one, watch the inputs drift and hand over to the on-call engineer
+Day 4: Release on evidence, roll back a bad version, tell data drift from concept drift, hand over to the on-call engineer
 
 AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-205
 
@@ -28,8 +28,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 *Today*
 
 - **Session 1 · Rolling, canary and shadow releases**: Blue-green, rolling, canary and shadow releases, and comparing a canary with the current version on the same metrics
-- **Session 2 · Rollback on evidence**: Rollback criteria written before the release, who decides, rolling back first and diagnosing second
-- **Session 3 · Drift in replayed traffic**: Data drift and concept drift, distribution tests and population stability, delayed labels and when drift should start a retraining
+- **Session 2 · Rollback on evidence**: Rollback criteria written before the release, who decides, rolling back first, and the recorded digest a rollback brings back
+- **Session 3 · Data drift and concept drift**: Data drift and concept drift, stability per feature and segment, significant against large, and the evidence each needs
 - **Session 4 · Alerts and a runbook**: Alerts on symptoms the caller feels, durations that stop flapping, a runbook the on-call engineer can follow and the person who decides a rollback
 
 ### Session 1: Rolling, canary and shadow releases
@@ -58,9 +58,55 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 *Choosing*
 
 - **A fix to logging.** No change in predictions: a rolling update, watched by the probes.
-- **Farz 1.1.0, a new algorithm.** Predictions change a little: a 10% canary with written criteria.
+- **Triage model 1.1.0, a new algorithm.** Predictions change a little: a 10% canary with written criteria.
 - **A new decision rule.** Who gets investigated changes: shadow first, then a canary.
 - **A new contract version.** Callers must change too: a new path, `/v2/`, beside the old one.
+
+#### [day4#blue-green-switch] Blue-green keeps two full copies, and one label decides which serves
+
+*Blue-green on a cluster*
+
+```yaml
+# file: a Service for blue-green (excerpt)
+kind: Service
+metadata:
+  name: triage
+spec:
+  selector:
+    app: triage
+    slot: green    # was: blue
+```
+
+- Blue runs 1.1.0 and green runs 1.2.0: two Deployments, each at full size
+- The switch is one change to the selector; the switch back undoes it
+- The cost is twice the replicas while the release lasts
+- Every caller moves at once: it proves a fast undo, not a better model
+
+#### [day4#shadow-mirror] A shadow copy must change nothing: its answer is stored, never returned
+
+*Shadow on a cluster*
+
+1. **1 · Request** reaches the gateway
+2. **2 · Current version** answers the caller
+3. **3 · Mirror** a copy goes to the new version; the gateway drops its answer
+4. **4 · Compare** each version's capture log, joined by request id
+
+- The shadow writes nothing and sends nothing: no referral, no update to the claim
+- Its calls to the policy system double that system's load: agree on it first, or stub them
+
+#### [day4#canary-steps] A canary grows in steps, and each step waits for enough requests
+
+*A canary in steps*
+
+1. **10%** judge after 200 canary requests
+2. **25%** the same written criteria again
+3. **50%** the same written criteria again
+4. **100%** the old version stays ready for a rollback
+
+| Traffic | Canary at 10% | Time to 200 canary requests |
+| --- | --- | --- |
+| Peak, 200 claims a second | 20 a second | 10 s |
+| Night, 2 claims a second | 0.2 a second | about 17 min |
 
 #### [day4#router] A hash of the claim id decides which version answers
 
@@ -92,7 +138,7 @@ def to_canary(claim_id: str) -> bool:
 
 *Checkpoint*
 
-**Question:** The fraud team has a new model that changes which claims are referred to investigators. The head of the team will not let any claim be referred by it until she has seen a week of its decisions on real claims. What do you propose?
+**Question:** The fraud team has a new model that changes which claims are referred to investigators. The head of the team will not let any claim be referred by it until the team has seen a week of its decisions on real claims. What do you propose?
 
 - A. A 10% canary for a week
 - B. A rolling update with readiness probes
@@ -146,7 +192,21 @@ Judge only after **200** canary requests. Roll back when any one holds:
 
 > **Roll back first, diagnose second.** Every minute spent finding the cause is a minute of claims triaged by a faulty version.
 
-#### [day4#faulty-release] Farz 1.2.0 answers fast, without errors, and sends too many claims to investigate
+#### [day4#rollback-by-digest] A rollback brings back the recorded version; it never rebuilds it
+
+*What a rollback deploys*
+
+```text
+# file: release log (excerpt)
+release 14   triage 1.2.0   image sha256:9fe1…   canary 10%
+rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256:4c1d…
+```
+
+- During a canary, the rollback is a weight: set the canary's share to 0, as in lab 4.2
+- After a full rollout, it is the previous manifest from the repository: the old digest, applied again
+- Rebuilding "the old version" from its tag gives a new image that nobody has evaluated
+
+#### [day4#faulty-release] The triage model 1.2.0 answers fast, without errors, and sends too many claims to investigate
 
 *Lab 4.2*
 
@@ -161,12 +221,12 @@ Judge only after **200** canary requests. Roll back when any one holds:
 *Diagnose second*
 
 ```json
-// file: models/farz-1.1.0/metadata.json
+// file: models/triage-1.1.0/metadata.json
 "decision": {"investigate_threshold": 0.3}
 ```
 
 ```json
-// file: models/farz-1.2.0/metadata.json
+// file: models/triage-1.2.0/metadata.json
 "decision": {"investigate_threshold": 0.05}
 ```
 
@@ -181,13 +241,14 @@ Day 1 put the decision rule into the artefact so that it travels with the model.
 | Canary requests judged, error ratio, p95, label shares | `runs/compare.json` |
 | Seconds from the release to share 0, and the reason | `runs/router_events.jsonl` |
 | Every answer after the rollback came from 1.1.0 | `runs/after_rollback.jsonl` |
+| Image digest of each version | the release log and the pods' status |
 | Cause, decided by, accountable | the metadata diff, and the runbook |
 
 #### [day4#check-rollback] What does the on-call engineer do now?
 
 *Checkpoint*
 
-**Question:** At 02:10 a canary has served 350 requests. Errors and latency are normal; its investigate share is 14 points above the current version's. The written criteria say more than 10 points means roll back. The head of claims operations is asleep. What should the engineer do?
+**Question:** At night, a canary has served 350 requests. Errors and latency are normal; its investigate share is 14 points above the current version's. The written criteria say more than 10 points means roll back. The head of claims operations is asleep. What should the engineer do?
 
 - A. Set the canary's share to 0 now, then tell the head of claims operations, with evidence
 - B. Wait for the head of claims operations to decide in the morning
@@ -209,15 +270,15 @@ Trigger the rollback criteria with a seeded faulty version and roll back within 
 - [ ] Check (3 min)
 - [ ] ✱ Stretch: Do the same rollback on the cluster with kubectl rollout undo and compare the time
 
-### Session 3: Drift in replayed traffic
+### Session 3: Data drift and concept drift
 
-#### [day4#s3] Drift in replayed traffic
+#### [day4#s3] Data drift and concept drift
 
 *Session 3*
 
 - Compute a drift statistic per feature against the training data
 - Name the shifted features and rule out a noisy one
-- Say what delayed labels allow you to conclude, and when
+- Tell data drift from concept drift and say which evidence each one needs
 
 #### [day4#two-drifts] The inputs can change, or what they mean can change
 
@@ -226,7 +287,7 @@ Trigger the rollback criteria with a seeded faulty version and roll back within 
 - **Data drift.** The distribution of the inputs moves: more claims through the app, larger motor amounts. Visible the day it happens.
 - **Concept drift.** The link between inputs and the right label moves: the same claim should now be triaged differently. Visible only when the labels arrive.
 
-> **Rifd's labels arrive about two weeks after a claim.** In week 4, weeks 1 and 2 are labelled; weeks 3 and 4 are not.
+> **At the cooperative insurer (the case organisation), labels arrive about two weeks after a claim.** In week 4, weeks 1 and 2 are labelled; weeks 3 and 4 are not.
 
 #### [day4#psi] PSI adds up how much each bin's share moved, weighted by how far
 
@@ -243,6 +304,15 @@ def psi_from_shares(expected, actual):
 - **< 0.1** stable
 - **0.1 – 0.25** watch
 - **≥ 0.25** shifted
+
+#### [day4#drift-reference] Compare each week with the data the model learned from, not with last week
+
+*Against what?*
+
+- **Against the training reference.** Bins fixed once from the training claims. A slow move adds up week after week until it crosses the threshold.
+- **Against last week.** Each week looks like the one before. A small move every week never crosses any threshold.
+
+> **The reference belongs to the model version.** A retrained model brings its own training data, so the report names the version whose reference it used.
 
 #### [day4#ks-decoy] A p-value says a move is not chance; PSI says whether it matters
 
@@ -266,18 +336,32 @@ With 3,000 claims a week, a tiny move can be significant. Report it, then say it
 
 > **Compute drift where the model behaves differently.** A shift in a minority segment disappears in the pooled number.
 
-#### [day4#what-labels-say] The predictions moved at once; whether they are wrong waits for labels
+#### [day4#concept-drift-hidden] Concept drift can hide behind inputs that look stable
 
-*What Rifd can conclude*
+*Concept drift*
 
-| Week | Investigate share of Farz 1.0.0 | Agreement with delayed labels |
+| Illustration | Largest PSI of any feature | Agreement with the labels |
+| --- | --- | --- |
+| Week 9 | 0.04 | 74% |
+| Week 10 | 0.05 | 72% |
+| Week 11 | 0.04 | 66% |
+| Week 12 | 0.05 | 61% |
+
+- Every input is stable, but the right answer changed: a new pattern of staged motor accidents looks like ordinary claims
+- A drift check on inputs cannot see it. Only the agreement with labels, week by week, shows it
+
+#### [day4#what-labels-say] At the insurer, data drift showed at once; concept drift waits for the labels
+
+*What the insurer can conclude*
+
+| Week | Investigate share of the triage model 1.0.0 | Agreement with delayed labels |
 | --- | --- | --- |
 | 1 | 20% | 73.0% |
 | 2 | 19% | 74.6% |
 | 3 | 26% | not yet known |
 | 4 | 26% | not yet known |
 
-> **The retraining trigger.** Drift in the inputs starts a closer watch; agreement with the labels falling below an agreed level starts a retraining.
+> **Say what each kind of evidence shows.** Input drift is certain now; whether the triage model is wrong in weeks 3 and 4 is unknown until their labels arrive.
 
 #### [day4#check-drift] What should the drift report say?
 
@@ -334,8 +418,8 @@ Replay four weeks of claims, compute a drift statistic per feature and name the 
 
 ```yaml
 # file: monitoring/alerts.yml
-- alert: FarzLatencyP95High
-  expr: histogram_quantile(0.95, sum by (le) (rate(rifd_request_duration_seconds_bucket{route="/v1/triage"}[5m]))) > 0.15
+- alert: TriageLatencyP95High
+  expr: histogram_quantile(0.95, sum by (le) (rate(claims_request_duration_seconds_bucket{route="/v1/triage"}[5m]))) > 0.15
   for: 5m
   labels: {severity: page}
   annotations:
@@ -364,12 +448,22 @@ Replay four weeks of claims, compute a drift statistic per feature and name the 
 
 - **Linked from the alert.** `runbook_url: RUNBOOK.md#errors`: the page opens from the notification.
 
+#### [day4#first-checks] Every alert starts with the same three questions, in the same order
+
+*The first three checks*
+
+- **1 · Is it full?** Ready replicas, processor and memory against their limits, requests in flight. If full: add replicas, then check the sizing.
+- **2 · What changed?** The release log, the last apply, the label shares by version. If a release lines up with the alert: roll it back first.
+- **3 · Is a dependency at fault?** The policy lookup span and the rate of `dependency-failed`. If so: tell its owner and keep answering with the typed error.
+
+> **Write the commands down.** Each check is one dashboard panel or one command in the runbook, never typed from memory.
+
 #### [day4#choose-capstone] Choose the model you will take to a monitored service
 
 *Tomorrow*
 
-- **Farz.** The course's model, with every artefact you built this week.
-- **Shabih.** The similar-claims model, with its own memory, start-up and release questions.
+- **The triage model.** The course's model, with every artefact you built this week.
+- **The similar-claims model.** The second model, with its own memory, start-up and release questions.
 - **Your own.** A model from your work, with synthetic or public data only.
 
 Write the choice, the reason and the objective you will defend in `CAPSTONE.md`.
@@ -405,7 +499,7 @@ Write two alert rules and a one-page runbook for the on-call engineer, then choo
 
 - **Release on evidence.** A canary against written criteria, compared like with like, and a log entry with its files.
 - **Roll back first.** A named person is accountable; the criteria let the person on call act at once.
-- **Watch inputs, wait for labels.** Drift by segment, significant is not large, and alerts tested before they page.
+- **Two drifts, two kinds of evidence.** Inputs show data drift now; labels show concept drift later; alerts are tested before they page.
 
 #### [day4#next] Day 5: the capstone
 

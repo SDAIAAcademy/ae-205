@@ -1,7 +1,7 @@
 apiVersion: 1
 providers:
-  - name: rifd
-    folder: Rifd
+  - name: claims
+    folder: Claims
     type: file
     options:
       path: /var/lib/grafana/dashboards

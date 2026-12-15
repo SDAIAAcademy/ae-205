@@ -1,4 +1,4 @@
-"""Solution of lab 3.3: an open load at three rates, with the claims Farz will see."""
+"""Solution of lab 3.3: an open load at three rates, with the claims the triage model will see."""
 
 import json
 import os
@@ -6,7 +6,7 @@ import os
 from common import check, expect_fail, fresh, restore, say, server, uv, write
 
 PORT = 18330
-RATES = os.environ.get("RIFD_RATES", "40 100 220").split()  # lower them on a slow or busy laptop
+RATES = os.environ.get("CLAIMS_RATES", "40 100 220").split()  # lower them on a slow or busy laptop
 lab = fresh("3.3")
 expect_fail("3.3")
 with server(lab, PORT):
@@ -21,7 +21,7 @@ rep = json.loads((lab / "runs" / "load.json").read_text(encoding="utf-8"))
 one = json.loads((lab / "runs" / "load_one_claim.json").read_text(encoding="utf-8"))["steps"][0]
 rows = "\n".join(f"| {s['target_rps']:.0f} | {s['achieved_rps']} | {s['p50_ms']} | {s['p95_ms']} | {s['p99_ms']} | {s['error_ratio']:.2%} | {'holds' if s['meets_objective'] else 'broken'} |"
                  for s in rep["steps"])
-note = f"""# Load test: Farz, one worker
+note = f"""# Load test: the triage model, one worker
 
 Objective: p95 at or under 150 ms at 200 requests a second, errors at or under 1% (the head of claims operations).
 

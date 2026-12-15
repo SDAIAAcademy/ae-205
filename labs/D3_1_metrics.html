@@ -17,34 +17,34 @@
 <span class="tag">Lab 3.1</span>
 <h1>Rate, errors and latency</h1>
 <p>Expose request rate, error rate and latency histograms and graph the 50th, 95th and 99th percentiles.</p>
-<div class="meta"><span>25 minutes</span><span>Day 3</span><span>Session 1: Metrics that matter</span></div>
+<div class="meta"><span>25 minutes</span><span>Day 3</span><span>Session 1: Metrics, SLIs and saturation</span></div>
 </div>
 </header>
 <main class="wrap">
 <article class="lab" data-lab="3.1">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>Give Farz the metrics that answer three questions about every minute of service: how many requests, how many failed, how long they took, and what the model predicted. Then compute the 50th, 95th and 99th percentiles from the histogram, the way a dashboard does.</p>
+    <p>Give the triage model the metrics that answer three questions about every minute of service: how many requests, how many failed, how long they took, and what the model predicted. Then compute the 50th, 95th and 99th percentiles from the histogram, the way a dashboard does.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
-    <li>The lab folder <code>rifd-labs/3.1</code>: <code>src/rifd/metrics.py</code> with TODOs, and <code>monitoring/dashboard.json</code> with two panels missing</li>
+    <li>The lab folder <code>claims-labs/3.1</code>: <code>src/claims_service/metrics.py</code> with TODOs, and <code>monitoring/dashboard.json</code> with two panels missing</li>
     <li><code>tools/promlite.py</code>, a small stand-in for Prometheus that scrapes, records and answers the PromQL the course uses; <code>monitoring/compose.yaml</code> runs real Prometheus and Grafana if you have a container runtime</li>
     <li>AI policy: tutor.</li>
   </ul>
 
   <div class="step">
     <h3>Add the counters and the latency histogram <span class="min">8 min</span></h3>
-    <p>In <code>src/rifd/metrics.py</code>, create <code>rifd_requests</code> (a counter by route and status), <code>rifd_request_duration_seconds</code> (a histogram by route with <code>BUCKETS</code>) and fill <code>observe()</code>. The middleware in <code>app.py</code> already calls it for every request.</p>
+    <p>In <code>src/claims_service/metrics.py</code>, create <code>claims_requests</code> (a counter by route and status), <code>claims_request_duration_seconds</code> (a histogram by route with <code>BUCKETS</code>) and fill <code>observe()</code>. The middleware in <code>app.py</code> already calls it for every request.</p>
   </div>
 
   <div class="step">
     <h3>Add the prediction distribution <span class="min">4 min</span></h3>
-    <p>Create <code>rifd_predictions</code>, a counter by model, version and label, and fill <code>predicted()</code>. Never put a claim id or a member field in a label: each distinct value makes a new series.</p>
-    <pre class="code" data-file="terminal"><code class="language-bash">uv run uvicorn rifd.app:app --port 8000 &amp;
+    <p>Create <code>claims_predictions</code>, a counter by model, version and label, and fill <code>predicted()</code>. Never put a claim id or a member field in a label: each distinct value makes a new series.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run uvicorn claims_service.app:app --port 8000 &amp;
 curl -s -X POST 127.0.0.1:8000/v1/triage -H "content-type: application/json" -d @examples/motor.json
-curl -s 127.0.0.1:8000/metrics | grep ^rifd_</code></pre>
+curl -s 127.0.0.1:8000/metrics | grep ^claims_</code></pre>
   </div>
 
   <div class="step">
@@ -52,8 +52,8 @@ curl -s 127.0.0.1:8000/metrics | grep ^rifd_</code></pre>
     <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/promlite.py record --url http://127.0.0.1:8000/metrics --every 2 --for 40 --out runs/metrics.jsonl &amp;
 uv run python tools/replay.py --file ../data/replay/week1.csv --rate 60 --limit 1800 --out runs/replay.jsonl
 uv run python tools/promlite.py query --series runs/metrics.jsonl --last \
-  --expr 'histogram_quantile(0.95, sum by (le) (rate(rifd_request_duration_seconds_bucket{route="/v1/triage"}[30s])))'</code></pre>
-    <p>Repeat the query with 0.5 and 0.99, and once with <code>sum by (label) (rate(rifd_predictions_total[30s]))</code>. Stop the server.</p>
+  --expr 'histogram_quantile(0.95, sum by (le) (rate(claims_request_duration_seconds_bucket{route="/v1/triage"}[30s])))'</code></pre>
+    <p>Repeat the query with 0.5 and 0.99, and once with <code>sum by (label) (rate(claims_predictions_total[30s]))</code>. Stop the server.</p>
   </div>
 
   <div class="step">
@@ -82,8 +82,8 @@ uv run python tools/promlite.py query --series runs/metrics.jsonl --last \
 </article>
 <nav class="pager"><a href="D2_4_similar_claims.html" rel="prev">← Previous lab</a><a href="D3_2_logs_traces.html" rel="next">Next lab →</a></nav>
 </main>
-<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring<br><span class="muted">Course version 2027.2.0 · engine 1.0.4 · built 2026-12-14 · commit 660bea3</span></div></footer>
-<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.4","build":{"at":"2026-12-14T18:27:20Z","version":"2027.2.0","commit":"660bea3"},"course":{"id":"ae-205","code":"AE-205","title":"Deploying AI Services: Containers, Serving and Monitoring","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-205/","repo":"SDAIAAcademy/ae-205","home":"../index.html"},"lab":{"id":"3.1","title":"Rate, errors and latency","summary":"Expose request rate, error rate and latency histograms and graph the 50th, 95th and 99th percentiles.","minutes":25,"day":3,"unit":"Day 3","session":1,"deck":"../slides/day3.html#lab-3-1","prev":"D2_4_similar_claims.html","next":"D3_2_logs_traces.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring<br><span class="muted">Course version 2027.3.0 · engine 1.0.4 · built 2026-12-15 · commit 75682b0</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.4","build":{"at":"2026-12-15T11:14:11Z","version":"2027.3.0","commit":"75682b0"},"course":{"id":"ae-205","code":"AE-205","title":"Deploying AI Services: Containers, Serving and Monitoring","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-205/","repo":"SDAIAAcademy/ae-205","home":"../index.html"},"lab":{"id":"3.1","title":"Rate, errors and latency","summary":"Expose request rate, error rate and latency histograms and graph the 50th, 95th and 99th percentiles.","minutes":25,"day":3,"unit":"Day 3","session":1,"deck":"../slides/day3.html#lab-3-1","prev":"D2_4_similar_claims.html","next":"D3_2_logs_traces.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
 <script src="../_engine/academy.js"></script>
 </body>
 </html>

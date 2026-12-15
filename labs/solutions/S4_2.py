@@ -1,4 +1,4 @@
-"""Solution of lab 4.2: a canary of farz 1.2.0, the criteria fire, the share goes to 0, then the cause."""
+"""Solution of lab 4.2: a canary of triage 1.2.0, the criteria fire, the share goes to 0, then the cause."""
 
 import json
 import subprocess
@@ -13,8 +13,8 @@ expect_fail("4.2")
 for f in ("router_events.jsonl", "canary.jsonl", "after_rollback.jsonl"):
     (lab / "runs" / f).unlink(missing_ok=True)
 with ExitStack() as stack:
-    stack.enter_context(server(lab, STABLE, env={"RIFD_MODEL_DIR": "models/farz-1.1.0"}))
-    stack.enter_context(server(lab, CANARY, env={"RIFD_MODEL_DIR": "models/farz-1.2.0"}))
+    stack.enter_context(server(lab, STABLE, env={"CLAIMS_MODEL_DIR": "models/triage-1.1.0"}))
+    stack.enter_context(server(lab, CANARY, env={"CLAIMS_MODEL_DIR": "models/triage-1.2.0"}))
     stack.enter_context(server(lab, ROUTER, ready_path="/admin/state",
                                cmd=["python", "tools/router.py", "--stable", f"http://127.0.0.1:{STABLE}", "--canary", f"http://127.0.0.1:{CANARY}",
                                     "--weight", "0.10", "--port", str(ROUTER)]))
@@ -39,8 +39,8 @@ start = next(e for e in events if e["event"] == "start")
 back = next(e for e in events if e["event"] == "weight" and e["after"] == 0)
 c = json.loads((lab / "runs" / "compare.json").read_text(encoding="utf-8"))
 s, k = c["summary"]["1.1.0"], c["summary"]["1.2.0"]
-meta = json.loads((lab / "models" / "farz-1.2.0" / "metadata.json").read_text(encoding="utf-8"))
-meta_old = json.loads((lab / "models" / "farz-1.1.0" / "metadata.json").read_text(encoding="utf-8"))
+meta = json.loads((lab / "models" / "triage-1.2.0" / "metadata.json").read_text(encoding="utf-8"))
+meta_old = json.loads((lab / "models" / "triage-1.1.0" / "metadata.json").read_text(encoding="utf-8"))
 say(f"cause: decision {meta['decision']} in 1.2.0 against {meta_old['decision']} in 1.1.0")
 
 

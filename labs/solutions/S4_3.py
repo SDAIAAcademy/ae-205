@@ -12,7 +12,7 @@ weeks = [f"../data/replay/week{w}.csv" for w in (1, 2, 3, 4)]
 (lab / "runs").mkdir(exist_ok=True)
 with server(lab, 18430):
     for w in (1, 2, 3, 4):
-        say(f"replay week {w} through farz 1.0.0")
+        say(f"replay week {w} through triage 1.0.0")
         print(uv(lab, "python", "tools/replay.py", "--file", weeks[w - 1], "--url", "http://127.0.0.1:18430", "--rate", "150", "--out", f"runs/week{w}.jsonl"))
 print(uv(lab, "python", "tools/drift.py", "--weeks", *weeks, "--by", "line", "--out", "runs/drift.json"))
 d = json.loads((lab / "runs" / "drift.json").read_text(encoding="utf-8"))
@@ -37,11 +37,11 @@ shares = "; ".join(f"week {w[-1]}: investigate {v['shares']['investigate']:.0%},
 agree = "; ".join(f"week {w[-1]}: {v['agreement']:.1%}" for w, v in p.items() if v["agreement"] is not None)
 report = (lab / "DRIFT_REPORT.md").read_text(encoding="utf-8")
 fill = {
-    "Statistic and thresholds": "PSI over the training deciles or categories (Rifd's policy: under 0.1 stable, 0.1 to 0.25 watch, 0.25 or more shifted), with the KS test for numeric features",
+    "Statistic and thresholds": "PSI over the training deciles or categories (the insurer's policy: under 0.1 stable, 0.1 to 0.25 watch, 0.25 or more shifted), with the KS test for numeric features",
     "Shifted features (and in which segment)": f"channel from week 3 (PSI {d['week3']['channel']['psi']} in week 3, {w4['channel']['psi']} in week 4: the app's share rose); amount_sar of motor claims (PSI {w4['amount_sar|line=motor']['psi']} in week 4 by line, while all lines pooled give {w4['amount_sar']['psi']})",
     "Features that moved but do not matter": f"policy_tenure_months: in week 3 the KS p-value is {t['p_value']}, a move that is not chance at the 5% level, but the PSI is {t['psi']}: tenure rose by about a month, which does not matter; by week 4 the test no longer tells it from chance ({d['week4']['policy_tenure_months']['p_value']})",
     "Prediction shares by week": shares,
-    "What the delayed labels show": f"agreement of farz 1.0.0 with the labels that have arrived: {agree}, before the shift",
+    "What the delayed labels show": f"agreement of triage 1.0.0 with the labels that have arrived: {agree}, before the shift",
     "What the labels cannot show yet": "whether the model is still right on weeks 3 and 4: their labels arrive about two weeks after the claims",
     "Recommendation": "keep 1.0.0 in service and watch; ask the claims system why the app share and motor amounts rose; review the investigate share weekly; retrain on weeks 3 and 4 when their labels arrive if agreement falls",
 }

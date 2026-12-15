@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.2.0"
+version: "2027.3.0"
 lab: "4.2"
 language: "en"
 view: "trainee"
@@ -16,11 +16,11 @@ Day 4 · Session 2: Rollback on evidence
 
 ### Goal
 
-Release farz 1.2.0 as a canary behind 1.1.0, watch it against the written criteria of the head of claims operations, roll it back within five minutes of the first criterion firing, then find the cause and record the evidence.
+Release triage model 1.2.0 as a canary behind 1.1.0, watch it against the written criteria of the head of claims operations, roll it back within five minutes of the first criterion firing, then find the cause and record the evidence.
 
 ## What you need
 
-- The lab folder `rifd-labs/4.2` with farz 1.1.0 and 1.2.0 in `models/`. This lab does not continue from your decision in lab 4.1: in its start state 1.1.0 is the version in service, the router and `tools/compare.py`
+- The lab folder `claims-labs/4.2` with triage model 1.1.0 and 1.2.0 in `models/`. This lab does not continue from your decision in lab 4.1: in its start state 1.1.0 is the version in service, the router and `tools/compare.py`
 - `../data/rollback_criteria.md` and `.json`: judge after 200 canary requests; roll back on errors above 1%, a 95th percentile above 150 ms, or a label share that differs by more than 10 points
 - AI policy: tutor.
 
@@ -28,10 +28,10 @@ Release farz 1.2.0 as a canary behind 1.1.0, watch it against the written criter
 
 ```bash
 # file: terminal
-cd rifd-labs/4.2
+cd claims-labs/4.2
 cat ../data/rollback_criteria.md
-RIFD_MODEL_DIR=models/farz-1.1.0 uv run uvicorn rifd.app:app --host 127.0.0.1 --port 8001 --log-level warning &
-RIFD_MODEL_DIR=models/farz-1.2.0 uv run uvicorn rifd.app:app --host 127.0.0.1 --port 8002 --log-level warning &
+CLAIMS_MODEL_DIR=models/triage-1.1.0 uv run uvicorn claims_service.app:app --host 127.0.0.1 --port 8001 --log-level warning &
+CLAIMS_MODEL_DIR=models/triage-1.2.0 uv run uvicorn claims_service.app:app --host 127.0.0.1 --port 8002 --log-level warning &
 uv run python tools/router.py --stable http://127.0.0.1:8001 --canary http://127.0.0.1:8002 --weight 0.10 --port 8000 &
 uv run python tools/replay.py --file ../data/replay/week2.csv --url http://127.0.0.1:8000 --rate 50 --out runs/canary.jsonl &
 ```
@@ -58,7 +58,7 @@ Roll back first, diagnose second. `runs/router_events.jsonl` records when the re
 
 ### Find the cause; write the release log 6 min
 
-Compare `models/farz-1.1.0/metadata.json` with `models/farz-1.2.0/metadata.json`. Fill `RELEASE_LOG.md`, including the seconds to share 0, the cause, and who decided.
+Compare `models/triage-1.1.0/metadata.json` with `models/triage-1.2.0/metadata.json`. Fill `RELEASE_LOG.md`, including the seconds to share 0, the cause, and who decided.
 
 ### Check 3 min
 

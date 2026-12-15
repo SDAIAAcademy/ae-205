@@ -1,4 +1,4 @@
-"""The data scientist's training notebook for Farz, exported as a script. It is the hand-over you start from.
+"""The data scientist's training notebook for the triage model, exported as a script. It is the hand-over you start from.
 
     uv run python notebook/train_triage.py --data ../data --out notebook
 
@@ -21,7 +21,7 @@ from sklearn.metrics import f1_score, recall_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from rifd.artefact import features  # moved into the package so that training and serving share it
+from claims_service.artefact import features  # moved into the package so that training and serving share it
 
 TRAIN_ROWS = 40000
 
@@ -80,7 +80,7 @@ def main() -> None:
     rec = recall_score(truth, pred, labels=["investigate"], average="macro")
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    with (out / "farz_notebook.pkl").open("wb") as f:
+    with (out / "triage_notebook.pkl").open("wb") as f:
         pickle.dump(pipe, f)
     picks = [test_inputs[i] for i in range(0, 10000, 1000)]
     labels = predict_labels(pipe, picks)
@@ -88,7 +88,7 @@ def main() -> None:
     (out / "reference_predictions.json").write_text(json.dumps(ref, indent=2) + "\n", encoding="utf-8")
     (out / "notebook_metrics.json").write_text(json.dumps({"macro_f1": round(f1, 4), "investigate_recall": round(rec, 4),
                                                          "test_rows": len(test_rows)}, indent=2) + "\n", encoding="utf-8")
-    print(f"macro F1 {f1:.3f}, investigate recall {rec:.3f} on {len(test_rows)} held-out claims; pickled to {out / 'farz_notebook.pkl'}")
+    print(f"macro F1 {f1:.3f}, investigate recall {rec:.3f} on {len(test_rows)} held-out claims; pickled to {out / 'triage_notebook.pkl'}")
 
 
 if __name__ == "__main__":

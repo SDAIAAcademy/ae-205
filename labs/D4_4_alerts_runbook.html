@@ -24,24 +24,24 @@
 <article class="lab" data-lab="4.4">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>Write two alert rules for Farz, one on the error ratio and one on the 95th-percentile latency, prove on a recorded series that they fire on the real problems and stay quiet on a one-minute blip, and write the one-page runbook the on-call engineer opens when they fire.</p>
+    <p>Write two alert rules for the triage model, one on the error ratio and one on the 95th-percentile latency, prove on a recorded series that they fire on the real problems and stay quiet on a one-minute blip, and write the one-page runbook the on-call engineer opens when they fire.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
-    <li>The lab folder <code>rifd-labs/4.4</code>: an empty rule group in <code>monitoring/alerts.yml</code>, <code>RUNBOOK.md</code> and <code>CAPSTONE.md</code> to fill</li>
-    <li>The recording <code>../data/recordings/spike.jsonl</code>: 30 minutes of Farz's metrics, one scrape every 15 seconds, with a latency blip at minute 6, an error spike from minute 12 to 18 and a sustained latency rise from minute 22</li>
+    <li>The lab folder <code>claims-labs/4.4</code>: an empty rule group in <code>monitoring/alerts.yml</code>, <code>RUNBOOK.md</code> and <code>CAPSTONE.md</code> to fill</li>
+    <li>The recording <code>../data/recordings/spike.jsonl</code>: 30 minutes of the triage model's metrics, one scrape every 15 seconds, with a latency blip at minute 6, an error spike from minute 12 to 18 and a sustained latency rise from minute 22</li>
     <li>AI policy: off for the first attempt at the two rules. Write them yourself, test them, then compare with an assistant if you want to.</li>
   </ul>
 
   <div class="step">
     <h3>Write the two rules without AI help <span class="min">8 min</span></h3>
-    <p>In <code>monitoring/alerts.yml</code>, write <code>FarzErrorRatioHigh</code>: the rate of triage requests with a 5xx status divided by the rate of all triage requests, above 0.01. Write <code>FarzLatencyP95High</code>: the 95th percentile from the histogram, above 0.15. Give each a <code>for:</code> duration, a <code>severity</code> label and a <code>runbook_url</code> annotation pointing at a section of <code>RUNBOOK.md</code>.</p>
+    <p>In <code>monitoring/alerts.yml</code>, write <code>TriageErrorRatioHigh</code>: the rate of triage requests with a 5xx status divided by the rate of all triage requests, above 0.01. Write <code>TriageLatencyP95High</code>: the 95th percentile from the histogram, above 0.15. Give each a <code>for:</code> duration, a <code>severity</code> label and a <code>runbook_url</code> annotation pointing at a section of <code>RUNBOOK.md</code>.</p>
   </div>
 
   <div class="step">
     <h3>Test them on the recorded spike <span class="min">6 min</span></h3>
-    <pre class="code" data-file="terminal"><code class="language-bash">cd rifd-labs/4.4
+    <pre class="code" data-file="terminal"><code class="language-bash">cd claims-labs/4.4
 uv run python tools/promlite.py rules --series ../data/recordings/spike.jsonl --rules monitoring/alerts.yml</code></pre>
     <p>Each rule must fire on its problem and not at minute 6. If the latency rule fires on the blip, change its window or its <code>for:</code> and test again. Real Prometheus tests rules the same way with <code>promtool test rules</code>.</p>
   </div>
@@ -65,8 +65,8 @@ uv run python tools/promlite.py rules --series ../data/recordings/spike.jsonl --
   <h2>Check yourself</h2>
   <ol class="checks">
     <li>Which of your two settings, the rate window or the <code>for:</code> duration, kept the latency rule quiet at minute 6?</li>
-    <li>The error rule fired two minutes after the spike began. Is that too slow for Rifd?</li>
-    <li>The on-call engineer sees FarzErrorRatioHigh ten minutes after a release. What does the runbook let them do before they reach the head of claims operations?</li>
+    <li>The error rule fired two minutes after the spike began. Is that too slow for the cooperative insurer (the case organisation)?</li>
+    <li>The on-call engineer sees TriageErrorRatioHigh ten minutes after a release. What does the runbook let them do before they reach the head of claims operations?</li>
   </ol>
 
   <details class="instructor">
@@ -77,8 +77,8 @@ uv run python tools/promlite.py rules --series ../data/recordings/spike.jsonl --
 </article>
 <nav class="pager"><a href="D4_3_drift.html" rel="prev">← Previous lab</a></nav>
 </main>
-<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring<br><span class="muted">Course version 2027.2.0 · engine 1.0.4 · built 2026-12-14 · commit 660bea3</span></div></footer>
-<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.4","build":{"at":"2026-12-14T18:27:20Z","version":"2027.2.0","commit":"660bea3"},"course":{"id":"ae-205","code":"AE-205","title":"Deploying AI Services: Containers, Serving and Monitoring","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-205/","repo":"SDAIAAcademy/ae-205","home":"../index.html"},"lab":{"id":"4.4","title":"Two alerts and a runbook","summary":"Write two alert rules and a one-page runbook for the on-call engineer, then choose the capstone model.","minutes":25,"day":4,"unit":"Day 4","session":4,"deck":"../slides/day4.html#lab-4-4","prev":"D4_3_drift.html","next":null,"alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring<br><span class="muted">Course version 2027.3.0 · engine 1.0.4 · built 2026-12-15 · commit 75682b0</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.4","build":{"at":"2026-12-15T11:14:11Z","version":"2027.3.0","commit":"75682b0"},"course":{"id":"ae-205","code":"AE-205","title":"Deploying AI Services: Containers, Serving and Monitoring","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-205/","repo":"SDAIAAcademy/ae-205","home":"../index.html"},"lab":{"id":"4.4","title":"Two alerts and a runbook","summary":"Write two alert rules and a one-page runbook for the on-call engineer, then choose the capstone model.","minutes":25,"day":4,"unit":"Day 4","session":4,"deck":"../slides/day4.html#lab-4-4","prev":"D4_3_drift.html","next":null,"alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
 <script src="../_engine/academy.js"></script>
 </body>
 </html>

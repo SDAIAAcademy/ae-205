@@ -2,8 +2,8 @@
 
     uv run python tools/settings_binding.py
 
-It plays three moments with Rifd's own settings module: the service starts and builds its Settings,
-then an operator changes RIFD_LOOKUP_MS and the key file, then something reads the configuration
+It plays three moments with the insurer's own settings module: the service starts and builds its Settings,
+then an operator changes CLAIMS_LOOKUP_MS and the key file, then something reads the configuration
 again. It prints what each reader sees. Files go to runs/binding/ and are deleted at the end.
 """
 
@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from rifd import settings  # noqa: E402
+from claims_service import settings  # noqa: E402
 
 RUNS = Path("runs") / "binding"
 
@@ -27,19 +27,19 @@ def show(label: str, s: settings.Settings) -> None:
 def main() -> int:
     RUNS.mkdir(parents=True, exist_ok=True)
     key_file = RUNS / "lookup.key"
-    saved = {k: os.environ.get(k) for k in ("RIFD_LOOKUP_MS", "RIFD_LOOKUP_KEY", "RIFD_LOOKUP_KEY_FILE")}
+    saved = {k: os.environ.get(k) for k in ("CLAIMS_LOOKUP_MS", "CLAIMS_LOOKUP_KEY", "CLAIMS_LOOKUP_KEY_FILE")}
     try:
-        os.environ.pop("RIFD_LOOKUP_KEY", None)
-        os.environ["RIFD_LOOKUP_KEY_FILE"] = str(key_file)
-        os.environ["RIFD_LOOKUP_MS"] = "120"
+        os.environ.pop("CLAIMS_LOOKUP_KEY", None)
+        os.environ["CLAIMS_LOOKUP_KEY_FILE"] = str(key_file)
+        os.environ["CLAIMS_LOOKUP_MS"] = "120"
         key_file.write_text("key-version-1\n", encoding="utf-8")
 
         print("1. The service starts: create_app() builds its Settings once")
         at_start = settings.load()
         show("Settings held by the running service", at_start)
 
-        print("2. An operator sets RIFD_LOOKUP_MS=300 and writes key-version-2 into the key file")
-        os.environ["RIFD_LOOKUP_MS"] = "300"
+        print("2. An operator sets CLAIMS_LOOKUP_MS=300 and writes key-version-2 into the key file")
+        os.environ["CLAIMS_LOOKUP_MS"] = "300"
         key_file.write_text("key-version-2\n", encoding="utf-8")
 
         print("3. Who sees the change?")

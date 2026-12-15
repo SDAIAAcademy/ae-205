@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -13,13 +13,13 @@ source: "https://sdaiaacademy.github.io/ae-205/slides/day3.html"
 
 ## Day 3: Observe and size
 
-Metrics, logs and traces that answer questions, then the load the service can carry and what it costs
+Metrics, an SLI and saturation, logs, capture and traces, then the load the service carries and its cost
 
 #### [day3#title] Observe and size
 
 *SDAIA Academy · Deploying AI Services: Containers, Serving and Monitoring*
 
-Day 3: Metrics, logs and traces that answer questions, then the load the service can carry and what it costs
+Day 3: Metrics, an SLI and saturation, logs, capture and traces, then the load the service carries and its cost
 
 AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-205
 
@@ -27,27 +27,28 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Today*
 
-- **Session 1 · Metrics that matter**: Rate, errors and duration, histograms and their buckets, percentiles, the distribution of predictions and dashboards defined as code
-- **Session 2 · Logs and traces**: Structured logs with a request id, personal fields redacted at the edge, and traces that show where one slow request spent its time
+- **Session 1 · Metrics, SLIs and saturation**: Rate, errors and duration, histogram percentiles, the latency SLI and SLO, saturation, predictions and dashboards as code
+- **Session 2 · Logs, capture and traces**: Structured logs with a request id, redaction at the edge, a sampled capture of inputs and predictions, and traces of a slow request
 - **Session 3 · Load testing**: Open and closed load, warm-up, steady rates, percentiles under load and the knee where latency breaks the objective
-- **Session 4 · Sizing and cost**: Workers and replicas, concurrency on a processor, headroom, processor against graphics-processor serving and the cost of 1,000 predictions
+- **Session 4 · Sizing and cost**: Workers and replicas, headroom and a spare, saturation or model, screening by the objective, and the cost of 1,000 predictions
 
-### Session 1: Metrics that matter
+### Session 1: Metrics, SLIs and saturation
 
-#### [day3#s1] Metrics that matter
+#### [day3#s1] Metrics, SLIs and saturation
 
 *Session 1*
 
 - Instrument a service with request, error and latency metrics
 - Compute the 50th, 95th and 99th percentiles from histogram buckets
+- State the latency SLI and SLO, and read saturation from utilisation and queue depth
 - Define a dashboard as code with latency, errors and predictions
 
 #### [day3#three-questions] Rate, errors and duration describe what every caller felt
 
 *What to measure*
 
-- **Rate.** Requests a second, by route. The claims system's traffic, as Farz saw it.
-- **Errors.** The share of requests that failed, by status. A 5xx is Farz's fault; a 4xx is the caller's.
+- **Rate.** Requests a second, by route. The claims system's traffic, as the triage model saw it.
+- **Errors.** The share of requests that failed, by status. A 5xx is the triage model's fault; a 4xx is the caller's.
 - **Duration.** How long requests took, as a distribution: percentiles, not an average.
 
 > **A model adds a fourth.** What it predicted: the share of each label, by version.
@@ -56,11 +57,11 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Prometheus metric types*
 
-| Type | What it holds | Farz uses it for |
+| Type | What it holds | The triage model uses it for |
 | --- | --- | --- |
-| Counter | a total that only increases; `rate()` turns it into a speed | `rifd_requests_total`, `rifd_predictions_total` |
-| Gauge | a value that goes up and down | `rifd_model_ready` |
-| Histogram | a count per bucket boundary, plus a sum and a count | `rifd_request_duration_seconds` |
+| Counter | a total that only increases; `rate()` turns it into a speed | `claims_requests_total`, `claims_predictions_total` |
+| Gauge | a value that goes up and down | `claims_model_ready` |
+| Histogram | a count per bucket boundary, plus a sum and a count | `claims_request_duration_seconds` |
 | Summary | percentiles computed in the process | nothing: they cannot be added across replicas |
 
 #### [day3#labels-cardinality] Every distinct set of label values is a new time series
@@ -68,9 +69,9 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 *Labels*
 
 ```python
-# file: src/rifd/metrics.py
+# file: src/claims_service/metrics.py
 self.predictions = Counter(
-    "rifd_predictions",
+    "claims_predictions",
     "Predictions made, by model version and label",
     ["model", "version", "label"])
 ```
@@ -86,22 +87,46 @@ self.predictions = Counter(
 ```text
 # file: PromQL
 histogram_quantile(0.95,
-  sum by (le) (rate(rifd_request_duration_seconds_bucket{route="/v1/triage"}[1m])))
+  sum by (le) (rate(claims_request_duration_seconds_bucket{route="/v1/triage"}[1m])))
 ```
 
 > **Sum, then estimate.** Bucket rates add up across replicas; the 95th percentile of the sum is the 95th percentile of the service.
 
-> **Only as precise as the buckets.** Farz's boundaries are 0.1, 0.15 and 0.2 around the objective; with only 0.1 and 0.5 the estimate could be anywhere in between.
+> **Only as precise as the buckets.** The triage model's boundaries are 0.1, 0.15 and 0.2 around the objective; with only 0.1 and 0.5 the estimate could be anywhere in between.
+
+#### [day3#sli-slo] An SLI counts the good requests; an SLO says what share must be good
+
+*Indicator and objective*
+
+- **SLI: service level indicator.** Good requests divided by valid requests. For the triage model: triage requests answered within 150 ms, divided by all triage requests.
+- **SLO: service level objective.** The target for the SLI: at least 95% within 150 ms at the peak, as the caller measures it. It is the head of claims operations' objective, written as a ratio.
+
+```text
+# file: PromQL: the SLI over 5 minutes
+sum(rate(claims_request_duration_seconds_bucket{route="/v1/triage",le="0.15"}[5m]))
+  / sum(rate(claims_request_duration_seconds_count{route="/v1/triage"}[5m]))
+```
+
+> **The bucket at 0.15 s is the SLI.** That is why the triage model has a bucket boundary exactly at the objective.
 
 #### [day3#prediction-panel] The share of each label is the first sign that something changed
 
 *The model's own signal*
 
-- **36%** fast track in the training claims
+- **37%** fast track in the training claims
 - **47%** standard
 - **16%** investigate
 
-The panel `sum by (version, label) (rate(rifd_predictions_total[1m]))` shows these shares live, per version. A canary whose shares differ by more than 10 points breaks one of the rollback criteria on Day 4.
+The panel `sum by (version, label) (rate(claims_predictions_total[1m]))` shows these shares live, per version. A canary whose shares differ by more than 10 points breaks one of the rollback criteria on Day 4.
+
+#### [day3#saturation] Saturation says how full the service is: utilisation and the queue
+
+*The fourth signal*
+
+- **Utilisation.** The share of its processor or memory that a replica uses, against what it may use. Near 100%, each extra request waits for a turn.
+- **Queue depth.** Requests accepted but not yet being worked on. When it keeps growing, requests arrive faster than the replicas can serve them.
+
+> **Saturation warns first.** The queue grows before the 95th percentile breaks the objective, and it says the cause is capacity, not the model.
 
 #### [day3#dashboard-as-code] The dashboard is a file in the repository, reviewed like code
 
@@ -118,7 +143,7 @@ The panel `sum by (version, label) (rate(rifd_predictions_total[1m]))` shows the
 
 *Checkpoint*
 
-**Question:** Farz runs four replicas. Each exposes its latency histogram. The dashboard must show the 95th percentile of all triage requests in the last minute. Which query is right?
+**Question:** The triage model runs four replicas. Each exposes its latency histogram. The dashboard must show the 95th percentile of all triage requests in the last minute. Which query is right?
 
 - A. avg of histogram_quantile(0.95, …) computed for each replica
 - B. max of histogram_quantile(0.95, …) over the replicas
@@ -139,14 +164,15 @@ Expose request rate, error rate and latency histograms and graph the 50th, 95th 
 - [ ] Read the dashboard file; check (6 min)
 - [ ] ✱ Stretch: Move the histogram buckets and see how far the estimated 95th percentile moves
 
-### Session 2: Logs and traces
+### Session 2: Logs, capture and traces
 
-#### [day3#s2] Logs and traces
+#### [day3#s2] Logs, capture and traces
 
 *Session 2*
 
 - Write one structured log line per request with a request id
 - Redact personal fields before they reach a log or a trace, and test it
+- Specify what a capture log keeps, samples and leaves out
 - Follow one slow request through its spans to the slow step
 
 #### [day3#structured-logs] One JSON line per event, with the fields you will search on
@@ -171,7 +197,7 @@ Expose request rate, error rate and latency histograms and graph the 50th, 95th 
 **200 / 401** log lines with personal numbers after 200 claims
 
 ```python
-# file: src/rifd/app.py · start state
+# file: src/claims_service/app.py · start state
 logs.get().info("triage", claim=claim.model_dump(),
                 label=out["label"], version=m.version)
 ```
@@ -187,6 +213,33 @@ logs.get().info("triage", claim=claim.model_dump(),
 3. **3 · Test** `tests/test_redaction.py` sends a claim and searches the log
 
 > **The first line is the defence.** A pattern cannot know every way personal data is written; not logging the body can.
+
+#### [day3#capture-log] A capture log keeps what the model saw and said, sampled and without personal data
+
+*Capture at the endpoint*
+
+```json
+// file: capture record (illustration)
+{"request_id": "bf97fe2e0dc94165", "claim_id": "CLM-050017",
+ "model": "triage", "version": "1.1.0", "image": "sha256:4c1d…",
+ "features": {"line": "health", "amount_sar": 18400, "channel": "app", …},
+ "label": "investigate", "p_investigate": 0.41}
+```
+
+- Written at the endpoint after validation: the inputs the model really received, never the member block or the description
+- Sampled by a hash of the claim id, for example 1 claim in 10, and kept for a stated time
+- The claim id joins a record to its label when the label arrives
+
+#### [day3#capture-uses] Drift checks, label joins and the next training set all start from the capture
+
+*What the capture is for*
+
+1. **Endpoint** one record per sampled claim
+2. **Capture store** in the Kingdom, kept 90 days
+3. **Drift check** Day 4: inputs this week against training
+4. **Labels joined** weeks later, by claim id
+
+> **What goes wrong.** Without a capture, a drift check runs on what someone believes the traffic was. A request log holds status and time, not features.
 
 #### [day3#spans] A trace is one request; each span is one step inside it
 
@@ -256,18 +309,18 @@ Add structured logs with a request id, redact personal fields and follow one slo
 - **200 / s** the peak after a sandstorm or a flood
 - **1%** most errors allowed
 
-Written in `../data/objective.json` by the owner of the service, before anyone measured anything.
+Written in `../data/objective.json` by the owner of the service, before anyone measured anything. As an SLO: at least 95% of requests within 150 ms.
 
 #### [day3#open-closed] Real callers do not wait for each other: test with an open load
 
 *Two kinds of load*
 
-- **Closed.** N users, each sends the next request after the last answer. When Farz slows, the test sends less, and the queue a real caller meets never forms.
+- **Closed.** N users, each sends the next request after the last answer. When the triage model slows, the test sends less, and the queue a real caller meets never forms.
 - **Open.** Requests leave on a schedule, 200 a second, whatever the answers do. A slowdown shows as a queue and a higher percentile.
 
 > **What goes wrong.** A closed test reports good percentiles exactly when the service is overloaded.
 
-#### [day3#realistic-requests] One claim a hundred times a second is not Farz's traffic
+#### [day3#realistic-requests] One claim a hundred times a second is not the triage model's traffic
 
 *Lab 3.3 · step 2*
 
@@ -333,7 +386,7 @@ Run a load test at three request rates and find where latency breaks the objecti
 *Session 4*
 
 - Measure the rate one worker carries within the objective
-- Choose workers and replicas for a target rate with headroom
+- Screen configurations by the objective, then choose workers and replicas with headroom and a spare
 - Compute the cost per 1,000 predictions of a configuration
 
 #### [day3#workers-replicas] Workers share a container; replicas are containers of their own
@@ -359,11 +412,25 @@ def replicas_needed(target_rps, capacity_rps, headroom, spare=1):
 
 > **One spare.** A rolling update or a lost node takes one replica away without breaking the objective.
 
+#### [day3#saturation-or-model] Slow and saturated is a capacity problem; fast and wrong is a model problem
+
+*Reading a slow hour*
+
+| Signal | Saturation | Model problem |
+| --- | --- | --- |
+| 95th percentile | rises with the rate | as usual |
+| Processor use, queue depth | near 100%, growing | as usual |
+| Errors | timeouts and 503 at the peak | as usual |
+| Label shares | as usual | moved |
+| First action | add replicas, then check the sizing | compare inputs and versions; hold or roll back |
+
+> **What goes wrong.** Retraining does not empty a full queue, and more replicas do not fix a wrong decision rule.
+
 #### [day3#cost-per-1000] Cost per 1,000 predictions makes two configurations comparable
 
 *The price of a prediction*
 
-| Rifd's price sheet | SAR an hour |
+| The insurer's price sheet | SAR an hour |
 | --- | --- |
 | 1 vCPU | 0.19 |
 | 1 GiB of memory | 0.025 |
@@ -373,7 +440,20 @@ Three replicas of one worker (1 vCPU, 0.25 GiB each): 3 × 0.19625 = **SAR 0.589
 
 200 a second is 720,000 predictions an hour: **SAR 0.00082 per 1,000**.
 
-#### [day3#cpu-or-gpu] For Farz, a graphics processor would cost over twelve times more and help nothing
+#### [day3#screen-then-cost] First drop every configuration that misses the objective; then compare cost
+
+*Choosing a configuration*
+
+| At 200 a second | p95 | SAR an hour | SAR per 1,000 | Verdict |
+| --- | --- | --- | --- | --- |
+| A · 2 replicas, 1 worker | 410 ms | 0.393 | 0.00055 | misses: out |
+| B · 3 replicas, 1 worker | 131 ms | 0.589 | 0.00082 | chosen |
+| C · 2 replicas, 2 workers | 128 ms | 0.785 | 0.00109 | meets, costs more |
+| D · 1 GPU replica | 125 ms | 7.40 | 0.0103 | meets, costs most |
+
+> **The objective is a filter, not a weight.** A cheap configuration that misses it is not a saving; it is a broken promise.
+
+#### [day3#cpu-or-gpu] For the triage model, a graphics processor would cost over twelve times more and help nothing
 
 *Processor or graphics processor?*
 
@@ -412,14 +492,14 @@ Tune workers and replicas to meet the latency objective and compute cost per 1,0
 
 *Day 3 · wrap-up*
 
-- **Measure what callers feel.** Rate, errors, a latency histogram with buckets near the objective, and the label shares.
-- **Never write what you must protect.** Log fields, not bodies; redact as a last defence; test it. Traces find the slow step.
-- **Size from a realistic open load.** Find the knee, plan below it with headroom and a spare, and price it per 1,000.
+- **Measure what callers feel.** Rate, errors, latency, saturation and label shares; the SLI is the share of good requests.
+- **Never write what you must protect.** Log fields, not bodies; capture features, sampled and redacted; traces find the slow step.
+- **Size from a realistic open load.** Find the knee, screen by the objective, then add headroom and a spare and compare cost.
 
 #### [day3#next] Day 4: release and watch
 
 *Next*
 
-- A 10% canary of Farz 1.1.0, compared like with like
+- A 10% canary of the triage model 1.1.0, compared like with like
 - A faulty 1.2.0, rolled back within five minutes on written criteria
 - Drift in four weeks of claims, two alert rules and a runbook

@@ -22,7 +22,7 @@ assert dockerfile_findings((lab / "Dockerfile").read_text(encoding="utf-8")) == 
 tool = next((t for t in ("docker", "podman") if shutil.which(t) and sh([t, "info"], lab, check=False, timeout=30)[0] == 0), None)
 if tool:
     say(f"building with {tool}")
-    print(sh([tool, "build", "-t", "rifd/claims:1.0.0", "."], lab, timeout=1800)[1][-800:])
+    print(sh([tool, "build", "-t", "insurer/claims:1.0.0", "."], lab, timeout=1800)[1][-800:])
 else:
     say("no container runtime answers here: the image was not built")
 check("2.1")

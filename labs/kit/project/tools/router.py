@@ -63,7 +63,7 @@ async def lifespan(_app):
     _shadow_pool.shutdown(wait=False)
 
 
-app = FastAPI(title="Rifd release router", lifespan=lifespan)
+app = FastAPI(title="Claims release router", lifespan=lifespan)
 
 
 @app.post("/admin/weight")
@@ -96,11 +96,11 @@ async def triage(request: Request):
         target, name = STATE["stable"], "stable"
     r = await run_in_threadpool(_forward, target, raw)
     out = Response(r.content, status_code=r.status_code, media_type=r.headers.get("content-type"))
-    out.headers["X-Rifd-Route"] = name
+    out.headers["X-Claims-Route"] = name
     try:
-        out.headers["X-Rifd-Version"] = r.json().get("model", {}).get("version", name)
+        out.headers["X-Claims-Version"] = r.json().get("model", {}).get("version", name)
     except ValueError:
-        out.headers["X-Rifd-Version"] = name
+        out.headers["X-Claims-Version"] = name
     return out
 
 

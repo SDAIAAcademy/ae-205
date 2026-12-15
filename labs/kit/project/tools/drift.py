@@ -6,7 +6,7 @@
 Two statistics per feature: the population stability index (PSI) over the training data's deciles
 (or its categories), which measures how much the distribution moved; and, for numeric features, the
 two-sample Kolmogorov-Smirnov test, whose p-value says only whether a move can be told from chance.
-Rifd's monitoring policy: PSI below 0.1 is stable, 0.1 to 0.25 is worth watching, 0.25 or more is shifted.
+The insurer's monitoring policy: PSI below 0.1 is stable, 0.1 to 0.25 is worth watching, 0.25 or more is shifted.
 """
 
 from __future__ import annotations

@@ -14,5 +14,5 @@ services:
     volumes:
       - ./grafana/datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml:ro
       - ./grafana/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
-      - ./dashboard.json:/var/lib/grafana/dashboards/farz.json:ro
+      - ./dashboard.json:/var/lib/grafana/dashboards/triage.json:ro
     ports: ["3000:3000"]

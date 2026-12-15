@@ -1,11 +1,11 @@
 """A model registry in a folder: immutable versions, metrics, tags and aliases.
 
-    uv run python -m rifd.registry register --name farz --version 1.0.0 --from models/farz-1.0.0 --tag data_sha256=<hash>
-    uv run python -m rifd.registry alias --name farz --alias champion --version 1.0.0
-    uv run python -m rifd.registry show --name farz
-    uv run python -m rifd.registry load --name farz --ref champion      (or --ref 1.0.0)
+    uv run python -m claims_service.registry register --name triage --version 1.0.0 --from models/triage-1.0.0 --tag data_sha256=<hash>
+    uv run python -m claims_service.registry alias --name triage --alias champion --version 1.0.0
+    uv run python -m claims_service.registry show --name triage
+    uv run python -m claims_service.registry load --name triage --ref champion      (or --ref 1.0.0)
 
-The same ideas in MLflow: a registered model, model versions, tags and aliases (models:/farz@champion).
+The same ideas in MLflow: a registered model, model versions, tags and aliases (models:/triage@champion).
 In a git repository of artefacts: one tag per version, never moved, and a file that maps aliases to tags.
 """
 
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from rifd import artefact
+from claims_service import artefact
 
 DEFAULT_ROOT = "registry"
 
@@ -101,7 +101,7 @@ class Registry:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m rifd.registry")
+    ap = argparse.ArgumentParser(prog="python -m claims_service.registry")
     ap.add_argument("--root", default=DEFAULT_ROOT)
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("register")

@@ -24,44 +24,44 @@
 <article class="lab" data-lab="1.2">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>Put two supplied versions of Farz in a registry with their metrics, the hash of the data they were trained on and who trained them; see the registry refuse to overwrite a version; and load a model by version and by alias.</p>
+    <p>Put two supplied versions of the triage model in a registry with their metrics, the hash of the data they were trained on and who trained them; see the registry refuse to overwrite a version; and load a model by version and by alias.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
-    <li>The lab folder <code>rifd-labs/1.2</code>: the artefacts <code>models/farz-1.0.0</code> (the data scientist's logistic regression) and <code>models/farz-1.1.0</code> (gradient boosting)</li>
-    <li>The course's registry, <code>rifd.registry</code>: a folder with an index file, so that you can read everything it does. MLflow and a git repository of tagged artefacts are the same ideas.</li>
+    <li>The lab folder <code>claims-labs/1.2</code>: the artefacts <code>models/triage-1.0.0</code> (the data scientist's logistic regression) and <code>models/triage-1.1.0</code> (gradient boosting)</li>
+    <li>The course's registry, <code>claims_service.registry</code>: a folder with an index file, so that you can read everything it does. MLflow and a git repository of tagged artefacts are the same ideas.</li>
     <li>AI policy: tutor.</li>
   </ul>
 
   <div class="step">
     <h3>Read the two supplied artefacts and their metrics <span class="min">4 min</span></h3>
-    <pre class="code" data-file="terminal"><code class="language-bash">cd rifd-labs/1.2
-uv run python -c "import json; [print(v, json.load(open(f'models/farz-{v}/metadata.json'))['metrics']) for v in ('1.0.0','1.1.0')]"</code></pre>
+    <pre class="code" data-file="terminal"><code class="language-bash">cd claims-labs/1.2
+uv run python -c "import json; [print(v, json.load(open(f'models/triage-{v}/metadata.json'))['metrics']) for v in ('1.0.0','1.1.0')]"</code></pre>
     <p>Which version is better, by how much, and on which measure? Write it down: the registry will carry it.</p>
   </div>
 
   <div class="step">
     <h3>Register 1.0.0 and 1.1.0 with tags and a data hash <span class="min">8 min</span></h3>
     <pre class="code" data-file="terminal"><code class="language-bash">DATA=$(sha256sum ../data/claims.csv | cut -d' ' -f1)
-uv run python -m rifd.registry register --name farz --version 1.0.0 --from models/farz-1.0.0 \
+uv run python -m claims_service.registry register --name triage --version 1.0.0 --from models/triage-1.0.0 \
   --tag data_sha256=$DATA --tag trained_by="claims data scientist"</code></pre>
     <p>Register 1.1.0 the same way. The registry copies the artefact into <code>registry/store/</code> and records its sha256: from now on the registry, not a folder on someone's laptop, is where the model lives. In PowerShell, take the hash from <code>(Get-FileHash ../data/claims.csv).Hash.ToLower()</code>.</p>
   </div>
 
   <div class="step">
     <h3>Try to overwrite 1.0.0 and read the refusal <span class="min">3 min</span></h3>
-    <pre class="code" data-file="terminal"><code class="language-bash">uv run python -m rifd.registry register --name farz --version 1.0.0 --from models/farz-1.1.0</code></pre>
-    <p>A version is a promise that a name means one thing forever. A release log, a canary comparison and an incident note all point at "farz 1.0.0"; if it could change, none of them could be checked.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python -m claims_service.registry register --name triage --version 1.0.0 --from models/triage-1.1.0</code></pre>
+    <p>A version is a promise that a name means one thing forever. A release log, a canary comparison and an incident note all point at "triage 1.0.0"; if it could change, none of them could be checked.</p>
   </div>
 
   <div class="step">
     <h3>Set the champion alias; load by version and by alias <span class="min">7 min</span></h3>
-    <pre class="code" data-file="terminal"><code class="language-bash">uv run python -m rifd.registry alias --name farz --alias champion --version 1.0.0
-uv run python -m rifd.registry alias --name farz --alias challenger --version 1.1.0
-uv run python -m rifd.registry load --name farz --ref 1.1.0
-uv run python -m rifd.registry load --name farz --ref champion
-uv run python -m rifd.registry show --name farz</code></pre>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python -m claims_service.registry alias --name triage --alias champion --version 1.0.0
+uv run python -m claims_service.registry alias --name triage --alias challenger --version 1.1.0
+uv run python -m claims_service.registry load --name triage --ref 1.1.0
+uv run python -m claims_service.registry load --name triage --ref champion
+uv run python -m claims_service.registry show --name triage</code></pre>
     <p>A service that loads <code>champion</code> changes model when someone moves the alias; one that loads <code>1.0.0</code> never does. Decide which of the two the production deployment should name, and why.</p>
   </div>
 
@@ -84,14 +84,14 @@ uv run python -m rifd.registry show --name farz</code></pre>
 
   <details class="instructor">
     <summary>For the trainer</summary>
-    <p>Expected: two versions with metrics (1.0.0 macro F1 0.728, 1.1.0 0.735 on the 10,000 held-out claims in the course's run), tags <code>data_sha256</code> and <code>trained_by</code>, aliases champion and challenger, and the refusal "farz 1.0.0 is already registered and versions never change". The difference between the versions is small: say so; Day 4 decides on live evidence, not on this table.</p>
+    <p>Expected: two versions with metrics (1.0.0 macro F1 0.728, 1.1.0 0.735 on the 10,000 held-out claims in the course's run), tags <code>data_sha256</code> and <code>trained_by</code>, aliases champion and challenger, and the refusal "triage 1.0.0 is already registered and versions never change". The difference between the versions is small: say so; Day 4 decides on live evidence, not on this table.</p>
     <p>On the alias question: production names a version, so that what runs is in the manifest and a rollback is a change of one line; a staging or batch job may follow an alias. Common errors: hashing the wrong file; forgetting the quotes around a tag with a space. Solution: <code>labs/solutions/S1_2.py</code>.</p>
   </details>
 </article>
 <nav class="pager"><a href="D1_1_export_artefact.html" rel="prev">← Previous lab</a><a href="D1_3_prediction_api.html" rel="next">Next lab →</a></nav>
 </main>
-<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring<br><span class="muted">Course version 2027.2.0 · engine 1.0.4 · built 2026-12-14 · commit 660bea3</span></div></footer>
-<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.4","build":{"at":"2026-12-14T18:27:20Z","version":"2027.2.0","commit":"660bea3"},"course":{"id":"ae-205","code":"AE-205","title":"Deploying AI Services: Containers, Serving and Monitoring","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-205/","repo":"SDAIAAcademy/ae-205","home":"../index.html"},"lab":{"id":"1.2","title":"Register two versions","summary":"Register two supplied model versions with metrics and tags and load one by version.","minutes":25,"day":1,"unit":"Day 1","session":2,"deck":"../slides/day1.html#lab-1-2","prev":"D1_1_export_artefact.html","next":"D1_3_prediction_api.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring<br><span class="muted">Course version 2027.3.0 · engine 1.0.4 · built 2026-12-15 · commit 75682b0</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.4","build":{"at":"2026-12-15T11:14:11Z","version":"2027.3.0","commit":"75682b0"},"course":{"id":"ae-205","code":"AE-205","title":"Deploying AI Services: Containers, Serving and Monitoring","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-205/","repo":"SDAIAAcademy/ae-205","home":"../index.html"},"lab":{"id":"1.2","title":"Register two versions","summary":"Register two supplied model versions with metrics and tags and load one by version.","minutes":25,"day":1,"unit":"Day 1","session":2,"deck":"../slides/day1.html#lab-1-2","prev":"D1_1_export_artefact.html","next":"D1_3_prediction_api.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
 <script src="../_engine/academy.js"></script>
 </body>
 </html>

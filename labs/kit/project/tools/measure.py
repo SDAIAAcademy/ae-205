@@ -1,7 +1,7 @@
 """Start a service, time how long it takes to become ready, and measure its memory (lab 2.4).
 
-    uv run python tools/measure.py --service farz
-    uv run python tools/measure.py --service shabih --requests 200
+    uv run python tools/measure.py --service triage
+    uv run python tools/measure.py --service similar --requests 200
 
 Memory is the resident set size of the server and its worker processes, in MiB, after start-up and
 again after some requests. Time to ready runs from starting the process to the first 200 from /readyz.
@@ -24,8 +24,8 @@ LAST_READY: dict = {}
 
 
 def start(service: str, port: int, workers: int = 1, env: dict | None = None, log_file: str | None = None) -> subprocess.Popen:
-    e = {**os.environ, "RIFD_SERVICE": service, **(env or {})}
-    cmd = [sys.executable, "-m", "uvicorn", "rifd.app:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"]
+    e = {**os.environ, "CLAIMS_SERVICE": service, **(env or {})}
+    cmd = [sys.executable, "-m", "uvicorn", "claims_service.app:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"]
     if workers > 1:
         cmd += ["--workers", str(workers)]
     out = open(log_file, "w", encoding="utf-8") if log_file else subprocess.DEVNULL
@@ -80,14 +80,14 @@ def post(port: int, path: str, body: dict) -> int:
         return e.code
 
 
-FARZ_BODY = {"claim_id": "CLM-050001", "line": "motor", "region": "riyadh", "channel": "app", "amount_sar": 4200.0,
+TRIAGE_BODY = {"claim_id": "CLM-050001", "line": "motor", "region": "r6", "channel": "app", "amount_sar": 4200.0,
              "policy_tenure_months": 30, "prior_claims_12m": 0, "days_to_report": 1, "vehicle_age_years": 5, "police_report": True}
-SHABIH_BODY = {"description": "Windscreen cracked by a stone on the highway", "k": 5}
+SIMILAR_BODY = {"description": "Windscreen cracked by a stone on the highway", "k": 5}
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--service", choices=["farz", "shabih"], required=True)
+    ap.add_argument("--service", choices=["triage", "similar"], required=True)
     ap.add_argument("--port", type=int, default=8010)
     ap.add_argument("--requests", type=int, default=200)
     a = ap.parse_args()
@@ -95,7 +95,7 @@ def main() -> None:
     try:
         ready = wait_ready(a.port, proc)
         rss_ready = rss_mib(proc)
-        path, body = ("/v1/similar", SHABIH_BODY) if a.service == "shabih" else ("/v1/triage", FARZ_BODY)
+        path, body = ("/v1/similar", SIMILAR_BODY) if a.service == "similar" else ("/v1/triage", TRIAGE_BODY)
         t0 = time.perf_counter()
         codes = [post(a.port, path, body) for _ in range(a.requests)]
         per = (time.perf_counter() - t0) / a.requests * 1000

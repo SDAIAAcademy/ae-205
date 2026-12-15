@@ -22,7 +22,7 @@ import skops.io as sio
 LABELS = ["fast_track", "standard", "investigate"]
 CATEGORICAL = {
     "line": ["motor", "health", "property"],
-    "region": ["riyadh", "makkah", "eastern", "madinah", "qassim", "asir"],
+    "region": ["r1", "r2", "r3", "r4", "r5", "r6"],
     "channel": ["app", "branch", "broker"],
 }
 NUMERIC = ["amount_sar", "policy_tenure_months", "prior_claims_12m", "days_to_report", "vehicle_age_years"]

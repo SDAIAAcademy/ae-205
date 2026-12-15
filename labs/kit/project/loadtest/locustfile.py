@@ -1,4 +1,4 @@
-"""Load test for Farz (lab 3.3).
+"""Load test for the triage model (lab 3.3).
 
     uv run locust -f loadtest/locustfile.py --headless --host http://127.0.0.1:8000 \
         --users 100 --spawn-rate 50 --run-time 40s --csv runs/load_100 --only-summary
@@ -20,7 +20,7 @@ from locust import HttpUser, constant_throughput, task
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import claims  # noqa: E402
 
-DATA = os.environ.get("RIFD_LOAD_FILE", str(Path(__file__).resolve().parents[2] / "data" / "replay" / "week1.csv"))
+DATA = os.environ.get("CLAIMS_LOAD_FILE", str(Path(__file__).resolve().parents[2] / "data" / "replay" / "week1.csv"))
 BODIES = [claims.request_body(r) for r in claims.read(DATA)]
 NEXT = itertools.cycle(range(len(BODIES)))
 

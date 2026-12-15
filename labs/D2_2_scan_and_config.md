@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.2.0"
+version: "2027.3.0"
 lab: "2.2"
 language: "en"
 view: "trainee"
@@ -12,7 +12,7 @@ source: "https://sdaiaacademy.github.io/ae-205/labs/D2_2_scan_and_config.html"
 
 Scan a supplied image, fix one critical finding and move secrets out of the image into configuration.
 
-Day 2 · Session 2: Scanning and configuration
+Day 2 · Session 2: Scanning and environment configuration
 
 ### Goal
 
@@ -20,7 +20,7 @@ Scan the image the claims team was given last quarter, fix its critical finding 
 
 ## What you need
 
-- The lab folder `rifd-labs/2.2`: `supplied/Dockerfile`, a lock file with an old `h11`, and a key written in `src/rifd/settings.py`
+- The lab folder `claims-labs/2.2`: `supplied/Dockerfile`, a lock file with an old `h11`, and a key written in `src/claims_service/settings.py`
 - A scanner: `pip-audit` (in the project's dev tools) scans the Python dependencies; Trivy or Grype also scan the image's system packages when a container runtime is available
 - AI policy: tutor.
 
@@ -28,17 +28,17 @@ Scan the image the claims team was given last quarter, fix its critical finding 
 
 ```bash
 # file: terminal
-cd rifd-labs/2.2
+cd claims-labs/2.2
 uv export --no-dev --no-hashes --frozen -o runs/requirements-audit.txt
 uv run pip-audit -r runs/requirements-audit.txt --no-deps --disable-pip --aliases --desc
 ```
 
-The supplied image installs exactly what `uv.lock` says, so this is the scan of its Python packages. With a container runtime, build the image and scan all of it, system packages included, with Trivy (`grype rifd/claims:supplied` does the same):
+The supplied image installs exactly what `uv.lock` says, so this is the scan of its Python packages. With a container runtime, build the image and scan all of it, system packages included, with Trivy (`grype insurer/claims:supplied` does the same):
 
 ```bash
 # file: terminal
-docker build -f supplied/Dockerfile -t rifd/claims:supplied .
-trivy image --severity HIGH,CRITICAL rifd/claims:supplied
+docker build -f supplied/Dockerfile -t insurer/claims:supplied .
+trivy image --severity HIGH,CRITICAL insurer/claims:supplied
 ```
 
 For each finding, note the package, the advisory, its severity and the version that fixes it. Open the advisory and read which requests trigger it.
@@ -60,15 +60,15 @@ With a runtime, build the image again and repeat the `trivy image` scan: the h11
 
 ```bash
 # file: terminal
-grep -rn "rifd-lookup-key" src supplied
-# with a runtime: docker history --no-trunc rifd/claims:supplied | grep KEY
+grep -rn "claims-lookup-key" src supplied
+# with a runtime: docker history --no-trunc insurer/claims:supplied | grep KEY
 ```
 
 Anyone who can pull the image can read it. Removing the line from a new image does not remove it from the old one, so the key is rotated as well.
 
 ### Read the key from configuration instead 5 min
 
-In `src/rifd/settings.py`, make `lookup_key` come from `_secret("RIFD_LOOKUP_KEY")`, which reads the environment or the file `secrets/lookup.key`. Take the key out of `supplied/Dockerfile` and put it in `secrets/lookup.key`, which git and the build both ignore.
+In `src/claims_service/settings.py`, make `lookup_key` come from `_secret("CLAIMS_LOOKUP_KEY")`, which reads the environment or the file `secrets/lookup.key`. Take the key out of `supplied/Dockerfile` and put it in `secrets/lookup.key`, which git and the build both ignore.
 
 ### Check 3 min
 
@@ -86,4 +86,4 @@ Scan the multi-stage image of lab 2.1 and compare the counts by severity.
 1. Two findings: one critical with a fixed version, one medium with none. Which do you fix today, and what do you record about the other?
 2. Why is a lower bound (`h11>=0.16`) in `pyproject.toml` and an exact version in `uv.lock` the right pair?
 3. The key was in an image that was pushed. What must happen besides removing it?
-4. Run `uv run python tools/settings_binding.py`. After the operator changes `RIFD_LOOKUP_MS` and the key file, which readers see the new values? Is Farz's lookup timeout bound at start-up or read at run time, and what must happen for a change to reach a running Farz?
+4. Run `uv run python tools/settings_binding.py`. After the operator changes `CLAIMS_LOOKUP_MS` and the key file, which readers see the new values? Is the triage model's lookup timeout bound at start-up or read at run time, and what must happen for a change to reach a running the triage model?

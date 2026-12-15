@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.2.0"
+version: "2027.3.0"
 lab: "4.1"
 language: "en"
 view: "trainee"
@@ -16,11 +16,11 @@ Day 4 · Session 1: Rolling, canary and shadow releases
 
 ### Goal
 
-Release farz 1.1.0 to one claim in ten through a router, compare it with 1.0.0 on the same traffic (errors, latency, label shares and agreement with the labels that have arrived), and record a decision the head of claims operations can sign.
+Release triage model 1.1.0 to one claim in ten through a router, compare it with 1.0.0 on the same traffic (errors, latency, label shares and agreement with the labels that have arrived), and record a decision the head of claims operations can sign.
 
 ## What you need
 
-- The lab folder `rifd-labs/4.1` with both versions in `models/`, `tools/router.py`, `tools/compare.py` and an empty `RELEASE_LOG.md`
+- The lab folder `claims-labs/4.1` with both versions in `models/`, `tools/router.py`, `tools/compare.py` and an empty `RELEASE_LOG.md`
 - `../data/rollback_criteria.md`, written by the head of claims operations before the release, and the delayed labels `../data/replay/labels_week1.csv`
 - Four terminals, or one with background jobs
 - AI policy: tutor.
@@ -29,9 +29,9 @@ Release farz 1.1.0 to one claim in ten through a router, compare it with 1.0.0 o
 
 ```bash
 # file: terminal
-cd rifd-labs/4.1
-RIFD_MODEL_DIR=models/farz-1.0.0 uv run uvicorn rifd.app:app --host 127.0.0.1 --port 8001 --log-level warning &
-RIFD_MODEL_DIR=models/farz-1.1.0 uv run uvicorn rifd.app:app --host 127.0.0.1 --port 8002 --log-level warning &
+cd claims-labs/4.1
+CLAIMS_MODEL_DIR=models/triage-1.0.0 uv run uvicorn claims_service.app:app --host 127.0.0.1 --port 8001 --log-level warning &
+CLAIMS_MODEL_DIR=models/triage-1.1.0 uv run uvicorn claims_service.app:app --host 127.0.0.1 --port 8002 --log-level warning &
 uv run python tools/router.py --stable http://127.0.0.1:8001 --canary http://127.0.0.1:8002 --weight 0.10 --port 8000 &
 ```
 
@@ -71,4 +71,4 @@ Run 1.1.0 in shadow instead: copy every request to it, return only 1.0.0's answe
 
 1. Why compare the canary with the current version on the same hour of traffic, and not with last week's dashboard?
 2. The canary agrees with the labels a little more often. Is that enough to promote it?
-3. Who signs the decision, and what would have let the on-call engineer act without her?
+3. Who signs the decision, and what would have let the on-call engineer act without waiting for that decision?

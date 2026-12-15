@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.2.0"
+version: "2027.3.0"
 deck: "day1"
 day: 1
 language: "en"
@@ -28,22 +28,22 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 *Today*
 
 - **Session 1 · From notebook to artefact**: The path from a trained model to a served prediction, serialisation formats, signatures, pins and the decision logic that hides in a notebook
-- **Session 2 · A registry for model versions**: Immutable versions with metrics, tags and lineage, aliases for champion and challenger, and loading by version
-- **Session 3 · A prediction API with a contract**: Online, batch and streaming prediction, a contract written first, input validation, typed errors and a version in the path
+- **Session 2 · A registry for model versions**: Immutable versions with metrics, tags and lineage, files in an artifact store, aliases, and loading by version
+- **Session 3 · A prediction API with a contract**: Online, batch, streaming and asynchronous prediction, a contract written first, validation, typed errors and a version in the path
 - **Session 4 · Health, readiness and warm-up**: Liveness and readiness as two questions, loading and warming the model at start, and what a service does when its model file is missing
 
-#### [day1#meet-rifd] Rifd's claims team wants two notebook models in service
+#### [day1#meet-insurer] A cooperative insurer's claims team wants two notebook models in service
 
 *The case study*
 
-- **Farz · triage.** Every new motor, health or property claim gets fast track, standard or investigate.
-- **Shabih · similar claims.** An adjuster describes a claim and gets the five most similar past claims.
+- **The triage model.** Every new motor, health or property claim gets fast track, standard or investigate.
+- **The similar-claims model.** An adjuster describes a claim and gets the five most similar past claims.
 
 - **Head of claims operations**: owns the latency objective and decides rollbacks
 - **Data scientist**: trained both models in a notebook
 - **On-call platform engineer**: runs the cluster
 - **Data protection officer**: signs where personal data may go
-- **You**: the engineer who takes the models from the notebook to a monitored service
+- **You**: the engineer who puts the models in service
 
 ### Session 1: From notebook to artefact
 
@@ -66,14 +66,14 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 5. **Endpoint** a versioned API
 6. **Monitor** metrics, logs, traces
 
-This course builds each box for Farz, one day at a time: artefact and endpoint today, image and runtime tomorrow, the monitor on Days 3 and 4.
+This course builds each box for the triage model: artefact and endpoint today, image and runtime tomorrow, the monitor on Days 3 and 4.
 
 #### [day1#the-handover] A notebook hand-over is a pickle, a script and a number
 
 *What you are given*
 
 - **The data scientist hands over.**
-  - `farz_notebook.pkl`, the fitted pipeline
+  - `triage_notebook.pkl`, the fitted pipeline
   - `train_triage.py`, the notebook as a script
   - macro F1 0.728 on 10,000 held-out claims
 - **Nobody wrote down.**
@@ -100,16 +100,16 @@ This course builds each box for Farz, one day at a time: artefact and endpoint t
 
 ```bash
 # file: terminal
-$ uv run python -m pickletools ../notebook/farz_notebook.pkl | grep sklearn
+$ uv run python -m pickletools ../notebook/triage_notebook.pkl | grep sklearn
 sklearn.feature_extraction._dict_vectorizer
 sklearn.linear_model._logistic
 sklearn.pipeline
 sklearn.preprocessing._data
 ```
 
-> **Load the pickle once,** where it was made or from someone you trust, and save it again in a safer format.
+> **Load the pickle once,** where it was made or from a trusted source, and save it in a safer format.
 
-> **skops says what it does not trust.** Farz 1.1.0, a boosted model, holds one type that is not on the default list; the course's loader accepts it by name.
+> **skops says what it does not trust.** Triage model 1.1.0, gradient boosting, holds one type that is not on the default list; the course's loader accepts it by name.
 
 #### [day1#artefact-folder] Four files, each the answer to a question someone will ask
 
@@ -153,9 +153,9 @@ CLM-041177: investigate 0.42, standard 0.57. The notebook says investigate; the 
 
 ```bash
 # file: terminal
-$ uv run --isolated --no-project --with-requirements artefacts/farz-1.0.0/requirements.txt \
-    python tools/check_reload.py artefacts/farz-1.0.0
-farz 1.0.0 loaded with pinned versions; 10 of 10 reference predictions match
+$ uv run --isolated --no-project --with-requirements artefacts/triage-1.0.0/requirements.txt \
+    python tools/check_reload.py artefacts/triage-1.0.0
+triage 1.0.0 loaded with pinned versions; 10 of 10 reference predictions match
   ok CLM-047849  expected investigate  got investigate
   ok CLM-049970  expected fast_track   got fast_track
   ...
@@ -165,14 +165,14 @@ farz 1.0.0 loaded with pinned versions; 10 of 10 reference predictions match
 
 *Checkpoint*
 
-**Question:** A colleague exports a churn model as model.skops, signature.json and requirements.txt with exact pins. A clean environment loads it and reproduces 7 of 10 reference predictions. The notebook ranked customers and called the top 5% at risk. What is missing?
+**Question:** A churn model is exported as model.skops, signature.json and requirements.txt with exact pins. A clean environment reproduces 7 of 10 reference predictions. The notebook called the top 5% at risk. What is missing?
 
 - A. A safer format than skops
 - B. Looser pins, so that the newest versions install
 - C. The decision rule: the top-5% cut-off that turned scores into labels
 - D. Twenty reference predictions instead of ten
 
-#### [day1#lab-1-1] Export Farz as an artefact
+#### [day1#lab-1-1] Export the triage model as an artefact
 
 Lab 1.1 · 25 min
 
@@ -194,7 +194,7 @@ Export the claims-triage model with its signature and pinned dependencies and re
 *Session 2*
 
 - Register a model version with metrics, a data hash and a commit
-- Explain why a registered version is never overwritten
+- Explain why a registered version, and its file in the artifact store, never change
 - Load a model by version and by alias and say when to use each
 
 #### [day1#why-registry] A registry answers "which model gave this answer?" in one lookup
@@ -202,9 +202,8 @@ Export the claims-triage model with its signature and pinned dependencies and re
 *Why a registry*
 
 - An adjuster disputes a triage: which version scored that claim, trained on which data?
-- A canary misbehaves: what exactly changed between the two versions?
+- A canary misbehaves: what changed between the two versions?
 - An auditor asks for the model that ran in March: can you load it today?
-- Two teams both say "the new model": are they talking about the same file?
 
 > **What goes wrong.** A folder called `final_v2_really` on a shared drive answers none of these.
 
@@ -214,24 +213,43 @@ Export the claims-triage model with its signature and pinned dependencies and re
 
 ```bash
 # file: terminal
-$ uv run python -m rifd.registry register --name farz --version 1.0.0 --from models/farz-1.1.0
-refused: farz 1.0.0 is already registered and versions never change:
-register farz with a new version
+$ uv run python -m claims_service.registry register --name triage --version 1.0.0 --from models/triage-1.1.0
+refused: triage 1.0.0 is already registered and versions never change:
+register triage with a new version
 ```
 
-A release log, a canary comparison and an incident note all say "farz 1.0.0". If the name could point at another file, none of them could be checked.
+A release log, a canary comparison and an incident note all say "triage 1.0.0". If the name could point at another file, none of them could be checked.
 
 #### [day1#what-a-version-carries] A version carries its evidence and its lineage
 
 *Metrics and tags*
 
-| Field | Farz 1.0.0 in the course's run | Answers |
+| Field | Triage model 1.0.0 in the course's run | Answers |
 | --- | --- | --- |
 | sha256 of the model file | `ee8e2221b179…` | is this the file that was registered? |
 | metrics | macro F1 0.728, investigate recall 0.746 | how good was it when registered? |
 | tag data_sha256 | hash of `claims.csv` | which data trained it? |
 | tag trained_by | claims data scientist | whom do I ask? |
 | tag source | `notebook/train_triage.py` | which code made it? |
+
+#### [day1#artifact-store] The registry records each version; an artifact store keeps its files
+
+*Where the files live*
+
+- An **artifact store** keeps model files, one folder per version: an object store bucket in production
+- The registry record holds the file's place in the store and its sha256
+- Git is for code: a 1.9 MB model per retraining makes every clone carry all old models
+
+```json
+// file: registry/registry.json (excerpt)
+"1.1.0": {
+  "path": "store/triage/1.1.0",
+  "sha256": "…",
+  "metrics": {"macro_f1": 0.735}
+}
+```
+
+> **Check on every load.** The loader refuses a file whose hash differs from the record.
 
 #### [day1#two-versions] 1.1.0 is better than 1.0.0, but only just
 
@@ -250,18 +268,18 @@ A release log, a canary comparison and an incident note all say "farz 1.0.0". If
 
 *Aliases*
 
-- **farz@champion → 1.0.0.** Moving the alias changes what every reader of the alias loads, with no deployment.
-- **farz 1.0.0.** Always the same file. A rollback is a change of one line in the manifest, and the manifest says what runs.
+- **triage@champion → 1.0.0.** Moving the alias changes what every reader of the alias loads, with no deployment.
+- **triage 1.0.0.** Always the same file. A rollback is a change of one line in the manifest, and the manifest says what runs.
 
-> **Rifd's rule.** Production names a version; staging and the weekly batch may follow `champion`.
+> **The insurer's rule.** Production names a version; staging and the weekly batch may follow `champion`.
 
 #### [day1#registry-tools] Folder registry, MLflow and git tags share one model
 
 *The same ideas, other tools*
 
-| Idea | rifd.registry (the labs) | MLflow | Git repository of artefacts |
+| Idea | claims_service.registry (the labs) | MLflow | Git repository of artefacts |
 | --- | --- | --- | --- |
-| A model | `--name farz` | registered model | a folder |
+| A model | `--name triage` | registered model | a folder |
 | A version | `--version 1.0.0` | model version | an annotated tag |
 | Evidence | metrics, tags | run metrics, tags | files in the commit |
 | A pointer that moves | alias | alias | a branch or a file of aliases |
@@ -271,7 +289,7 @@ A release log, a canary comparison and an incident note all say "farz 1.0.0". If
 *Lineage*
 
 1. **A response** `"model": {"version": "1.0.0"}`
-2. **The registry** farz 1.0.0, sha256
+2. **The registry** triage 1.0.0, sha256
 3. **The tags** data_sha256, source
 4. **The data** `claims.csv`, 40,000 rows
 
@@ -281,7 +299,7 @@ Session 3 puts the version in every response, so the first hop is always there.
 
 *Checkpoint*
 
-**Question:** The data scientist retrains Farz 1.0.0 with the same code on one more month of claims. Production names farz 1.0.0 in its manifest. What should be registered?
+**Question:** The data scientist retrains the triage model 1.0.0 with the same code on one more month of claims. Production names triage 1.0.0 in its manifest. What should be registered?
 
 - A. A new version, 1.0.1 or 1.1.0, with the new data hash, while production keeps 1.0.0
 - B. The new file as 1.0.0, so production picks it up
@@ -309,19 +327,31 @@ Register two supplied model versions with metrics and tags and load one by versi
 
 *Session 3*
 
-- Choose online, batch or streaming prediction for a use case
+- Choose online, batch, streaming or asynchronous prediction for a use case
 - Validate a request against a written contract before the model sees it
 - Return typed errors that a caller can act on
 
-#### [day1#serving-patterns] Online, batch or streaming: the caller decides
+#### [day1#serving-patterns] Online, batch, streaming or asynchronous: the caller decides
 
 *Serving patterns*
 
-| Pattern | The caller | At Rifd | What matters |
+| Pattern | The caller | At the insurer | What matters |
 | --- | --- | --- | --- |
-| Online | waits for the answer | Farz triages a claim as it is filed | latency, availability |
-| Batch | reads the results later | every night, re-score open claims for the weekly review | throughput, cost, completeness |
-| Streaming | an event arrives, a result is published | score each claim update from the claims system's event queue | ordering, back-pressure, duplicates |
+| Online | waits for the answer | The triage model labels a claim as it is filed | latency, availability |
+| Batch | reads the results later | re-score open claims every night | throughput, cost, completeness |
+| Streaming | an event arrives, a result is published | score each claim update as an event | ordering, back-pressure, duplicates |
+| Asynchronous | submits a job, collects the result later | compare 5,000 claims with past claims | a job id, a queue, a result store |
+
+#### [day1#async-endpoint] A job that takes minutes is deployed as four parts, each sized on its own
+
+*Long jobs: AE-204's job id, deployed*
+
+1. **1 · Front end** `POST /v1/similar-jobs` answers 202 with a job id
+2. **2 · Queue** durable; its depth is the backlog
+3. **3 · Workers** a deployment of their own, scaled on queue depth
+4. **4 · Result store** claim ids only, kept for a stated time
+
+- A request held open 4 minutes meets a 60-second gateway timeout first
 
 #### [day1#contract-first] Write the contract before the code, and test the code against it
 
@@ -336,7 +366,7 @@ Register two supplied model versions with metrics and tags and load one by versi
                                 never logged            |
 ```
 
-- Agreed with the claims system's team: they build against it while you build the service
+- Agreed with the claims system's team, who build against it in parallel
 - Every rule becomes a test in `tests/test_contract.py`
 - A change that breaks a caller is a new major version of the path
 
@@ -345,7 +375,7 @@ Register two supplied model versions with metrics and tags and load one by versi
 *Input validation*
 
 ```python
-# file: src/rifd/schemas.py
+# file: src/claims_service/schemas.py
 class Claim(BaseModel):
     model_config = ConfigDict(extra="forbid")
     line: Literal["motor", "health", "property"]
@@ -361,13 +391,13 @@ class Claim(BaseModel):
 
 #### [day1#typed-errors] A caller switches on the error's type, never on its text
 
-*Typed errors*
+*Recall from AE-204: status semantics*
 
 | type | status | The caller |
 | --- | --- | --- |
 | `validation-error` | 422 | fixes the claim; never retries it as it is |
 | `model-unavailable` | 503 | retries later, or sends the claim to manual triage |
-| `dependency-failed` | 502 | retries later |
+| `dependency-failed` | 502 | does not retry; the team fixes it |
 | `prediction-failed` | 500 | reports the request id |
 
 > **What goes wrong.** A 200 with `"error": "bad input"` in the body: every dashboard counts it as a success.
@@ -379,7 +409,7 @@ class Claim(BaseModel):
 ```json
 // file: 422 · application/problem+json
 {
-  "type": "urn:rifd:problem:validation-error",
+  "type": "urn:claims:problem:validation-error",
   "title": "The claim does not match the contract",
   "status": 422,
   "detail": "1 field(s) failed validation",
@@ -403,7 +433,7 @@ class Claim(BaseModel):
 1. **Request** claim + description + member
 2. **Validated** national id: 10 digits, starts 1 or 2
 3. **model_view()** the claim without member and text
-4. **Farz** ten fields
+4. **Triage model** ten fields
 
 > **Data minimisation in code.** What the model never receives, no model log or trace can leak.
 
@@ -411,7 +441,7 @@ class Claim(BaseModel):
 
 *Lab 1.3*
 
-**0 → 16** of 16 contract tests passing, start state to finished, in the course's run
+**0 → 16** contract tests passing in the course's run
 
 - valid motor and health claims, and the model version in the answer
 - missing field, wrong type, out of range, unknown line, unknown field
@@ -423,7 +453,7 @@ class Claim(BaseModel):
 
 *Checkpoint*
 
-**Question:** The claims system starts sending "fraud_flag": true with some claims. Farz's contract does not list the field. What should the service do?
+**Question:** The claims system starts sending "fraud_flag": true with some claims. The triage model's contract does not list the field. What should the service do?
 
 - A. Ignore the field and triage the claim
 - B. Pass it to the model as an eleventh feature
@@ -459,8 +489,8 @@ Build a versioned prediction endpoint that validates inputs and returns typed er
 
 *Health and readiness*
 
-- **/livez · liveness.** Can the process answer at all? If not, restart it. Never looks at the model or at a dependency.
-- **/readyz · readiness.** Is the model loaded, verified and warm? If not, send no traffic here, and do not restart.
+- **/livez · liveness.** Can the process answer at all? If not, restart it. Never looks at the model or a dependency.
+- **/readyz · readiness.** Is the model loaded, verified and warm? If not, send no traffic here; do not restart.
 
 > **What goes wrong.** One `/health` that says OK: traffic reaches a pod with no model, and every claim fails.
 
@@ -479,7 +509,7 @@ Build a versioned prediction endpoint that validates inputs and returns typed er
 
 *Model loading and warm-up*
 
-- **64 ms** to load and verify Farz 1.0.0
+- **64 ms** to load and verify the triage model 1.0.0
 - **97 ms** for its first prediction, the warm-up
 
 - Load at start, verify the sha256, then make one warm-up prediction
@@ -491,14 +521,14 @@ Build a versioned prediction endpoint that validates inputs and returns typed er
 *Lab 1.4 · step 2*
 
 ```python
-# file: src/rifd/app.py
+# file: src/claims_service/app.py
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logs.configure(s.log_file)
-    load_farz(app)        # load, verify sha256, warm up; never raises
+    load_triage(app)        # load, verify sha256, warm up; never raises
     yield
 
-def load_farz(app):
+def load_triage(app):
     try:
         model = artefact.load(s.model_dir)
         warm = model.predict([model.meta["reference"][0]["input"]])
@@ -513,24 +543,24 @@ def load_farz(app):
 *Lab 1.4 · step 4*
 
 - GET /livez: `200 {"status": "alive"}`
-- GET /readyz: `503 urn:rifd:problem:model-unavailable · no artefact at models/missing`
-- POST /v1/triage: `503 urn:rifd:problem:model-unavailable`
+- GET /readyz: `503 urn:claims:problem:model-unavailable · no artefact at models/missing`
+- POST /v1/triage: `503 urn:claims:problem:model-unavailable`
 - tests: `tests/test_health.py: 5 passed`
 
 #### [day1#time-to-ready] Most of the time to ready is importing libraries, not loading the model
 
 *Looking ahead to Day 2*
 
-- In the course's runs, Farz took 11 to 22 seconds from process start to ready on a laptop
+- In the course's runs, the triage model took 11 to 22 seconds to get ready on a laptop
 - Of that, loading the model took under a tenth of a second
-- The rest was Python importing scikit-learn, skops and the web stack
+- The rest was Python importing libraries
 - A cluster that gives up after five seconds restarts a healthy pod: Day 2 adds a **startup probe**
 
 #### [day1#check-health] Which check fails?
 
 *Checkpoint*
 
-**Question:** A new Farz pod starts, but its model file was copied incompletely. The process is running and answers HTTP. What should /livez and /readyz answer?
+**Question:** A new triage pod starts, but its model file was copied incompletely. The process is running and answers HTTP. What should /livez and /readyz answer?
 
 - A. /livez 503, /readyz 503
 - B. /livez 200, /readyz 503 with the reason
@@ -556,7 +586,7 @@ Add health and readiness checks and show how they differ when the model file is 
 
 *Day 1 · wrap-up*
 
-- **The rule is part of the model.** An artefact holds the file, the signature, the decision rule and the pins, and proves itself on reference predictions.
+- **The rule is part of the model.** An artefact holds the file, signature, decision rule and pins, and proves itself on reference predictions.
 - **Versions never change.** Every answer names its version; the registry turns the version into data, code and evidence.
 - **The contract is tested.** Validation, typed errors, and two checks that say alive and ready separately.
 

@@ -7,7 +7,7 @@ from collections import defaultdict
 from common import check, expect_fail, fresh, restore, say, server, sh, uv, write
 
 PERSONAL = re.compile(r"(?<!\d)[12]\d{9}(?!\d)|(?<!\d)05\d{8}(?!\d)")
-ENV = {"RIFD_LOG_FILE": "runs/service.log", "RIFD_TRACE_FILE": "runs/spans.jsonl"}
+ENV = {"CLAIMS_LOG_FILE": "runs/service.log", "CLAIMS_TRACE_FILE": "runs/spans.jsonl"}
 
 
 def traffic(lab, port, limit):
@@ -27,7 +27,7 @@ lines = [x for x in log.splitlines() if x.startswith("{")]
 leaks = [x for x in lines if PERSONAL.search(x)]
 say(f"{len(leaks)} of {len(lines)} log lines carry a national id or a mobile number")
 expect_fail("3.2")
-restore(lab, "src/rifd/logs.py", "src/rifd/app.py")
+restore(lab, "src/claims_service/logs.py", "src/claims_service/app.py")
 traffic(lab, 18321, 400)
 print(sh(["uv", "run", "--quiet", "pytest", "tests/test_redaction.py"], lab)[1].splitlines()[-1])
 spans = [json.loads(x) for x in (lab / "runs" / "spans.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]

@@ -1,6 +1,6 @@
 """Traces with OpenTelemetry: one span per request and one per step inside it.
 
-Spans go to a JSON Lines file (RIFD_TRACE_FILE) so that the labs need no collector. In production
+Spans go to a JSON Lines file (CLAIMS_TRACE_FILE) so that the labs need no collector. In production
 the same code sends them to an OpenTelemetry Collector with an OTLP exporter.
 """
 
@@ -55,4 +55,4 @@ def configure(service: str, trace_file: str = "") -> None:
 
 
 def tracer() -> trace.Tracer:
-    return trace.get_tracer("rifd")
+    return trace.get_tracer("claims")

@@ -13,7 +13,7 @@ def read(path: str | Path, limit: int | None = None) -> list[dict]:
 
 
 def request_body(row: dict) -> dict:
-    """The JSON a caller (Rifd's claims system) sends: the claim, its description and the member."""
+    """The JSON a caller (the insurer's claims system) sends: the claim, its description and the member."""
     body = {
         "claim_id": row["claim_id"], "line": row["line"], "region": row["region"], "channel": row["channel"],
         "amount_sar": float(row["amount_sar"]), "policy_tenure_months": int(row["policy_tenure_months"]),

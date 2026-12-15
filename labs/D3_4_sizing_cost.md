@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.2.0"
+version: "2027.3.0"
 lab: "3.4"
 language: "en"
 view: "trainee"
@@ -20,16 +20,16 @@ Measure what one, two and four workers carry within the objective, choose the wo
 
 ## What you need
 
-- The lab folder `rifd-labs/3.4`: `tools/sizing.py` with its two formulas missing, and `tools/loadtest.py` from lab 3.3
-- `../data/price_sheet.json`: Rifd's in-Kingdom quote, SAR 0.19 a vCPU-hour, 0.025 a GiB-hour and 7.40 a GPU-hour (invented prices)
+- The lab folder `claims-labs/3.4`: `tools/sizing.py` with its two formulas missing, and `tools/loadtest.py` from lab 3.3
+- `../data/price_sheet.json`: the in-Kingdom quote of the cooperative insurer (the case organisation), SAR 0.19 a vCPU-hour, 0.025 a GiB-hour and 7.40 a GPU-hour (invented prices)
 - AI policy: tutor.
 
 ### Measure one, two and four workers at the target rate 10 min
 
 ```bash
 # file: terminal
-cd rifd-labs/3.4
-uv run uvicorn rifd.app:app --host 127.0.0.1 --port 8000 --log-level warning --workers 1 &
+cd claims-labs/3.4
+uv run uvicorn claims_service.app:app --host 127.0.0.1 --port 8000 --log-level warning --workers 1 &
 uv run python tools/loadtest.py --rates 120 160 200 --seconds 15 --label "1 worker" --out runs/load_w1.json
 kill %1
 # again with --workers 2 (rates 200 280 360, --label "2 workers") and --workers 4 (rates 300 400 500)
@@ -65,4 +65,4 @@ Price the same load on the cheapest configuration that breaks the objective and 
 
 1. Did two workers carry twice what one did? If not, what took the rest?
 2. Why do you plan replicas from the measured capacity minus headroom, not from the capacity itself?
-3. What would make a graphics processor the right choice for a model at Rifd?
+3. What would make a graphics processor the right choice for a model at the insurer?

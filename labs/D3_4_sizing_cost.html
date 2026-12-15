@@ -29,15 +29,15 @@
 
   <h2>What you need</h2>
   <ul>
-    <li>The lab folder <code>rifd-labs/3.4</code>: <code>tools/sizing.py</code> with its two formulas missing, and <code>tools/loadtest.py</code> from lab 3.3</li>
-    <li><code>../data/price_sheet.json</code>: Rifd's in-Kingdom quote, SAR 0.19 a vCPU-hour, 0.025 a GiB-hour and 7.40 a GPU-hour (invented prices)</li>
+    <li>The lab folder <code>claims-labs/3.4</code>: <code>tools/sizing.py</code> with its two formulas missing, and <code>tools/loadtest.py</code> from lab 3.3</li>
+    <li><code>../data/price_sheet.json</code>: the in-Kingdom quote of the cooperative insurer (the case organisation), SAR 0.19 a vCPU-hour, 0.025 a GiB-hour and 7.40 a GPU-hour (invented prices)</li>
     <li>AI policy: tutor.</li>
   </ul>
 
   <div class="step">
     <h3>Measure one, two and four workers at the target rate <span class="min">10 min</span></h3>
-    <pre class="code" data-file="terminal"><code class="language-bash">cd rifd-labs/3.4
-uv run uvicorn rifd.app:app --host 127.0.0.1 --port 8000 --log-level warning --workers 1 &amp;
+    <pre class="code" data-file="terminal"><code class="language-bash">cd claims-labs/3.4
+uv run uvicorn claims_service.app:app --host 127.0.0.1 --port 8000 --log-level warning --workers 1 &amp;
 uv run python tools/loadtest.py --rates 120 160 200 --seconds 15 --label "1 worker" --out runs/load_w1.json
 kill %1
 # again with --workers 2 (rates 200 280 360, --label "2 workers") and --workers 4 (rates 300 400 500)</code></pre>
@@ -69,7 +69,7 @@ kill %1
   <ol class="checks">
     <li>Did two workers carry twice what one did? If not, what took the rest?</li>
     <li>Why do you plan replicas from the measured capacity minus headroom, not from the capacity itself?</li>
-    <li>What would make a graphics processor the right choice for a model at Rifd?</li>
+    <li>What would make a graphics processor the right choice for a model at the insurer?</li>
   </ol>
 
   <details class="instructor">
@@ -80,8 +80,8 @@ kill %1
 </article>
 <nav class="pager"><a href="D3_3_load_test.html" rel="prev">← Previous lab</a><a href="D4_1_canary.html" rel="next">Next lab →</a></nav>
 </main>
-<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring<br><span class="muted">Course version 2027.2.0 · engine 1.0.4 · built 2026-12-14 · commit 660bea3</span></div></footer>
-<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.4","build":{"at":"2026-12-14T18:27:20Z","version":"2027.2.0","commit":"660bea3"},"course":{"id":"ae-205","code":"AE-205","title":"Deploying AI Services: Containers, Serving and Monitoring","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-205/","repo":"SDAIAAcademy/ae-205","home":"../index.html"},"lab":{"id":"3.4","title":"Workers, replicas and cost","summary":"Tune workers and replicas to meet the latency objective and compute cost per 1,000 predictions.","minutes":25,"day":3,"unit":"Day 3","session":4,"deck":"../slides/day3.html#lab-3-4","prev":"D3_3_load_test.html","next":"D4_1_canary.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring<br><span class="muted">Course version 2027.3.0 · engine 1.0.4 · built 2026-12-15 · commit 75682b0</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.4","build":{"at":"2026-12-15T11:14:11Z","version":"2027.3.0","commit":"75682b0"},"course":{"id":"ae-205","code":"AE-205","title":"Deploying AI Services: Containers, Serving and Monitoring","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-205/","repo":"SDAIAAcademy/ae-205","home":"../index.html"},"lab":{"id":"3.4","title":"Workers, replicas and cost","summary":"Tune workers and replicas to meet the latency objective and compute cost per 1,000 predictions.","minutes":25,"day":3,"unit":"Day 3","session":4,"deck":"../slides/day3.html#lab-3-4","prev":"D3_3_load_test.html","next":"D4_1_canary.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
 <script src="../_engine/academy.js"></script>
 </body>
 </html>

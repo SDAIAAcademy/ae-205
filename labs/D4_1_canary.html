@@ -24,12 +24,12 @@
 <article class="lab" data-lab="4.1">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>Release farz 1.1.0 to one claim in ten through a router, compare it with 1.0.0 on the same traffic (errors, latency, label shares and agreement with the labels that have arrived), and record a decision the head of claims operations can sign.</p>
+    <p>Release triage model 1.1.0 to one claim in ten through a router, compare it with 1.0.0 on the same traffic (errors, latency, label shares and agreement with the labels that have arrived), and record a decision the head of claims operations can sign.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
-    <li>The lab folder <code>rifd-labs/4.1</code> with both versions in <code>models/</code>, <code>tools/router.py</code>, <code>tools/compare.py</code> and an empty <code>RELEASE_LOG.md</code></li>
+    <li>The lab folder <code>claims-labs/4.1</code> with both versions in <code>models/</code>, <code>tools/router.py</code>, <code>tools/compare.py</code> and an empty <code>RELEASE_LOG.md</code></li>
     <li><code>../data/rollback_criteria.md</code>, written by the head of claims operations before the release, and the delayed labels <code>../data/replay/labels_week1.csv</code></li>
     <li>Four terminals, or one with background jobs</li>
     <li>AI policy: tutor.</li>
@@ -37,9 +37,9 @@
 
   <div class="step">
     <h3>Start both versions and the router <span class="min">5 min</span></h3>
-    <pre class="code" data-file="terminal"><code class="language-bash">cd rifd-labs/4.1
-RIFD_MODEL_DIR=models/farz-1.0.0 uv run uvicorn rifd.app:app --host 127.0.0.1 --port 8001 --log-level warning &amp;
-RIFD_MODEL_DIR=models/farz-1.1.0 uv run uvicorn rifd.app:app --host 127.0.0.1 --port 8002 --log-level warning &amp;
+    <pre class="code" data-file="terminal"><code class="language-bash">cd claims-labs/4.1
+CLAIMS_MODEL_DIR=models/triage-1.0.0 uv run uvicorn claims_service.app:app --host 127.0.0.1 --port 8001 --log-level warning &amp;
+CLAIMS_MODEL_DIR=models/triage-1.1.0 uv run uvicorn claims_service.app:app --host 127.0.0.1 --port 8002 --log-level warning &amp;
 uv run python tools/router.py --stable http://127.0.0.1:8001 --canary http://127.0.0.1:8002 --weight 0.10 --port 8000 &amp;</code></pre>
     <p>The router hashes the claim id, so a claim that is retried always reaches the same version.</p>
   </div>
@@ -71,7 +71,7 @@ uv run python tools/router.py --stable http://127.0.0.1:8001 --canary http://127
   <ol class="checks">
     <li>Why compare the canary with the current version on the same hour of traffic, and not with last week's dashboard?</li>
     <li>The canary agrees with the labels a little more often. Is that enough to promote it?</li>
-    <li>Who signs the decision, and what would have let the on-call engineer act without her?</li>
+    <li>Who signs the decision, and what would have let the on-call engineer act without waiting for that decision?</li>
   </ol>
 
   <details class="instructor">
@@ -82,8 +82,8 @@ uv run python tools/router.py --stable http://127.0.0.1:8001 --canary http://127
 </article>
 <nav class="pager"><a href="D3_4_sizing_cost.html" rel="prev">← Previous lab</a><a href="D4_2_rollback.html" rel="next">Next lab →</a></nav>
 </main>
-<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring<br><span class="muted">Course version 2027.2.0 · engine 1.0.4 · built 2026-12-14 · commit 660bea3</span></div></footer>
-<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.4","build":{"at":"2026-12-14T18:27:20Z","version":"2027.2.0","commit":"660bea3"},"course":{"id":"ae-205","code":"AE-205","title":"Deploying AI Services: Containers, Serving and Monitoring","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-205/","repo":"SDAIAAcademy/ae-205","home":"../index.html"},"lab":{"id":"4.1","title":"A 10% canary","summary":"Send 10% of traffic to a new version and compare its metrics with the current one.","minutes":25,"day":4,"unit":"Day 4","session":1,"deck":"../slides/day4.html#lab-4-1","prev":"D3_4_sizing_cost.html","next":"D4_2_rollback.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring<br><span class="muted">Course version 2027.3.0 · engine 1.0.4 · built 2026-12-15 · commit 75682b0</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.4","build":{"at":"2026-12-15T11:14:11Z","version":"2027.3.0","commit":"75682b0"},"course":{"id":"ae-205","code":"AE-205","title":"Deploying AI Services: Containers, Serving and Monitoring","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-205/","repo":"SDAIAAcademy/ae-205","home":"../index.html"},"lab":{"id":"4.1","title":"A 10% canary","summary":"Send 10% of traffic to a new version and compare its metrics with the current one.","minutes":25,"day":4,"unit":"Day 4","session":1,"deck":"../slides/day4.html#lab-4-1","prev":"D3_4_sizing_cost.html","next":"D4_2_rollback.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
 <script src="../_engine/academy.js"></script>
 </body>
 </html>

@@ -49,7 +49,7 @@ def replay(rows: list[dict], url: str, rate: float, out: Path, path: str = "/v1/
             r = _client(url).post(path, json=claims.request_body(row))
             ms = (time.perf_counter() - start) * 1000
             body = r.json() if r.headers.get("content-type", "").startswith("application/") else {}
-            version = r.headers.get("x-rifd-version") or (body.get("model") or {}).get("version")
+            version = r.headers.get("x-claims-version") or (body.get("model") or {}).get("version")
             keep({"claim_id": row["claim_id"], "status": r.status_code, "ms": round(ms, 2),
                   "version": version, "label": body.get("label"), "type": body.get("type")})
         except httpx.HTTPError as e:

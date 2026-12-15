@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.2.0"
+version: "2027.3.0"
 lab: "2.1"
 language: "en"
 view: "trainee"
@@ -12,15 +12,15 @@ source: "https://sdaiaacademy.github.io/ae-205/labs/D2_1_multi_stage_image.html"
 
 Write a multi-stage container file and compare its size and build time with a naive one.
 
-Day 2 · Session 1: Images that are small and reproducible
+Day 2 · Session 1: Small, reproducible, pinned images
 
 ### Goal
 
-Package Farz and Shabih in one image that is small, built from the lock file, runs as a non-root user and rebuilds in seconds after a code change. Compare it with the naive container file the team wrote first.
+Package the triage model and the similar-claims model in one image that is small, built from the lock file, runs as a non-root user and rebuilds in seconds after a code change. Compare it with the naive container file the team wrote first.
 
 ## What you need
 
-- The lab folder `rifd-labs/2.1`, with `Dockerfile.naive` and no `Dockerfile` yet
+- The lab folder `claims-labs/2.1`, with `Dockerfile.naive` and no `Dockerfile` yet
 - A container runtime: Docker Desktop, Docker Engine or Podman (`podman build` takes the same file). Without one, write the file and let the check review it
 - AI policy: off for the first attempt at the container file. Write it yourself, then compare with an assistant's version if you want to.
 
@@ -28,12 +28,12 @@ Package Farz and Shabih in one image that is small, built from the lock file, ru
 
 ```bash
 # file: terminal
-cd rifd-labs/2.1
-time docker build -f Dockerfile.naive -t rifd/claims:naive .
-docker image ls rifd/claims
+cd claims-labs/2.1
+time docker build -f Dockerfile.naive -t insurer/claims:naive .
+docker image ls insurer/claims
 ```
 
-Write the size and the build time down. Then change one line in `src/rifd/app.py` (a comment is enough), build again and watch which steps run.
+Write the size and the build time down. Then change one line in `src/claims_service/app.py` (a comment is enough), build again and watch which steps run.
 
 ### Write the multi-stage file without AI help 10 min
 
@@ -43,9 +43,9 @@ Write `Dockerfile` with two stages. The build stage starts from `python:3.12-sli
 
 ```bash
 # file: terminal
-time docker build -t rifd/claims:1.0.0 .
-docker image ls rifd/claims
-docker run --rm -p 8000:8000 rifd/claims:1.0.0   # then: curl 127.0.0.1:8000/readyz
+time docker build -t insurer/claims:1.0.0 .
+docker image ls insurer/claims
+docker run --rm -p 8000:8000 insurer/claims:1.0.0   # then: curl 127.0.0.1:8000/readyz
 ```
 
 Change the same line again and rebuild: only the layers after `COPY src` should run.
