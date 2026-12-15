@@ -130,7 +130,7 @@ def label_from(proba):
     <div class="card c-purple frag"><h4>metadata.json</h4><p class="small mb0">Which version, which data, which decision rule, which sha256, which ten reference predictions?</p></div>
     <div class="card c-amber frag"><h4>requirements.txt</h4><p class="small mb0">Which exact library versions load it? Six lines with <code>==</code>.</p></div>
   </div>
-  <aside class="notes"><p>The heading is the frame: each file answers one question. Press 1 to 4: one file each, read its question before its answer. The metadata keeps the decision rule from the slide before and the ten claims with the predictions the notebook made for them, the reference predictions every reload is checked against. MLflow's model format has the same parts under other names: the model files, a signature, an input example and a requirements file. Ask: which file would the serving team read first? The signature: it is the contract between the model and the API they will write in session 3.</p></aside>
+  <aside class="notes"><p>The heading is the frame: each file answers one question. Presses 1 to 4: one file each; before each, ask what else the serving team will need to know. The metadata keeps the decision rule from the slide before and the ten claims with the predictions the notebook made for them, the reference predictions every reload is checked against. MLflow's model format has the same parts under other names: the model files, a signature, an input example and a requirements file. Ask: which file would the serving team read first? The signature: it is the contract between the model and the API they will write in session 3.</p></aside>
 </section>
 
 <section class="slide" id="pins-not-lock" data-lo="LO2">
@@ -321,12 +321,12 @@ register triage with a new version</code></pre>
     <tr class="frag"><td><dfn data-term="streaming serving|streaming">Streaming</dfn></td><td>an event arrives, a result is published</td><td>score each claim update as an event</td><td>ordering, back-pressure, duplicates</td></tr>
     <tr class="frag"><td><dfn data-term="asynchronous serving|asynchronous|async">Asynchronous</dfn></td><td>submits a job, collects the result later</td><td>compare 5,000 claims with past claims</td><td>a job id, a queue, a result store</td></tr>
   </table>
-  <aside class="notes"><p>Start on the online row: the triage model is online, because the claims system calls it while a person waits. Presses 1 to 3: batch, streaming, asynchronous; before each, ask what the caller does while the work runs. The same artefact can serve all four; the service around it differs. Asynchronous sits between online and batch: one caller asks for one piece of work that takes minutes, at a time of its choosing, and must not hold a connection open while it runs. Ask the room for one use case of each in their own work.</p></aside>
+  <aside class="notes"><p>Start on the online row: the triage model is online, because the claims system calls it while a person waits. Presses 1 to 3: batch, streaming, asynchronous; before each, name the pattern and ask what the caller does while the work runs. The same artefact can serve all four; the service around it differs. Asynchronous sits between online and batch: one caller asks for one piece of work that takes minutes, at a time of its choosing, and must not hold a connection open while it runs. Ask the room for one use case of each in their own work.</p></aside>
 </section>
 
 <section class="slide" id="async-endpoint" data-lo="LO3">
   <div class="kicker">Long jobs</div>
-  <h2>A four-minute job meets a 60-second gateway timeout: how is it deployed?</h2>
+  <h2>A long job is deployed as four parts, each sized on its own</h2>
   <div class="callout recap small frag"><b>Recap.</b> A long job gets a <b>job id</b> at once; a durable <b>queue</b> holds it until a process is free.</div>
   <div class="flow mt">
     <div class="step c-navy frag" data-frag="a"><b>1 · Front end</b><code>POST /v1/similar-jobs</code> answers 202 with a job id</div>
@@ -337,7 +337,7 @@ register triage with a new version</code></pre>
     <div class="arrow frag" data-frag="b">→</div>
     <div class="step c-coral frag" data-frag="b"><b>4 · Result store</b>claim ids only, kept for a stated time</div>
   </div>
-  <aside class="notes"><p>Start with the heading's problem: ask what happens to a four-minute request held open behind a proxy. Press 1: the recap of job ids and queues (depth is in AE-204). Press 2: the front end and the queue. Press 3: the workers and the result store. The similar-claims model's portfolio comparison is the example: an adjuster asks for the five nearest past claims of each of 5,000 open claims, about four minutes of work. Held open as one request, it fails at the first proxy with a shorter timeout, and a retry starts the work again. With a job id the work is done once, the result is kept in a store for a stated time, and the caller polls the status address or is called back. The result store holds claim ids only, under the same personal data rules as the service. Managed platforms offer the same shape, often called asynchronous inference. The recap line is all the room needs on job ids and queues; depth, with dead letters, is in AE-204. This slide adds only the deployment: the front end is small and always ready, the workers are their own deployment with the model's memory limit and probes, and their number follows the queue depth rather than the processor load.</p></aside>
+  <aside class="notes"><p>Start with the problem: a portfolio comparison takes about four minutes, and a request held open that long meets the 60-second gateway timeout first. Ask what the caller should get instead. Press 1: the recap of job ids and queues (depth is in AE-204). Press 2: the front end and the queue. Press 3: the workers and the result store. The similar-claims model's portfolio comparison is the example: an adjuster asks for the five nearest past claims of each of 5,000 open claims, about four minutes of work. Held open as one request, it fails at the first proxy with a shorter timeout, and a retry starts the work again. With a job id the work is done once, the result is kept in a store for a stated time, and the caller polls the status address or is called back. The result store holds claim ids only, under the same personal data rules as the service. Managed platforms offer the same shape, often called asynchronous inference. The recap line is all the room needs on job ids and queues; depth, with dead letters, is in AE-204. This slide adds only the deployment: the front end is small and always ready, the workers are their own deployment with the model's memory limit and probes, and their number follows the queue depth rather than the processor load.</p></aside>
 </section>
 
 <section class="slide" id="contract-first" data-lo="LO3">
@@ -381,12 +381,12 @@ register triage with a new version</code></pre>
   <table class="t small">
     <tr><th>type</th><th class="num">status</th><th>The caller</th></tr>
     <tr><td><code>validation-error</code></td><td class="num">422</td><td>fixes the claim; never retries it as it is</td></tr>
-    <tr class="frag"><td><code>model-unavailable</code></td><td class="num">503</td><td>retries later, or sends the claim to manual triage</td></tr>
-    <tr class="frag"><td><code>dependency-failed</code></td><td class="num">502</td><td>does not retry; the team fixes it</td></tr>
-    <tr class="frag"><td><code>prediction-failed</code></td><td class="num">500</td><td>reports the request id</td></tr>
+    <tr><td><code>model-unavailable</code></td><td class="num">503</td><td class="frag">retries later, or sends the claim to manual triage</td></tr>
+    <tr><td><code>dependency-failed</code></td><td class="num">502</td><td class="frag">does not retry; the team fixes it</td></tr>
+    <tr><td><code>prediction-failed</code></td><td class="num">500</td><td class="frag">reports the request id</td></tr>
   </table>
   <div class="callout warn mt frag"><b>What goes wrong.</b> A 200 with <code>"error": "bad input"</code> in the body: every dashboard counts it as a success.</div>
-  <aside class="notes"><p>The refresher gave the status classes (4xx the caller's fault, 5xx the service's); depth on which status tells a caller to fix the request and which to try again is in AE-204. This is the triage service's own table, not a new lesson. Start on the 422 row. Presses 1 to 3: one row each; before each, ask what the caller should do. Press 4: the mistake that hides errors. The 502 comes when the policy system refuses the lookup, for example because the key is missing: a retry meets the same refusal, so the caller does not retry and we fix the configuration. The types are URNs (<code>urn:claims:problem:validation-error</code>) so that they cannot be mistaken for a web page. The warning matters on Day 3: an error hidden in a 200 is invisible to the error-rate metric and to the alert.</p></aside>
+  <aside class="notes"><p>The refresher gave the status classes (4xx the caller's fault, 5xx the service's); depth on which status tells a caller to fix the request and which to try again is in AE-204. This is the triage service's own table, not a new lesson. Start on the 422 row. Presses 1 to 3: what the caller does for each of the other three; before each, read the type and status and ask the room. Press 4: the mistake that hides errors. The 502 comes when the policy system refuses the lookup, for example because the key is missing: a retry meets the same refusal, so the caller does not retry and we fix the configuration. The types are URNs (<code>urn:claims:problem:validation-error</code>) so that they cannot be mistaken for a web page. The warning matters on Day 3: an error hidden in a 200 is invisible to the error-rate metric and to the alert.</p></aside>
 </section>
 
 <section class="slide" id="problem-details" data-lo="LO3">
@@ -408,7 +408,7 @@ register triage with a new version</code></pre>
   <div class="kicker">Versions in two places</div>
   <h2>The path carries the contract's version; the body carries the model's</h2>
   <div class="cols cols-2">
-    <div class="card c-navy"><h4>/v1/triage</h4><p class="small mb0">Changes only when the contract breaks a caller. <code>/v2/</code> runs beside <code>/v1/</code> until every caller has moved.</p></div>
+    <div class="card c-navy"><h4>/v1/triage</h4><p class="small mb0">Changes only when the contract breaks a caller. <code>/v2/</code> runs beside <code>/v1/</code> until every caller moves.</p></div>
     <div class="card c-teal frag"><h4>"model": {"version": "1.1.0"}</h4><p class="small mb0">Changes with every release. The first hop of lineage, and the field Day 4 compares versions by.</p></div>
   </div>
   <aside class="notes"><p>Start on the path. Press: the model's version in the body. Then ask: a new model needs one extra input field. Is that /v2? Only if callers must send it; an optional field with a default keeps /v1. Keep the two version numbers apart: mixing them forces a contract change for every retraining. Depth on request ids and model version ids is in AE-204; what this course adds is the deployment view: <code>/v2/</code> is a second route, often a second deployment, that runs until the last caller has moved.</p></aside>
@@ -434,7 +434,6 @@ register triage with a new version</code></pre>
   <div class="kicker">Testing the contract</div>
   <h2>What sixteen contract tests check</h2>
   <div class="cols cols-2 mid">
-    <div class="stat center frag" data-frag="c"><div class="big">0 → 16</div><div class="lbl">passing, start to finish, in the course's run</div></div>
     <ul class="bullets small">
       <li class="frag" data-frag="a">valid motor and health claims, with the model version</li>
       <li class="frag" data-frag="a">missing field, wrong type, out of range, unknown line, unknown field</li>
@@ -442,6 +441,7 @@ register triage with a new version</code></pre>
       <li class="frag" data-frag="b">a body that is not JSON; a request id on every response</li>
       <li class="frag" data-frag="b">a model that fails to load: 503, <code>model-unavailable</code></li>
     </ul>
+    <div class="stat center frag" data-frag="c"><div class="big">0 → 16</div><div class="lbl">passing, start to finish, in the course's run</div></div>
   </div>
   <aside class="notes"><p>Lab 1.3. Ask first: which cases would you test? Press 1: the claims, good and bad. Press 2: the format and the failure cases. Press 3: the count in the course's run. Real counts. The start state fails all 16 because its route is <code>/triage</code>, which answers 404 to the tests; after the path is versioned, the schema and error tests fail one by one until the handlers are written. These tests are the evidence of LO3.</p></aside>
 </section>
@@ -484,7 +484,7 @@ register triage with a new version</code></pre>
 <section class="slide" id="what-the-cluster-does" data-lo="LO3 LO4">
   <div class="kicker">What each failure means</div>
   <h2>What happens when a check fails</h2>
-  <p class="small">A <dfn data-term="cluster|clusters">cluster</dfn>, machines that run copies of the service, each a <dfn data-term="pod|pods">pod</dfn>, acts on both checks:</p>
+  <p class="small">A <dfn data-term="cluster|clusters">cluster</dfn>, machines running copies of the service (each copy a <dfn data-term="pod|pods">pod</dfn>), acts on both checks:</p>
   <table class="t small">
     <tr><th>Situation</th><th>/livez</th><th>/readyz</th><th>The cluster</th></tr>
     <tr class="frag" data-frag="a"><td>Starting, model loading</td><td>200</td><td>503</td><td>waits; no traffic yet</td></tr>
@@ -588,7 +588,7 @@ async def lifespan(app: FastAPI):
 
 <section class="slide dark" id="next" data-lo="LO4">
   <div class="kicker">Next</div>
-  <h2 data-noterm>Day 2: containers and a cluster</h2>
+  <h2>Day 2: images on a cluster</h2>
   <ul class="bullets">
     <li>Start Docker or Podman and check that <code>docker run hello-world</code> works</li>
     <li class="frag">Install kind, k3d or minikube and <code>kubectl</code>; setup notes: <code>labs/README.md</code></li>

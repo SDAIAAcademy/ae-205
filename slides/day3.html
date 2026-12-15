@@ -411,13 +411,13 @@
   <h2>First drop every configuration that misses the objective; then compare cost</h2>
   <table class="t small">
     <tr><th>At 200 a second</th><th class="num">p95</th><th class="num">SAR an hour</th><th class="num">SAR per 1,000</th><th>Verdict</th></tr>
-    <tr><td>A · 2 replicas, 1 worker</td><td class="num">410 ms</td><td class="num">0.393</td><td class="num">0.00055</td><td>misses: out</td></tr>
-    <tr class="hl"><td>B · 3 replicas, 1 worker</td><td class="num">131 ms</td><td class="num">0.589</td><td class="num">0.00082</td><td>chosen</td></tr>
-    <tr><td>C · 2 replicas, 2 workers</td><td class="num">128 ms</td><td class="num">0.785</td><td class="num">0.00109</td><td>meets, costs more</td></tr>
-    <tr><td>D · 1 GPU replica</td><td class="num">125 ms</td><td class="num">7.40</td><td class="num">0.0103</td><td>meets, costs most</td></tr>
+    <tr><td>A · 2 replicas, 1 worker</td><td class="num">410 ms</td><td class="num">0.393</td><td class="num">0.00055</td><td class="frag" data-frag="v">misses: out</td></tr>
+    <tr><td>B · 3 replicas, 1 worker</td><td class="num">131 ms</td><td class="num">0.589</td><td class="num">0.00082</td><td class="frag" data-frag="v"><b>chosen</b></td></tr>
+    <tr><td>C · 2 replicas, 2 workers</td><td class="num">128 ms</td><td class="num">0.785</td><td class="num">0.00109</td><td class="frag" data-frag="v">meets, costs more</td></tr>
+    <tr><td>D · 1 GPU replica</td><td class="num">125 ms</td><td class="num">7.40</td><td class="num">0.0103</td><td class="frag" data-frag="v">meets, costs most</td></tr>
   </table>
   <div class="callout tip mt frag"><b>The objective is a filter, not a weight.</b> A cheap configuration that misses it is not a saving; it is a broken promise.</div>
-  <aside class="notes"><p>Read the four rows; ask which is cheapest, then which the insurer can use. Press: the rule. The 95th percentiles are an illustration; the prices are the insurer's sheet: one worker with 1 vCPU and 0.25 GiB costs 0.19625 SAR an hour, so A is 2 × 0.19625 = 0.3925, B 0.589, C 0.785, and D the graphics processor alone, 7.40. Per 1,000: the hourly cost divided by 720, the thousands of predictions in an hour at 200 a second. <code>tools/sizing.py</code> does the same in lab 3.4: a configuration with no measured rate within the objective is set aside before any cost is compared. Ask: the finance team prefers A because it halves the bill. What do you answer? That A breaks the objective at the peak, which the head of claims operations owns; the choice between B and A is that owner's to make knowingly, not a sizing default.</p></aside>
+  <aside class="notes"><p>Read the four rows; ask which is cheapest, then which the insurer can use. Press 1: the verdicts. Press 2: the rule. The 95th percentiles are an illustration; the prices are the insurer's sheet: one worker with 1 vCPU and 0.25 GiB costs 0.19625 SAR an hour, so A is 2 × 0.19625 = 0.3925, B 0.589, C 0.785, and D the graphics processor alone, 7.40. Per 1,000: the hourly cost divided by 720, the thousands of predictions in an hour at 200 a second. <code>tools/sizing.py</code> does the same in lab 3.4: a configuration with no measured rate within the objective is set aside before any cost is compared. Ask: the finance team prefers A because it halves the bill. What do you answer? That A breaks the objective at the peak, which the head of claims operations owns; the choice between B and A is that owner's to make knowingly, not a sizing default.</p></aside>
 </section>
 
 <section class="slide" id="cpu-or-gpu" data-lo="LO6">

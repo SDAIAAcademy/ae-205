@@ -91,8 +91,8 @@ secrets
     <tr><th></th><th>Dockerfile.naive</th><th>Dockerfile (multi-stage)</th></tr>
     <tr><td>Image size (<code>docker image ls</code>)</td><td>your number</td><td>your number; the check asks under 500 MB</td></tr>
     <tr><td>First build time</td><td>your number</td><td>your number</td></tr>
-    <tr class="hl frag"><td>Rebuild after a one-line code change</td><td>reinstalls everything</td><td>only the code layers</td></tr>
-    <tr class="frag"><td>Runs as</td><td>root</td><td>user 10001</td></tr>
+    <tr class="hl"><td>Rebuild after a one-line code change</td><td class="frag" data-frag="r">reinstalls everything</td><td class="frag" data-frag="r">only the code layers</td></tr>
+    <tr><td>Runs as</td><td class="frag" data-frag="u">root</td><td class="frag" data-frag="u">user 10001</td></tr>
   </table>
   <aside class="notes"><p>Lab 2.1 records this table. Before each press ask the room to predict the row from the last three slides. The course's own run had no container daemon, so this table has no measured sizes: the trainer fills it from a rehearsal on the room's machines before the course. Most of the size difference comes from the base image and the development dependencies; most of the rebuild difference comes from the layer order.</p></aside>
 </section>
@@ -258,9 +258,9 @@ $ docker compose exec review printenv REVIEW_HOLD_SCORE
   <ul class="bullets small mt">
     <li class="frag">The hour after: <b>22.6%</b> of 1,840 claims held; at 0.80 it would be <b>5.7%</b></li>
   </ul>
-  <div class="callout recap small frag"><b>Recap.</b> A setting read at start keeps its value until the process starts again: this container is older than the edit.</div>
+  <div class="callout recap small frag"><b>Recap.</b> A variable set when a container is created keeps its value until the container is recreated: this one predates the edit.</div>
   <ul class="bullets small">
-    <li class="frag">Fix: recreate the container, then confirm <code>printenv</code> and the held share</li>
+    <li class="frag">Fix: recreate the container; confirm <code>printenv</code> and the held share</li>
   </ul>
   <aside class="notes"><p>Read the heading's puzzle, then the three commands. Ask: why does the service still hold at 0.65? Press 1: what it cost. Press 2: the cause, as a recap (depth is in AE-204). Press 3: the fix. The fraud-review service reads <code>review.env</code> through <code>env_file</code> in its Compose file. Read the three lines in order: what changed and how long ago, how long the container has run, what the process sees. Up 3 days against an edit 40 minutes ago settles it without opening any code. Ask the room what <code>docker compose restart review</code> would have changed: nothing, the same container keeps its environment. The shares come from <code>labs/_tools/config_binding_example.py</code>, which draws a seeded hour of 1,840 review scores. Lab 2.2's check-yourself question asks the same of the triage model.</p><p>Configuration bound at start against configuration read at run time is AE-204's topic; the deployment point here is the fix. A variable set when the container is created is read once; a field of a settings object built at start is read once; only a mounted file that the code opens again on each request changes without a restart. The Compose documentation warns that changed environment variables are not applied by <code>docker compose restart</code>; on a cluster, ConfigMaps consumed as environment variables "are not updated automatically and require a pod restart". Sources: Kubernetes, ConfigMaps; Docker Docs, docker compose restart.</p></aside>
 </section>
@@ -356,11 +356,11 @@ monitoring/         dashboard and alert rules</code></pre>
   <table class="t small">
     <tr><th>Status or event</th><th>Usual cause</th><th>Look at</th></tr>
     <tr class="hl"><td>ErrImagePull, ImagePullBackOff</td><td>the node cannot fetch the image: wrong tag, or <code>latest</code> with <code>Always</code></td><td>the image name and the pull policy</td></tr>
-    <tr class="frag"><td>CrashLoopBackOff</td><td>the process exits at start</td><td><code>kubectl logs --previous</code></td></tr>
-    <tr class="frag"><td>Readiness probe failed</td><td>running, not ready: the model did not load</td><td>the body of <code>/readyz</code></td></tr>
-    <tr class="frag"><td>OOMKilled</td><td>memory above the limit</td><td>the limit against a measurement</td></tr>
+    <tr><td>CrashLoopBackOff</td><td class="frag" data-frag="c">the process exits at start</td><td class="frag" data-frag="c"><code>kubectl logs --previous</code></td></tr>
+    <tr><td>Readiness probe failed</td><td class="frag" data-frag="p">running, not ready: the model did not load</td><td class="frag" data-frag="p">the body of <code>/readyz</code></td></tr>
+    <tr><td>OOMKilled</td><td class="frag" data-frag="o">memory above the limit</td><td class="frag" data-frag="o">the limit against a measurement</td></tr>
   </table>
-  <aside class="notes"><p>Lab 2.3, step 2. Start on the first row, the one the lab meets. Presses 1 to 3: one row each; before each, read the status and ask where to look. The supplied manifest fails on the first row: <code>insurer/claims:latest</code> with <code>imagePullPolicy: Always</code> makes the node pull from Docker Hub, which does not have the insurer's image, although <code>kind load</code> put it on the node. <code>kubectl describe pod</code> shows the event at the bottom. Kubernetes also defaults to Always when the tag is <code>latest</code> or missing.</p></aside>
+  <aside class="notes"><p>Lab 2.3, step 2. Start on the first row, the one the lab meets. Presses 1 to 3: the cause and where to look, one row each; before each, read the status and ask the room. The supplied manifest fails on the first row: <code>insurer/claims:latest</code> with <code>imagePullPolicy: Always</code> makes the node pull from Docker Hub, which does not have the insurer's image, although <code>kind load</code> put it on the node. <code>kubectl describe pod</code> shows the event at the bottom. Kubernetes also defaults to Always when the tag is <code>latest</code> or missing.</p></aside>
 </section>
 
 <section class="slide" id="rolling-update" data-lo="LO4">

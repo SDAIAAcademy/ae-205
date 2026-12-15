@@ -18,19 +18,19 @@
     <tr class="hl frag"><td><dfn data-term="canary|canaries">Canary</dfn></td><td>a small share, say 10%, then more if it holds</td><td>is it better, or at least no worse, on real traffic?</td></tr>
     <tr class="frag"><td><dfn data-term="shadow|shadow release|shadow releases">Shadow</dfn></td><td>none: a copy of each request goes to it and its answer is thrown away</td><td>how would it behave, with no caller at risk?</td></tr>
   </table>
-  <aside class="notes"><p>Start on the rolling update the room built on Day 2. Presses 1 to 3: blue-green, canary, shadow; before each, read the question in the last column and ask what release would answer it. Day 2's rolling update answers only the first question. A model release needs the third: whether its predictions are acceptable, which no probe can tell. Shadow is the choice when even 10% of claims is too much risk, for example a model that changes who gets investigated.</p></aside>
+  <aside class="notes"><p>Start on the rolling update the room built on Day 2. Before the presses ask: what would you want to know before a new model reaches every caller? Presses 1 to 3: blue-green, canary, shadow, each with the question it answers. Day 2's rolling update answers only the first question. A model release needs the third: whether its predictions are acceptable, which no probe can tell. Shadow is the choice when even 10% of claims is too much risk, for example a model that changes who gets investigated.</p></aside>
 </section>
 
 <section class="slide" id="choose-by-risk" data-lo="LO7">
   <div class="kicker">Choosing</div>
   <h2>Choose the strategy from what could go wrong, and for whom</h2>
   <div class="cols cols-2 gap-s">
-    <div class="card c-teal"><h4>A fix to logging</h4><p class="small mb0">No change in predictions: a rolling update, watched by the probes.</p></div>
-    <div class="card c-cyan frag"><h4>Triage model 1.1.0, a new algorithm</h4><p class="small mb0">Predictions change a little: a 10% canary with written criteria.</p></div>
-    <div class="card c-amber frag"><h4>A new decision rule</h4><p class="small mb0">Who gets investigated changes: shadow first, then a canary.</p></div>
-    <div class="card c-coral frag"><h4>A new contract version</h4><p class="small mb0">Callers must change too: a new path, <code>/v2/</code>, beside the old one.</p></div>
+    <div class="card c-teal"><h4>A fix to logging</h4><p class="small mb0 frag">No change in predictions: a rolling update, watched by the probes.</p></div>
+    <div class="card c-cyan"><h4>Triage model 1.1.0, a new algorithm</h4><p class="small mb0 frag">Predictions change a little: a 10% canary with written criteria.</p></div>
+    <div class="card c-amber"><h4>A new decision rule</h4><p class="small mb0 frag">Who gets investigated changes: shadow first, then a canary.</p></div>
+    <div class="card c-coral"><h4>A new contract version</h4><p class="small mb0 frag">Callers must change too: a new path, <code>/v2/</code>, beside the old one.</p></div>
   </div>
-  <aside class="notes"><p>Read only the title of each card before its press and ask which strategy fits; presses 1 to 3 show the answer for the last three. The fourth case returns to Day 1: the path carries the contract version, so a breaking change to the contract never ships as a model release. Ask participants to place a release of their own team on this grid.</p></aside>
+  <aside class="notes"><p>Read each card's title and ask which strategy fits; presses 1 to 4 show the answers in turn. The fourth case returns to Day 1: the path carries the contract version, so a breaking change to the contract never ships as a model release. Ask participants to place a release of their own team on this grid.</p></aside>
 </section>
 
 <section class="slide" id="blue-green-switch" data-lo="LO7 LO4">
