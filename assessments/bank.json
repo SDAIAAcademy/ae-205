@@ -10,7 +10,7 @@
         "The container image, because it holds the model file",
         "The monitor, because it recorded every request",
         "The model registry, through the version named in the response",
-        "The endpoint, because its path is /v1/"
+        "The endpoint, because its path /v1/ names the version that answered"
       ],
       "correct": [
         2
@@ -37,9 +37,9 @@
       "prompt": "In the path artefact, registry, image, runtime, endpoint, monitor: which component restarts the service when its process stops answering?",
       "options": [
         "The runtime, the cluster acting on the liveness probe",
-        "The registry",
-        "The image",
-        "The monitor"
+        "The registry, which records which version should be running",
+        "The image, through the start command in its container file",
+        "The monitor, through the alert that fires when requests fail"
       ],
       "correct": [
         0
@@ -48,7 +48,7 @@
       "misconceptions": [
         "",
         "The registry stores versions; it runs nothing",
-        "An image is a static package; it does nothing by itself",
+        "The start command runs once when a container starts; restarting it is the runtime's job",
         "The monitor observes and alerts; it does not restart pods"
       ],
       "lo": [
@@ -65,7 +65,7 @@
       "type": "single",
       "prompt": "The triage model answers every request with status 200 and a fast latency, but its share of investigate labels has doubled since a release. Which component of the path should have shown this first?",
       "options": [
-        "The image scan",
+        "The image scan, which runs again on every release of the service",
         "The endpoint, through its contract tests",
         "The registry, through the version metrics",
         "The monitor, through the prediction distribution panel"
@@ -94,10 +94,10 @@
       "type": "single",
       "prompt": "A colleague says the registry and the container image do the same job, since both store the model. What does the image add that the registry does not?",
       "options": [
-        "The model version history",
-        "The code, the libraries and the runtime settings that serve the model, in one package the cluster can run",
-        "The training data",
-        "The latency objective"
+        "The model's version history, so that the cluster can roll back without the registry",
+        "The serving code, libraries and settings, as one package the cluster runs",
+        "The training data, so that the model can be retrained where it runs",
+        "The latency objective, which the cluster reads when it sizes the service"
       ],
       "correct": [
         1
@@ -123,10 +123,10 @@
       "type": "single",
       "prompt": "A new version of the triage model is trained. In which order does it pass through the path before a claim is triaged by it?",
       "options": [
-        "Image, registry, artefact, endpoint",
-        "Registry, artefact, monitor, image",
+        "Image, registry, artefact, runtime and endpoint, then the monitor watches it",
+        "Registry, artefact, monitor, image and runtime, then the endpoint serves it",
         "Artefact, registry, image, runtime and endpoint, then the monitor watches it",
-        "Endpoint, artefact, image, registry"
+        "Endpoint, artefact, image, runtime and registry, then the monitor watches it"
       ],
       "correct": [
         2
@@ -155,7 +155,7 @@
         "A requirements file with the exact versions that wrote the model",
         "A pickle copy of the model as a fallback",
         "A larger set of reference predictions",
-        "The project lock file of the training repository"
+        "A lower bound such as scikit-learn>=1.5, so that older versions cannot load it"
       ],
       "correct": [
         0
@@ -165,7 +165,7 @@
         "",
         "A second format does not fix which library version loads it",
         "More references show the difference more clearly but do not prevent it",
-        "The project lock describes the whole project and every platform, not the minimum that loads this file; it works, but the artefact should state its own pins"
+        "A lower bound still lets the newest version install, which is what changed the predictions"
       ],
       "lo": [
         "LO2"
@@ -181,10 +181,10 @@
       "type": "single",
       "prompt": "A partner sends a model as a pickle file by email. You need it in the insurer's registry. What is the safe first step?",
       "options": [
-        "Load it in the service and convert it there",
-        "Rename it to .skops",
-        "Register the pickle as it is; the registry checks the sha256",
-        "Ask the partner to export it in a format that loads no code, or load it once in an isolated environment after reading what it imports"
+        "Load it in the service and convert it to skops there, then register it",
+        "Rename it to .skops, so that the loader treats it as a safe format",
+        "Register the pickle as it is, since the registry records its sha256 and checks it on load",
+        "Ask for a format that loads no code, or read its imports and load it once in isolation"
       ],
       "correct": [
         3
@@ -239,10 +239,10 @@
       "type": "single",
       "prompt": "Why does the triage model's artefact store ten reference inputs with the predictions the notebook made for them?",
       "options": [
-        "To give the API documentation examples",
-        "To warm up the model for speed only",
-        "To prove, in any environment, that the artefact behaves as the notebook did",
-        "To measure the model's accuracy"
+        "To give the API documentation real examples of claims with the labels they get",
+        "To warm up the model at start, so that the first real claim is fast",
+        "To show, in any environment, that the artefact behaves as the notebook did",
+        "To measure the model's accuracy each time the service starts"
       ],
       "correct": [
         2
@@ -269,9 +269,9 @@
       "prompt": "The claims system receives a 422 validation-error for one claim and a 503 model-unavailable for another. What should it do?",
       "options": [
         "Fix and resend the first; retry the second later or route it to manual triage",
-        "Retry both after a delay",
-        "Send both to manual triage",
-        "Treat both as service failures and alert"
+        "Retry both after a delay, since both are errors the service returned",
+        "Send both claims to manual triage, so that no claim waits on the service",
+        "Treat both as failures of the triage service and raise an alert to the on-call engineer"
       ],
       "correct": [
         0
@@ -326,10 +326,10 @@
       "type": "single",
       "prompt": "The policy lookup that some health claims need is down. Should the triage model's /livez, /readyz, or neither, report it?",
       "options": [
-        "/livez, so that the pod restarts",
-        "Neither: answer the affected claims with dependency-failed and alert on its rate",
-        "/readyz, so that every pod leaves the service",
-        "Both, to be safe"
+        "/livez, so that each pod restarts and connects to the lookup again",
+        "Neither: answer those claims with dependency-failed and alert on its rate",
+        "/readyz, so that every pod leaves the service until the policy lookup is back",
+        "Both, so that the cluster restarts the pods and stops sending them traffic"
       ],
       "correct": [
         1
@@ -413,10 +413,10 @@
       "type": "single",
       "prompt": "What does the second stage of the triage model's multi-stage container file leave out that the naive file kept?",
       "options": [
-        "The model files",
-        "The non-root user",
-        "The Python interpreter",
-        "The build tools, the development dependencies and the files the service does not read"
+        "The model files, which the runtime stage downloads from the registry at start",
+        "The non-root user, which only the build stage needs to install packages",
+        "The Python interpreter, since the runtime stage runs compiled code only",
+        "Build tools, development dependencies and files the service does not read"
       ],
       "correct": [
         3
@@ -471,10 +471,10 @@
       "type": "single",
       "prompt": "A container file sets ENV CLAIMS_LOOKUP_KEY=... in the image. After removing the line, the team rebuilds and pushes. Is the key still exposed?",
       "options": [
-        "No, the line is gone",
-        "Only if the registry is public",
-        "Yes, in every earlier image that was pushed; the key must also be rotated",
-        "Only in the build cache of the laptop"
+        "No, the line is gone and the new image holds no key",
+        "Only if the registry is public, since a private registry needs a login",
+        "Yes, in every earlier image that was pushed; rotate the key as well",
+        "Only in the build cache of the laptop that built the image"
       ],
       "correct": [
         2
@@ -529,10 +529,10 @@
       "type": "single",
       "prompt": "On a kind cluster, pods of insurer/claims:latest stay in ErrImagePull although the image was loaded into the cluster. What is the likely cause?",
       "options": [
-        "imagePullPolicy Always with the tag latest makes the node pull from a registry that does not have the image",
-        "The readiness probe path is wrong",
-        "The memory limit is too low",
-        "The Service selector does not match"
+        "Pull policy Always, with the tag latest, sends the node to a registry without the image",
+        "The readiness probe path is wrong, so the pods never pass their checks",
+        "The memory limit is too low, so the container is killed as the model loads",
+        "The Service selector does not match the pod labels, so the scheduler cannot place the pods"
       ],
       "correct": [
         0
@@ -587,10 +587,10 @@
       "type": "single",
       "prompt": "The insurer classifies claims with personal and health data as Restricted and keeps Restricted data on in-Kingdom hosting. Where may the dashboards of request counts, latency and label shares run?",
       "options": [
-        "Only beside the triage model, because they describe the triage model",
-        "On the monitoring service outside the Kingdom, provided the metrics and logs sent there carry no personal data and the insurer's owners approve it",
-        "Nowhere: dashboards are not allowed for Restricted services",
-        "Anywhere, since metrics are never personal data"
+        "Only in-Kingdom beside the triage service, because they describe a service holding Restricted data",
+        "Outside the Kingdom, if what is sent there carries no personal data and the data owners approve",
+        "Nowhere, because dashboards are not allowed for services that handle Restricted data",
+        "Anywhere and without approval, since metrics are never personal data"
       ],
       "correct": [
         1
@@ -616,10 +616,10 @@
       "type": "single",
       "prompt": "The triage model has four replicas. Why does it record latency as a histogram rather than computing the 95th percentile in each process?",
       "options": [
-        "Histograms are smaller to store",
-        "A histogram gives the exact 95th percentile",
-        "Bucket counts can be added across replicas, and the 95th percentile of the sum estimated; percentiles of each process cannot be averaged",
-        "Prometheus cannot store numbers below one"
+        "Histograms take less storage than keeping every latency value",
+        "A histogram gives the exact 95th percentile of all requests, where each process gives only its own",
+        "Bucket counts add up across replicas; percentiles computed in each process do not",
+        "Prometheus cannot store a percentile that a process computes itself"
       ],
       "correct": [
         2
@@ -629,7 +629,7 @@
         "Size is not the reason; summaries can be small too",
         "It gives an estimate, interpolated inside the bucket",
         "",
-        "Prometheus stores any floating-point number"
+        "Prometheus stores any number a process exports, a computed percentile included"
       ],
       "lo": [
         "LO5"
@@ -645,10 +645,10 @@
       "type": "single",
       "prompt": "The triage model's latency objective is 150 ms. Its histogram buckets are 0.1, 0.5 and 1 second. What is the problem?",
       "options": [
-        "No bucket boundary lies near 150 ms, so the estimated 95th percentile there is a straight-line guess between 100 and 500 ms",
-        "There are too few buckets to store",
-        "Buckets must be powers of two",
-        "Histograms need a bucket at zero"
+        "No boundary is near 150 ms, so the estimate there is a straight line from 0.1 to 0.5 s",
+        "Three buckets are too few: Prometheus needs at least ten buckets to estimate a percentile",
+        "Bucket boundaries must be powers of two, such as 0.125, 0.25 and 0.5 seconds",
+        "The histogram needs a bucket at zero to count the fastest requests"
       ],
       "correct": [
         0
@@ -674,10 +674,10 @@
       "type": "single",
       "prompt": "Where should the triage model remove the member's national id so that no log line or span carries it?",
       "options": [
-        "In the dashboard query, by hiding the field",
-        "In the log storage, with a retention rule",
-        "In the claims system, by not sending it",
-        "At the service edge: never pass it to the model, never log the claim body, and redact in the logger as a last defence"
+        "In the dashboard queries, by hiding the national id field from every panel",
+        "In the log storage, with a retention rule that deletes it after seven days",
+        "In the claims system, which should stop sending the national id to the triage service",
+        "At the service edge: keep it from the model and the logs, and redact in the logger"
       ],
       "correct": [
         3
@@ -732,10 +732,10 @@
       "type": "single",
       "prompt": "An alert on the 95th-percentile latency fires for one minute every few hours and resolves by itself. The on-call engineer has stopped looking at it. What is the first change?",
       "options": [
-        "Delete the alert",
-        "Raise the threshold to twice the objective",
-        "Add a for: duration and a longer rate window so that only a sustained breach fires",
-        "Send it to more people"
+        "Delete the alert, since the dashboard already shows the latency",
+        "Raise the threshold to twice the latency objective, so that only large rises fire",
+        "Add a for: duration and a longer rate window, so only a sustained breach fires",
+        "Send it to more people, so that someone always looks at it"
       ],
       "correct": [
         2
@@ -761,10 +761,10 @@
       "type": "single",
       "prompt": "Why does the insurer keep its triage dashboard as a JSON file in the repository rather than building it by hand in the tool?",
       "options": [
-        "It is reviewed, versioned and recreated with the service, and its queries can be tested against the metrics the service exposes",
-        "The dashboard loads faster",
-        "Dashboards built by hand cannot show percentiles",
-        "The tool requires it"
+        "It is reviewed, versioned and rebuilt with the service, and its queries can be tested",
+        "The dashboard loads faster when the tool reads it from a file",
+        "Dashboards built by hand in the tool cannot compute percentiles from histogram buckets",
+        "The tool only accepts dashboards that are imported from a file"
       ],
       "correct": [
         0
@@ -772,7 +772,7 @@
       "explanation": "Dashboards as code change with the code they describe, through review, and can be checked automatically.",
       "misconceptions": [
         "",
-        "Speed is the same",
+        "Loading speed is the same either way",
         "They can; the problem is that nobody can review or restore them",
         "Most tools allow both"
       ],
@@ -790,10 +790,10 @@
       "type": "single",
       "prompt": "A load test sends a new request only after the previous answer arrives. As the service slows down, what happens to the measured latency?",
       "options": [
-        "It rises faithfully with the slowdown",
-        "It cannot be measured",
-        "It is identical to an open load",
-        "It looks better than real traffic would see, because the test sends fewer requests when the service is slow"
+        "It rises faithfully with the slowdown, since each request is timed from its send to its answer",
+        "It cannot be measured, because each request waits for the one before",
+        "It is the same as an open load, since the same requests are sent",
+        "It looks better than real traffic would see: the test sends less when the service slows"
       ],
       "correct": [
         3
@@ -819,10 +819,10 @@
       "type": "single",
       "prompt": "A load test sends the same motor claim 100 times a second and reports a 95th percentile of 9 ms. Live traffic shows 130 ms. What did the test miss?",
       "options": [
-        "The warm-up",
-        "The mix of claims: health claims outside the network call the slow policy lookup",
-        "The network",
-        "A bigger machine"
+        "The warm-up: the first requests after the start were left out",
+        "The mix: health claims outside the network call the slow policy lookup",
+        "The network: the test ran on the same machine as the service, with no network between",
+        "A bigger machine: live traffic runs on replicas smaller than the laptop"
       ],
       "correct": [
         1
@@ -832,7 +832,7 @@
         "Warm-up affects the first seconds, not a steady 95th percentile",
         "",
         "The difference is the size of a dependency call, and it shows in the traces",
-        "The laptop was the same"
+        "Nothing says the replicas are smaller; a gap this size is a slow dependency call, and the traces show it"
       ],
       "lo": [
         "LO6"
@@ -878,9 +878,9 @@
       "prompt": "Three replicas cost SAR 0.6075 an hour and carry 200 predictions a second. What is the cost of 1,000 predictions?",
       "options": [
         "About SAR 0.00084",
-        "About SAR 0.0030",
-        "About SAR 0.61",
-        "About SAR 0.20"
+        "About SAR 0.051",
+        "About SAR 0.20",
+        "About SAR 0.61"
       ],
       "correct": [
         0
@@ -888,9 +888,9 @@
       "explanation": "200 a second is 720,000 an hour; 0.6075 / 720 is about SAR 0.00084 per 1,000.",
       "misconceptions": [
         "",
-        "That divides by the predictions of one minute, not of one hour",
-        "That is the hourly cost, not the cost of 1,000 predictions",
-        "That divides the hourly cost by three replicas"
+        "That divides the hourly cost by the predictions of one minute, not of one hour",
+        "That divides the hourly cost by three replicas",
+        "That is the hourly cost, not the cost of 1,000 predictions"
       ],
       "lo": [
         "LO6"
@@ -906,10 +906,10 @@
       "type": "single",
       "prompt": "The triage model predicts in about one millisecond on a processor. A colleague proposes one graphics-processor replica to cut latency. What does the evidence say?",
       "options": [
-        "Do it: graphics processors are faster for every model",
-        "Split the traffic between both",
-        "Do it for the 99th percentile only",
-        "Keep processors: the model is not the slow part, and the graphics replica costs far more per 1,000 predictions"
+        "Do it: graphics processors are faster for every model, small ones included",
+        "Split the traffic between both kinds of replica and compare their latency",
+        "Use the graphics replica for the slowest requests only, where the 99th percentile needs it",
+        "Keep processors: the model is not the slow part, and a graphics replica costs far more"
       ],
       "correct": [
         3
@@ -935,10 +935,10 @@
       "type": "single",
       "prompt": "A canary of the triage model 1.1.0 has served 160 requests with no errors and a slightly lower p95. The insurer's criteria say to judge only after 200 requests. What do you do?",
       "options": [
-        "Promote now, the numbers look good",
-        "Keep the canary at 10% until it has served at least 200 requests, then apply the criteria",
-        "Roll back to be safe",
-        "Raise the canary to 50% to finish faster"
+        "Promote now, since the numbers look good and no criterion has fired",
+        "Keep the canary at 10% until 200 requests, then apply the criteria",
+        "Roll back to be safe, since 160 requests prove nothing either way",
+        "Raise the canary to 50%, so that it reaches 200 requests sooner"
       ],
       "correct": [
         1
@@ -964,10 +964,10 @@
       "type": "single",
       "prompt": "During a canary of the triage model 1.2.0 the investigate share rises from 19% to 41%. Who decides the rollback at the insurer, and who executes it?",
       "options": [
-        "The data scientist decides and executes",
-        "The cluster decides automatically",
-        "The head of claims operations decides; the on-call engineer executes and rolls back first on a written criterion",
-        "The adjusters decide by vote"
+        "The data scientist who built 1.2.0 decides and executes, since they know the model",
+        "The cluster decides and executes on its own, from the canary's error rate",
+        "The head of claims operations decides; the on-call engineer executes, at once if a written criterion fires",
+        "The adjusters decide by a vote, since their workload changes the most, and the on-call engineer then executes it"
       ],
       "correct": [
         2
@@ -993,10 +993,10 @@
       "type": "single",
       "prompt": "A new version of the triage model changes how claims are triaged. The head of claims operations wants evidence on real traffic before any claim is triaged by it. Which release strategy fits?",
       "options": [
-        "A shadow release: copy every request to the new version and keep only the current version's answer",
-        "A rolling update",
-        "A canary at 10%",
-        "Blue-green with an immediate switch"
+        "A shadow release: copy each request to the new version and return only the current answer",
+        "A rolling update, replacing one pod at a time with the new version",
+        "A canary at 10% of traffic, judged against the written criteria before the share grows",
+        "Blue-green, with an immediate switch back if anything goes wrong"
       ],
       "correct": [
         0
@@ -1022,9 +1022,9 @@
       "type": "single",
       "prompt": "In week 3, policy tenure has a KS p-value of 0.04 and a PSI of 0.013, while the motor claim amounts have a PSI of 0.35. What should the drift report say?",
       "options": [
-        "Both features shifted: both are significant",
-        "Only tenure: it has the smaller p-value",
-        "Neither: p-values above 0.01 mean no drift",
+        "Both features shifted: both are significant at the 5% level",
+        "Only tenure shifted, since its p-value is the only one below 0.05",
+        "Neither shifted: a p-value above 0.01 means there is no drift",
         "Tenure moved slightly and does not matter; motor amounts shifted"
       ],
       "correct": [
@@ -1080,10 +1080,10 @@
       "type": "single",
       "prompt": "Labels for a claim arrive about two weeks after it is filed. In week 4, what can the insurer conclude about concept drift for weeks 3 and 4?",
       "options": [
-        "That there is none, because accuracy in weeks 1 and 2 was stable",
-        "That there is concept drift, because the inputs moved",
-        "Nothing yet: the labels that would show it have not arrived; watch the inputs and predictions until they do",
-        "That the model must be retrained now"
+        "That there is none, because accuracy in weeks 1 and 2, the last labelled weeks, was stable",
+        "That there is concept drift, because the inputs moved in weeks 3 and 4",
+        "Nothing yet: those labels have not arrived; watch inputs and predictions until they do",
+        "That the model must be retrained now, on weeks 3 and 4, before the labels arrive"
       ],
       "correct": [
         2
@@ -1207,7 +1207,7 @@
       "correct": [
         0
       ],
-      "explanation": "The liveness probe gives up after 5 + 3 × 10 = 35 seconds, before the 40-second load ends, so the kubelet restarts the container and the load starts over. Liveness should ask only whether the process can answer; readiness waits for the model. A startup probe is the other standard fix. Readiness failures never restart a pod.",
+      "explanation": "The liveness probe fails at 5, 15 and 25 seconds, so the kubelet restarts the container about 25 seconds after it starts, before the 40-second load ends, and the load starts over. Liveness should ask only whether the process can answer; readiness waits for the model. A startup probe is the other standard fix. Readiness failures never restart a pod.",
       "misconceptions": [
         "",
         "Thinks a failed readiness probe restarts the pod; only liveness failures do",
@@ -1350,7 +1350,7 @@
     {
       "id": "q-edit-undone",
       "type": "single",
-      "prompt": "At 02:00 the on-call engineer raised a container's memory limit from 512Mi to 768Mi with kubectl edit, and the restarts stopped. The manifests live in the repository, where the file still says 512Mi. A pipeline runs kubectl apply -f k8s/ after every merge. At 11:00 a colleague merges an unrelated change to the ConfigMap file. What happens to the memory limit?",
+      "prompt": "During a night incident, the on-call engineer raised a container's memory limit from 512Mi to 768Mi with kubectl edit, and the restarts stopped. The manifests live in the repository, where the file still says 512Mi. A pipeline runs kubectl apply -f k8s/ after every merge. The next morning a colleague merges an unrelated change to the ConfigMap file. What happens to the memory limit?",
       "options": [
         "It stays at 768Mi, because the pipeline applies only the file that changed in the merge",
         "It returns to 512Mi, because the apply resets every field that differs from the files",
@@ -1360,7 +1360,7 @@
       "correct": [
         1
       ],
-      "explanation": "kubectl apply -f k8s/ applies every file in the folder, and sets each field present in a file whose value differs from the live object. The Deployment file says 512Mi, so the limit goes back and the restarts return after 11:00. The night fix should have been a reviewed commit; kubectl diff before an apply shows such drift.",
+      "explanation": "kubectl apply -f k8s/ applies every file in the folder, and sets each field present in a file whose value differs from the live object. The Deployment file says 512Mi, so the limit goes back and the restarts return after that merge. The night fix should have been a reviewed commit; kubectl diff before an apply shows such drift.",
       "misconceptions": [
         "Thinks apply works file by file on changes; it applies every file in the folder",
         "",
