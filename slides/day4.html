@@ -14,11 +14,11 @@
   <table class="t small">
     <tr><th>Strategy</th><th>What callers get</th><th>Answers the question</th></tr>
     <tr><td>Rolling</td><td>pods replaced one at a time; all traffic moves in minutes</td><td>does it start and stay ready?</td></tr>
-    <tr><td>Blue-green</td><td>a full second copy; one switch moves everything, one switch back</td><td>can we undo in seconds?</td></tr>
-    <tr class="hl"><td>Canary</td><td>a small share, say 10%, then more if it holds</td><td>is it better, or at least no worse, on real traffic?</td></tr>
-    <tr><td>Shadow</td><td>none: a copy of each request goes to it and its answer is thrown away</td><td>how would it behave, with no caller at risk?</td></tr>
+    <tr class="frag"><td><dfn data-term="blue-green">Blue-green</dfn></td><td>a full second copy; one switch moves everything, one switch back</td><td>can we undo in seconds?</td></tr>
+    <tr class="hl frag"><td><dfn data-term="canary|canaries">Canary</dfn></td><td>a small share, say 10%, then more if it holds</td><td>is it better, or at least no worse, on real traffic?</td></tr>
+    <tr class="frag"><td><dfn data-term="shadow|shadow release|shadow releases">Shadow</dfn></td><td>none: a copy of each request goes to it and its answer is thrown away</td><td>how would it behave, with no caller at risk?</td></tr>
   </table>
-  <aside class="notes"><p>Day 2's rolling update answers only the first question. A model release needs the third: whether its predictions are acceptable, which no probe can tell. Shadow is the choice when even 10% of claims is too much risk, for example a model that changes who gets investigated.</p></aside>
+  <aside class="notes"><p>Start on the rolling update the room built on Day 2. Presses 1 to 3: blue-green, canary, shadow; before each, read the question in the last column and ask what release would answer it. Day 2's rolling update answers only the first question. A model release needs the third: whether its predictions are acceptable, which no probe can tell. Shadow is the choice when even 10% of claims is too much risk, for example a model that changes who gets investigated.</p></aside>
 </section>
 
 <section class="slide" id="choose-by-risk" data-lo="LO7">
@@ -26,11 +26,11 @@
   <h2>Choose the strategy from what could go wrong, and for whom</h2>
   <div class="cols cols-2 gap-s">
     <div class="card c-teal"><h4>A fix to logging</h4><p class="small mb0">No change in predictions: a rolling update, watched by the probes.</p></div>
-    <div class="card c-cyan"><h4>Triage model 1.1.0, a new algorithm</h4><p class="small mb0">Predictions change a little: a 10% canary with written criteria.</p></div>
-    <div class="card c-amber"><h4>A new decision rule</h4><p class="small mb0">Who gets investigated changes: shadow first, then a canary.</p></div>
-    <div class="card c-coral"><h4>A new contract version</h4><p class="small mb0">Callers must change too: a new path, <code>/v2/</code>, beside the old one.</p></div>
+    <div class="card c-cyan frag"><h4>Triage model 1.1.0, a new algorithm</h4><p class="small mb0">Predictions change a little: a 10% canary with written criteria.</p></div>
+    <div class="card c-amber frag"><h4>A new decision rule</h4><p class="small mb0">Who gets investigated changes: shadow first, then a canary.</p></div>
+    <div class="card c-coral frag"><h4>A new contract version</h4><p class="small mb0">Callers must change too: a new path, <code>/v2/</code>, beside the old one.</p></div>
   </div>
-  <aside class="notes"><p>The fourth case returns to Day 1: the path carries the contract version, so a breaking change to the contract never ships as a model release. Ask participants to place a release of their own team on this grid.</p></aside>
+  <aside class="notes"><p>Read only the title of each card before its press and ask which strategy fits; presses 1 to 3 show the answer for the last three. The fourth case returns to Day 1: the path carries the contract version, so a breaking change to the contract never ships as a model release. Ask participants to place a release of their own team on this grid.</p></aside>
 </section>
 
 <section class="slide" id="blue-green-switch" data-lo="LO7 LO4">
@@ -46,12 +46,12 @@ spec:
     slot: green    # was: blue</code></pre>
     <ul class="bullets small">
       <li>Blue runs 1.1.0 and green runs 1.2.0: two Deployments, each at full size</li>
-      <li>The switch is one change to the selector; the switch back undoes it</li>
-      <li>The cost is twice the replicas while the release lasts</li>
-      <li>Every caller moves at once: it proves a fast undo, not a better model</li>
+      <li class="frag">The switch is one change to the selector; the switch back undoes it</li>
+      <li class="frag">The cost is twice the replicas while the release lasts</li>
+      <li class="frag">Every caller moves at once: it proves a fast undo, not a better model</li>
     </ul>
   </div>
-  <aside class="notes"><p>A Service sends requests to the ready pods whose labels match its selector, so changing <code>slot: blue</code> to <code>slot: green</code> moves new requests to green as soon as the change is applied. Check that green's pods are ready first: a selector that matches no ready pod leaves the Service with no endpoints, and every request fails. Keep blue running until green has served long enough to trust. With the triage service's 4 replicas, the release needs room for 8. Both copies must accept the same contract and write the same shapes, or switching back is not clean. Sources: Kubernetes, Service.</p></aside>
+  <aside class="notes"><p>Here "label" is a Kubernetes label on the pods, not a triage label. Presses 1 to 3: the switch, the cost, the limit; before the last, ask what blue-green cannot tell you. A Service sends requests to the ready pods whose labels match its selector, so changing <code>slot: blue</code> to <code>slot: green</code> moves new requests to green as soon as the change is applied. Check that green's pods are ready first: a selector that matches no ready pod leaves the Service with no endpoints, and every request fails. Keep blue running until green has served long enough to trust. With the triage service's 4 replicas, the release needs room for 8. Both copies must accept the same contract and write the same shapes, or switching back is not clean. Sources: Kubernetes, Service.</p></aside>
 </section>
 
 <section class="slide" id="shadow-mirror" data-lo="LO7">
@@ -61,16 +61,16 @@ spec:
     <div class="step c-navy"><b>1 · Request</b>reaches the gateway</div>
     <div class="arrow">→</div>
     <div class="step c-teal"><b>2 · Current version</b>answers the caller</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>3 · Mirror</b>a copy goes to the new version; the gateway drops its answer</div>
-    <div class="arrow">→</div>
-    <div class="step c-coral"><b>4 · Compare</b>each version's capture log, joined by request id</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-purple frag" data-frag="a"><b>3 · Mirror</b>a copy goes to the new version; the gateway drops its answer</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-coral frag" data-frag="b"><b>4 · Compare</b>each version's capture log, joined by request id</div>
   </div>
   <ul class="bullets small mt">
-    <li>The shadow writes nothing and sends nothing: no referral, no update to the claim</li>
-    <li>Its calls to the policy system double that system's load: agree on it first, or stub them</li>
+    <li class="frag" data-frag="c">The shadow writes nothing and sends nothing: no referral, no update to the claim</li>
+    <li class="frag" data-frag="c">Its calls to the policy system double that system's load: agree on it first, or stub them</li>
   </ul>
-  <aside class="notes"><p>The Kubernetes Gateway API's request mirror filter sends a copy of each request to a second backend and ignores that backend's responses; service meshes offer the same. Because the gateway ignores the answer, the comparison comes from the capture log that each version writes (Day 3), joined on the request id. Side effects are the trap: a shadow that writes a referral to the claims system has referred the claim. The triage service only answers, so its risk is the dependency: each health claim outside the network now calls the policy system twice. AE-204 ran a shadow behind a facade to migrate a parser; here the same idea is a release step. The cost is a second copy of the compute and a store of shadow answers under the same personal data rules. Sources: Kubernetes Gateway API, HTTP request mirroring.</p></aside>
+  <aside class="notes"><p>Start with the normal path. Press 1: the mirror. Ask: if the gateway drops the answer, how do we compare? Press 2: the capture logs. Ask what a shadow must never do. Press 3: the two rules. The Kubernetes Gateway API's request mirror filter sends a copy of each request to a second backend and ignores that backend's responses; service meshes offer the same. Because the gateway ignores the answer, the comparison comes from the capture log that each version writes (Day 3), joined on the request id. Side effects are the trap: a shadow that writes a referral to the claims system has referred the claim. The triage service only answers, so its risk is the dependency: each health claim outside the network now calls the policy system twice. A shadow behind a facade, to migrate a parser, is in AE-204; here the same idea is a release step. The cost is a second copy of the compute and a store of shadow answers under the same personal data rules. Sources: Kubernetes Gateway API, HTTP request mirroring.</p></aside>
 </section>
 
 <section class="slide" id="canary-steps" data-lo="LO7">
@@ -78,33 +78,33 @@ spec:
   <h2>A canary grows in steps, and each step waits for enough requests</h2>
   <div class="flow">
     <div class="step c-teal"><b>10%</b>judge after 200 canary requests</div>
-    <div class="arrow">→</div>
-    <div class="step c-cyan"><b>25%</b>the same written criteria again</div>
-    <div class="arrow">→</div>
-    <div class="step c-purple"><b>50%</b>the same written criteria again</div>
-    <div class="arrow">→</div>
-    <div class="step c-navy"><b>100%</b>the old version stays ready for a rollback</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-cyan frag" data-frag="a"><b>25%</b>the same written criteria again</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-purple frag" data-frag="a"><b>50%</b>the same written criteria again</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-navy frag" data-frag="a"><b>100%</b>the old version stays ready for a rollback</div>
   </div>
-  <table class="t small mt">
+  <table class="t small mt frag">
     <tr><th>Traffic</th><th class="num">Canary at 10%</th><th class="num">Time to 200 canary requests</th></tr>
     <tr><td>Peak, 200 claims a second</td><td class="num">20 a second</td><td class="num">10 s</td></tr>
     <tr><td>Night, 2 claims a second</td><td class="num">0.2 a second</td><td class="num">about 17 min</td></tr>
   </table>
-  <aside class="notes"><p>The steps follow the Google SRE workbook on canarying: start small, compare the canary with the current version over the same period, and grow in stages. The minimum of 200 requests comes from the written criteria of session 2; at night one step takes 1,000 seconds instead of 10, so a release that must finish before the morning peak is planned for it. How many requests make a fair comparison is a statistical question that AE-305 takes up; here the number is given. Tools such as Argo Rollouts write the steps as a list of weights and pauses; lab 4.1's router does one step by hand. Sources: Google SRE workbook, Canarying releases.</p></aside>
+  <aside class="notes"><p>Start on the first step. Press 1: the later steps. Ask: how long does a step take? Press 2: it depends on the hour. The steps follow the Google SRE workbook on canarying: start small, compare the canary with the current version over the same period, and grow in stages. The minimum of 200 requests comes from the written criteria of session 2; at night one step takes 1,000 seconds instead of 10, so a release that must finish before the morning peak is planned for it. How many requests make a fair comparison is a statistical question; depth is in AE-305, and here the number is given. Tools such as Argo Rollouts write the steps as a list of weights and pauses; lab 4.1's router does one step by hand. Sources: Google SRE workbook, Canarying releases.</p></aside>
 </section>
 
 <section class="slide" id="router" data-lo="LO7">
-  <div class="kicker">Lab 4.1 · the router</div>
+  <div class="kicker">Splitting the traffic</div>
   <h2>A hash of the claim id decides which version answers</h2>
   <pre class="code s" data-file="tools/router.py"><code class="language-python">def to_canary(claim_id: str) -&gt; bool:
     bucket = int(hashlib.sha256(claim_id.encode()).hexdigest()[:8], 16) % 10000
     return bucket &lt; STATE["weight"] * 10000</code></pre>
   <ul class="bullets small mt">
-    <li>The same claim always reaches the same version: a retry never gets a second opinion</li>
-    <li><code>POST /admin/weight</code> changes the share at once and records when and why</li>
-    <li>On a cluster: two Deployments behind one Service in the ratio you want, or a weighted route of a gateway or service mesh</li>
+    <li class="frag">The same claim always reaches the same version: a retry never gets a second opinion</li>
+    <li class="frag"><code>POST /admin/weight</code> changes the share at once and records when and why</li>
+    <li class="frag">On a cluster: two Deployments behind one Service in the ratio you want, or a weighted route of a gateway or service mesh</li>
   </ul>
-  <aside class="notes"><p>A random split would send a retried claim to either version, so one claim could be triaged twice with different labels. Gateways such as the Kubernetes Gateway API's weighted routes, Istio or Argo Rollouts do this split in production; the course's router keeps it visible in thirty lines.</p></aside>
+  <aside class="notes"><p>Lab 4.1's router. Read the function and ask why a hash and not a random number. Press 1: the answer. Press 2: changing the share. Press 3: the same on a cluster. A random split would send a retried claim to either version, so one claim could be triaged twice with different labels. Gateways such as the Kubernetes Gateway API's weighted routes, Istio or Argo Rollouts do this split in production; the course's router keeps it visible in thirty lines.</p></aside>
 </section>
 
 <section class="slide" id="like-with-like" data-lo="LO7">
@@ -114,12 +114,12 @@ spec:
     <ul class="bullets small">
       <li><b>Errors</b>: the share of 5xx answers of each version</li>
       <li><b>Latency</b>: the 95th percentile of each, measured by the caller</li>
-      <li><b>Label shares</b>: fast track, standard, investigate</li>
-      <li><b>Agreement</b> with the delayed labels that have arrived</li>
+      <li class="frag"><b>Label shares</b>: fast track, standard, investigate</li>
+      <li class="frag"><b>Agreement</b> with the delayed labels that have arrived</li>
     </ul>
-    <div class="callout warn"><b>What goes wrong.</b> Comparing the canary with last week's dashboard: the traffic of a Thursday after a storm is not the traffic of a quiet Sunday.</div>
+    <div class="callout warn frag"><b>What goes wrong.</b> Comparing the canary with last week's dashboard: the traffic of a Thursday after a storm is not the traffic of a quiet Sunday.</div>
   </div>
-  <aside class="notes"><p><code>tools/compare.py</code> groups the replay's answers by the version that gave them. Agreement needs labels, which arrive weeks later; week 1's labels have arrived in the case study, so lab 4.1 can use them. In production that means a canary's accuracy is judged long after its errors and latency.</p></aside>
+  <aside class="notes"><p>Start on errors and latency, which any web service compares. Ask what a model release adds. Press 1: label shares. Press 2: agreement, once labels arrive. Press 3: the wrong baseline. <code>tools/compare.py</code> groups the replay's answers by the version that gave them. Agreement needs labels, which arrive weeks later; week 1's labels have arrived in the case study, so lab 4.1 can use them. In production that means a canary's accuracy is judged long after its errors and latency.</p></aside>
 </section>
 
 <section class="slide" id="check-strategy" data-lo="LO7">
@@ -158,9 +158,9 @@ spec:
         <li>Any label share more than <b>10 points</b> from the current version's</li>
       </ol>
     </div>
-    <div class="card c-amber tint"><h4>Head of claims operations</h4><p class="small mb0">Wrote them, decides, and is accountable. The on-call engineer executes, and rolls back first when one fires.</p></div>
+    <div class="card c-amber tint frag"><h4>Head of claims operations</h4><p class="small mb0">Wrote them, decides, and is accountable. The on-call engineer executes, and rolls back first when one fires.</p></div>
   </div>
-  <aside class="notes"><p>From <code>../data/rollback_criteria.md</code>. The third criterion is the one an ordinary web service does not have. Ask the room why the minimum of 200 requests matters: with 30 canary requests, one slow health claim moves the 95th percentile on its own.</p></aside>
+  <aside class="notes"><p>Read the three criteria. Ask who should write them, and who should act on them. Press: the owner and the on-call engineer. From <code>../data/rollback_criteria.md</code>. The third criterion is the one an ordinary web service does not have. Ask the room why the minimum of 200 requests matters: with 30 canary requests, one slow health claim moves the 95th percentile on its own.</p></aside>
 </section>
 
 <section class="slide" id="who-decides" data-lo="LO7">
@@ -168,15 +168,38 @@ spec:
   <h2>One named person decides; the criteria let anyone act at once</h2>
   <div class="flow">
     <div class="step c-coral"><b>1 · A criterion fires</b>the watch prints which one</div>
-    <div class="arrow">→</div>
-    <div class="step c-amber"><b>2 · Roll back</b>the on-call engineer sets the share to 0</div>
-    <div class="arrow">→</div>
-    <div class="step c-teal"><b>3 · Tell</b>Head of claims operations, with the evidence files</div>
-    <div class="arrow">→</div>
-    <div class="step c-navy"><b>4 · Diagnose</b>after traffic is safe</div>
+    <div class="arrow frag" data-frag="a">→</div>
+    <div class="step c-amber frag" data-frag="a"><b>2 · Roll back</b>the on-call engineer sets the share to 0, as the <dfn data-term="runbook|runbooks">runbook</dfn>, the written on-call steps, says</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-teal frag" data-frag="b"><b>3 · Tell</b>Head of claims operations, with the evidence files</div>
+    <div class="arrow frag" data-frag="b">→</div>
+    <div class="step c-navy frag" data-frag="b"><b>4 · Diagnose</b>after traffic is safe</div>
   </div>
-  <div class="callout tip mt"><b>Roll back first, diagnose second.</b> Every minute spent finding the cause is a minute of claims triaged by a faulty version.</div>
-  <aside class="notes"><p>SDAIA's AI Ethics Principles ask that responsibility for an AI system's outcomes is assigned to people; a runbook that names the head of claims operations does that for this decision. The order on the slide is the order of lab 4.2, where the check measures the seconds between the start of the release and share 0.</p></aside>
+  <div class="callout tip mt frag"><b>Roll back first, diagnose second.</b> Every minute spent finding the cause is a minute of claims triaged by a faulty version.</div>
+  <aside class="notes"><p>Start when a criterion fires and ask: what happens first? Press 1: the rollback, from the runbook. Press 2: tell, then diagnose. Press 3: the rule. Session 4 writes the runbook. SDAIA's AI Ethics Principles ask that responsibility for an AI system's outcomes is assigned to people; a runbook that names the head of claims operations does that for this decision. The order on the slide is the order of lab 4.2, where the check measures the seconds between the start of the release and share 0.</p></aside>
+</section>
+
+<section class="slide" id="faulty-release" data-lo="LO7">
+  <div class="kicker">A faulty release</div>
+  <h2>The triage model 1.2.0 on a 10% canary</h2>
+  <div class="cols cols-3">
+    <div class="stat center"><div class="big">18%</div><div class="lbl">investigate share of 1.1.0</div></div>
+    <div class="stat center frag"><div class="big">38%</div><div class="lbl">investigate share of the 1.2.0 canary</div></div>
+    <div class="stat center frag"><div class="big">40 s</div><div class="lbl">from the release to share 0</div></div>
+  </div>
+  <div class="callout warn mt frag"><b>What goes wrong.</b> A dashboard of errors and latency stays green the whole time.</div>
+  <aside class="notes"><p>Lab 4.2. Ask: errors and latency were normal; which criterion could fire? Press 1: the canary's investigate share. Press 2: how fast the rollback came. Press 3: what a dashboard of errors and latency showed. From the course's final run of lab 4.2: the watch fired at 210 canary requests, on the label criteria only (no errors, 95th percentile 142 ms); the standard share also fell from 43% to 24%. Errors and latency alone would have kept 1.2.0 in service. On an earlier run with the laptop overloaded, the latency criterion fired too.</p></aside>
+</section>
+
+<section class="slide" id="find-the-cause" data-lo="LO7 LO2">
+  <div class="kicker">Diagnose second</div>
+  <h2>What changed between 1.1.0 and 1.2.0?</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="models/triage-1.1.0/metadata.json"><code class="language-json">"decision": {"investigate_threshold": 0.3}</code></pre>
+    <pre class="code s frag" data-file="models/triage-1.2.0/metadata.json"><code class="language-json">"decision": {"investigate_threshold": 0.05}</code></pre>
+  </div>
+  <p class="small mt frag">The model file is fine; the decision rule beside it is not. Day 1 put the rule into the artefact so that it travels with the model, so a release can change behaviour without changing the model file.</p>
+  <aside class="notes"><p>Read 1.1.0's rule and ask what 1.2.0's might be, given 38% investigate. Press 1: the threshold. Press 2: the lesson. The planted fault. Ask how it could have been caught before the release: a test that compares the label shares of a new artefact with the current one on a fixed set of claims, or a review of the metadata diff. Both belong in the capstone's pipeline.</p></aside>
 </section>
 
 <section class="slide" id="rollback-by-digest" data-lo="LO7 LO4">
@@ -185,34 +208,11 @@ spec:
   <pre class="code s" data-file="release log (excerpt)"><code class="language-text">release 14   triage 1.2.0   image sha256:9fe1…   canary 10%
 rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256:4c1d…</code></pre>
   <ul class="bullets small mt">
-    <li>During a canary, the rollback is a weight: set the canary's share to 0, as in lab 4.2</li>
-    <li>After a full rollout, it is the previous manifest from the repository: the old digest, applied again</li>
-    <li>Rebuilding "the old version" from its tag gives a new image that nobody has evaluated</li>
+    <li class="frag">During a canary, the rollback is a weight: set the canary's share to 0, as in lab 4.2</li>
+    <li class="frag">After a full rollout, it is the previous manifest from the repository: the old digest, applied again</li>
+    <li class="frag">Rebuilding "the old version" from its tag gives a new image that nobody has evaluated</li>
   </ul>
-  <aside class="notes"><p>This joins three ideas of the week: the model version from the registry (Day 1), the image digest and the manifests kept as code (Day 2), and the release log of this session. Because the previous manifest names a digest, rolling back is applying a file that already passed its checks; with <code>kubectl rollout undo</code> the cluster can also return to the previous pod template, but the repository must then be brought back too, or the next apply undoes the rollback. When the cause is unknown, rolling back is the first move; AE-204 discusses when fixing forward is the better choice.</p></aside>
-</section>
-
-<section class="slide" id="faulty-release" data-lo="LO7">
-  <div class="kicker">Lab 4.2</div>
-  <h2>The triage model 1.2.0 answers fast, without errors, and sends too many claims to investigate</h2>
-  <div class="cols cols-3">
-    <div class="stat center"><div class="big">18%</div><div class="lbl">investigate share of 1.1.0</div></div>
-    <div class="stat center"><div class="big">38%</div><div class="lbl">investigate share of the 1.2.0 canary</div></div>
-    <div class="stat center"><div class="big">40 s</div><div class="lbl">from the release to share 0</div></div>
-  </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> A dashboard of errors and latency stays green the whole time.</div>
-  <aside class="notes"><p>From the course's final run of lab 4.2: the watch fired at 210 canary requests, on the label criteria only (no errors, 95th percentile 142 ms); the standard share also fell from 43% to 24%. Errors and latency alone would have kept 1.2.0 in service. On an earlier run with the laptop overloaded, the latency criterion fired too.</p></aside>
-</section>
-
-<section class="slide" id="find-the-cause" data-lo="LO7 LO2">
-  <div class="kicker">Diagnose second</div>
-  <h2>The model file is fine; the decision rule beside it is not</h2>
-  <div class="cols cols-2">
-    <pre class="code s" data-file="models/triage-1.1.0/metadata.json"><code class="language-json">"decision": {"investigate_threshold": 0.3}</code></pre>
-    <pre class="code s" data-file="models/triage-1.2.0/metadata.json"><code class="language-json">"decision": {"investigate_threshold": 0.05}</code></pre>
-  </div>
-  <p class="small mt">Day 1 put the decision rule into the artefact so that it travels with the model. That also means a release can change behaviour without changing a single weight.</p>
-  <aside class="notes"><p>The planted fault. Ask how it could have been caught before the release: a test that compares the label shares of a new artefact with the current one on a fixed set of claims, or a review of the metadata diff. Both belong in the capstone's pipeline.</p></aside>
+  <aside class="notes"><p>Read the release log: the rollback the room just saw. Presses 1 to 3: a rollback during a canary, after a full rollout, and the mistake. This joins three ideas of the week: the model version from the registry (Day 1), the image digest and the manifests kept as code (Day 2), and the release log of this session. Because the previous manifest names a digest, rolling back is applying a file that already passed its checks; with <code>kubectl rollout undo</code> the cluster can also return to the previous pod template, but the repository must then be brought back too, or the next apply undoes the rollback. When the cause is unknown, rolling back is the first move; depth on when fixing forward is the better choice is in AE-204.</p></aside>
 </section>
 
 <section class="slide" id="evidence" data-lo="LO7">
@@ -224,9 +224,9 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
     <tr><td>Seconds from the release to share 0, and the reason</td><td><code>runs/router_events.jsonl</code></td></tr>
     <tr><td>Every answer after the rollback came from 1.1.0</td><td><code>runs/after_rollback.jsonl</code></td></tr>
     <tr><td>Image digest of each version</td><td>the release log and the pods' status</td></tr>
-    <tr class="hl"><td>Cause, decided by, accountable</td><td>the metadata diff, and the runbook</td></tr>
+    <tr class="hl frag"><td>Cause, decided by, accountable</td><td>the metadata diff, and the runbook</td></tr>
   </table>
-  <aside class="notes"><p>Each row names a file, so the entry can be checked rather than believed. The capstone asks for one recorded canary and one recorded rollback with the same evidence.</p></aside>
+  <aside class="notes"><p>Read the first four rows: each is a file the lab wrote. Ask what is still missing. Press: the cause and the people. Each row names a file, so the entry can be checked rather than believed. The capstone asks for one recorded canary and one recorded rollback with the same evidence.</p></aside>
 </section>
 
 <section class="slide" id="check-rollback" data-lo="LO7">
@@ -254,29 +254,29 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
 <section class="slide" id="two-drifts" data-lo="LO7">
-  <div class="kicker">Drift</div>
+  <div class="kicker">When the world changes</div>
   <h2>The inputs can change, or what they mean can change</h2>
   <div class="cols cols-2">
-    <div class="card c-teal flat"><h4>Data drift</h4><p class="small mb0">The distribution of the inputs moves: more claims through the app, larger motor amounts. Visible the day it happens.</p></div>
-    <div class="card c-coral flat"><h4>Concept drift</h4><p class="small mb0">The link between inputs and the right label moves: the same claim should now be triaged differently. Visible only when the labels arrive.</p></div>
+    <div class="card c-teal flat"><h4><dfn data-term="data drift">Data drift</dfn></h4><p class="small mb0">The distribution of the inputs moves: more claims through the app, larger motor amounts. Visible the day it happens.</p></div>
+    <div class="card c-coral flat frag"><h4><dfn data-term="concept drift">Concept drift</dfn></h4><p class="small mb0">The link between inputs and the right label moves: the same claim should now be triaged differently. Visible only when the labels arrive.</p></div>
   </div>
-  <div class="callout note mt"><b>At the cooperative insurer (the case organisation), labels arrive about two weeks after a claim.</b> In week 4, weeks 1 and 2 are labelled; weeks 3 and 4 are not.</div>
-  <aside class="notes"><p>Data drift does not always hurt a model, and concept drift can happen with no data drift at all. Ask the room for an example of each in insurance: a new app channel (data), and a new fraud pattern with the same claim profile (concept).</p></aside>
+  <div class="callout note mt frag"><b>At the cooperative insurer (the case organisation), labels arrive about two weeks after a claim.</b> In week 4, weeks 1 and 2 are labelled; weeks 3 and 4 are not.</div>
+  <aside class="notes"><p>Start on the inputs. Ask: can the claims stay the same and the model still go wrong? Press 1: concept drift. Press 2: when the insurer can see each. Data drift does not always hurt a model, and concept drift can happen with no data drift at all. Ask the room for an example of each in insurance: a new app channel (data), and a new fraud pattern with the same claim profile (concept).</p></aside>
 </section>
 
 <section class="slide" id="psi" data-lo="LO7">
-  <div class="kicker">Population stability index</div>
-  <h2>PSI adds up how much each bin's share moved, weighted by how far</h2>
+  <div class="kicker">Measuring a shift</div>
+  <h2>The <dfn data-term="population stability index|PSI">population stability index</dfn> (PSI) adds up how much each bin's share moved</h2>
   <pre class="code s" data-file="tools/drift.py"><code class="language-python">def psi_from_shares(expected, actual):
     e = np.clip(expected, EPS, None)
     a = np.clip(actual, EPS, None)
     return float(np.sum((a - e) * np.log(a / e)))</code></pre>
-  <div class="cols cols-3 mt">
+  <div class="cols cols-3 mt frag">
     <div class="stat center"><div class="big">&lt; 0.1</div><div class="lbl">stable</div></div>
     <div class="stat center"><div class="big">0.1 – 0.25</div><div class="lbl">watch</div></div>
     <div class="stat center"><div class="big">≥ 0.25</div><div class="lbl">shifted</div></div>
   </div>
-  <aside class="notes"><p>Bins are the training data's deciles for a number, its categories for a category. The clip keeps an empty bin from dividing by zero, which is lab 4.3's exercise. The thresholds are a rule of thumb from credit scoring, adopted as the insurer's policy in the case study; they are not a standard, and a team should agree its own.</p></aside>
+  <aside class="notes"><p>Read the formula: each bin's change in share, weighted by the log of the ratio, so a move far from the training share counts more. Ask: at what value would you call it shifted? Press: the insurer's thresholds. Bins are the training data's deciles for a number, its categories for a category. The clip keeps an empty bin from dividing by zero, which is lab 4.3's exercise. The thresholds are a rule of thumb from credit scoring, adopted as the insurer's policy in the case study; they are not a standard, and a team should agree its own.</p></aside>
 </section>
 
 <section class="slide" id="drift-reference" data-lo="LO7">
@@ -284,35 +284,36 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
   <h2>Compare each week with the data the model learned from, not with last week</h2>
   <div class="cols cols-2">
     <div class="card c-teal flat"><h4>Against the training reference</h4><p class="small mb0">Bins fixed once from the training claims. A slow move adds up week after week until it crosses the threshold.</p></div>
-    <div class="card c-coral flat"><h4>Against last week</h4><p class="small mb0">Each week looks like the one before. A small move every week never crosses any threshold.</p></div>
+    <div class="card c-coral flat frag"><h4>Against last week</h4><p class="small mb0">Each week looks like the one before. A small move every week never crosses any threshold.</p></div>
   </div>
-  <div class="callout note mt"><b>The reference belongs to the model version.</b> A retrained model brings its own training data, so the report names the version whose reference it used.</div>
-  <aside class="notes"><p>Lab 4.3's <code>tools/drift.py</code> works this way: the deciles of the training claims set the bins once, and every week is measured against the same shares. Comparing a week with the week before helps to date a sudden change, but on its own it hides slow drift. Keep the reference with the artefact or its registry record, so that a report can be recomputed months later. Drift tools such as Evidently call the two sides the reference and the current data. Sources: Evidently documentation.</p></aside>
+  <div class="callout note mt frag"><b>The reference belongs to the model version.</b> A retrained model brings its own training data, so the report names the version whose reference it used.</div>
+  <aside class="notes"><p>Start on the training reference. Ask what goes wrong if each week is compared with the week before. Press 1: slow drift never crosses. Press 2: which reference. Lab 4.3's <code>tools/drift.py</code> works this way: the deciles of the training claims set the bins once, and every week is measured against the same shares. Comparing a week with the week before helps to date a sudden change, but on its own it hides slow drift. Keep the reference with the artefact or its registry record, so that a report can be recomputed months later. Drift tools such as Evidently call the two sides the reference and the current data. Sources: Evidently documentation.</p></aside>
 </section>
 
 <section class="slide" id="ks-decoy" data-lo="LO7">
-  <div class="kicker">Significant is not large</div>
-  <h2>A p-value says a move is not chance; PSI says whether it matters</h2>
-  <table class="t small">
+  <div class="kicker">Significant or large?</div>
+  <h2>Does a significant move matter?</h2>
+  <div class="callout recap small"><b>Recap.</b> A Kolmogorov–Smirnov (KS) test's <dfn data-term="p-value|p-values">p-value</dfn> is how likely a move this large would be by chance alone.</div>
+  <table class="t small mt-s">
     <tr><th>Week 3</th><th>KS p-value</th><th>PSI</th><th>Verdict</th></tr>
-    <tr><td>policy tenure</td><td>0.041</td><td>0.013</td><td>moved about a month: negligible</td></tr>
-    <tr class="hl"><td>channel</td><td>(category)</td><td>0.277</td><td>shifted</td></tr>
-    <tr><td>amount, all lines</td><td>9e-32</td><td>0.075</td><td>stable when pooled</td></tr>
+    <tr><td>policy tenure</td><td>0.041</td><td>0.013</td><td class="frag" data-frag="v">moved about a month: negligible</td></tr>
+    <tr class="hl"><td>channel</td><td>(category)</td><td>0.277</td><td class="frag" data-frag="v">shifted</td></tr>
+    <tr><td>amount, all lines</td><td>9e-32</td><td>0.075</td><td class="frag" data-frag="v">stable when pooled</td></tr>
   </table>
-  <p class="small mt">With 3,000 claims a week, a tiny move can be significant. Report it, then say it does not matter.</p>
-  <aside class="notes"><p>Real numbers of the course's run. By week 4 the tenure p-value was 0.48: the decoy is at the edge of what 3,000 claims can detect. The amount's p-value is tiny and its pooled PSI small: the next slide shows why both are true.</p></aside>
+  <p class="small mt frag">With 3,000 claims a week, a tiny move can be significant; PSI says whether it matters. Report it, then say it does not.</p>
+  <aside class="notes"><p>The recap line is all the room needs on the KS test; this course uses it, it does not teach it. Ask the room to give each row a verdict from its two numbers. Press 1: the verdicts. Press 2: the rule. Real numbers of the course's run. By week 4 the tenure p-value was 0.48: the decoy is at the edge of what 3,000 claims can detect. The amount's p-value is tiny and its pooled PSI small: the next slide shows why both are true.</p></aside>
 </section>
 
 <section class="slide" id="by-segment" data-lo="LO7">
-  <div class="kicker">Lab 4.3 · by line of business</div>
-  <h2>Pooled over all lines the amount looks stable; motor amounts shifted</h2>
+  <div class="kicker">By line of business</div>
+  <h2>The claim amount's PSI in week 4, pooled and by line</h2>
   <div class="cols cols-3">
     <div class="stat center"><div class="big">0.064</div><div class="lbl">amount PSI, all lines, week 4</div></div>
-    <div class="stat center"><div class="big">0.290</div><div class="lbl">motor claims only</div></div>
-    <div class="stat center"><div class="big">0.010 · 0.035</div><div class="lbl">health · property</div></div>
+    <div class="stat center frag"><div class="big">0.290</div><div class="lbl">motor claims only</div></div>
+    <div class="stat center frag"><div class="big">0.010 · 0.035</div><div class="lbl">health · property</div></div>
   </div>
-  <div class="callout tip mt"><b>Compute drift where the model behaves differently.</b> A shift in a minority segment disappears in the pooled number.</div>
-  <aside class="notes"><p>From <code>tools/drift.py --by line</code> in the course's run; week 3 had motor amounts at 0.353. The planted change multiplied motor amounts by 1.6 from week 3. Channel shifted in every line (0.23 to 0.30 in week 4), which is why it also shows pooled.</p></aside>
+  <div class="callout tip mt frag"><b>Compute drift where the model behaves differently.</b> A shift in a minority segment disappears in the pooled number.</div>
+  <aside class="notes"><p>Lab 4.3. Pooled, the amount looks stable. Ask: could one line have shifted anyway? Press 1: motor. Press 2: the other lines. Press 3: the rule. From <code>tools/drift.py --by line</code> in the course's run; week 3 had motor amounts at 0.353. The planted change multiplied motor amounts by 1.6 from week 3. Channel shifted in every line (0.23 to 0.30 in week 4), which is why it also shows pooled.</p></aside>
 </section>
 
 <section class="slide" id="concept-drift-hidden" data-lo="LO7">
@@ -322,14 +323,14 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
     <tr><th>Illustration</th><th class="num">Largest PSI of any feature</th><th class="num">Agreement with the labels</th></tr>
     <tr><td>Week 9</td><td class="num">0.04</td><td class="num">74%</td></tr>
     <tr><td>Week 10</td><td class="num">0.05</td><td class="num">72%</td></tr>
-    <tr class="hl"><td>Week 11</td><td class="num">0.04</td><td class="num">66%</td></tr>
-    <tr class="hl"><td>Week 12</td><td class="num">0.05</td><td class="num">61%</td></tr>
+    <tr class="hl frag"><td>Week 11</td><td class="num">0.04</td><td class="num">66%</td></tr>
+    <tr class="hl frag"><td>Week 12</td><td class="num">0.05</td><td class="num">61%</td></tr>
   </table>
   <ul class="bullets small mt">
-    <li>Every input is stable, but the right answer changed: a new pattern of staged motor accidents looks like ordinary claims</li>
-    <li>A drift check on inputs cannot see it. Only the agreement with labels, week by week, shows it</li>
+    <li class="frag">Every input is stable, but the right answer changed: a new pattern of staged motor accidents looks like ordinary claims</li>
+    <li class="frag">A drift check on inputs cannot see it. Only the agreement with labels, week by week, shows it</li>
   </ul>
-  <aside class="notes"><p>An invented example, not from the lab: the replay of lab 4.3 plants data drift only. It shows why the two kinds of drift need two kinds of evidence. Data drift is visible the day the inputs move and needs no labels; concept drift needs labels, so it is seen only after they arrive, two weeks late at the insurer. The two can also come together, or data drift can come with no harm at all, as the rising investigate share in the lab may be. AE-305 builds on this first check: training and serving skew, monitoring with delayed labels, mix shift and alerting.</p></aside>
+  <aside class="notes"><p>Read weeks 9 and 10. Presses 1 and 2: weeks 11 and 12; ask what the input check says. Presses 3 and 4: why, and what shows it. An invented example, not from the lab: the replay of lab 4.3 plants data drift only. It shows why the two kinds of drift need two kinds of evidence. Data drift is visible the day the inputs move and needs no labels; concept drift needs labels, so it is seen only after they arrive, two weeks late at the insurer. The two can also come together, or data drift can come with no harm at all, as the rising investigate share in the lab may be. Depth beyond this first check, on training and serving skew, monitoring with delayed labels, mix shift and alerting, is in AE-305.</p></aside>
 </section>
 
 <section class="slide" id="what-labels-say" data-lo="LO7">
@@ -339,11 +340,11 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
     <tr><th>Week</th><th>Investigate share of the triage model 1.0.0</th><th>Agreement with delayed labels</th></tr>
     <tr><td>1</td><td>20%</td><td>73.0%</td></tr>
     <tr><td>2</td><td>19%</td><td>74.6%</td></tr>
-    <tr class="hl"><td>3</td><td>26%</td><td>not yet known</td></tr>
-    <tr class="hl"><td>4</td><td>26%</td><td>not yet known</td></tr>
+    <tr class="hl frag"><td>3</td><td>26%</td><td>not yet known</td></tr>
+    <tr class="hl frag"><td>4</td><td>26%</td><td>not yet known</td></tr>
   </table>
-  <div class="callout tip mt"><b>Say what each kind of evidence shows.</b> Input drift is certain now; whether the triage model is wrong in weeks 3 and 4 is unknown until their labels arrive.</div>
-  <aside class="notes"><p>From the course's replay of the four weeks through the triage model 1.0.0. The rise in investigations follows the inputs (larger motor amounts) and may be right: bigger claims may deserve a look. That is the honest report: data drift is certain, concept drift and the effect on accuracy are unknown for two more weeks. What to do with labels that arrive late, and when to retrain, is AE-305's subject.</p></aside>
+  <div class="callout tip mt frag"><b>Say what each kind of evidence shows.</b> Input drift is certain now; whether the triage model is wrong in weeks 3 and 4 is unknown until their labels arrive.</div>
+  <aside class="notes"><p>Read weeks 1 and 2. Presses 1 and 2: weeks 3 and 4; ask what the insurer can say about them. Press 3: the honest report. From the course's replay of the four weeks through the triage model 1.0.0. The rise in investigations follows the inputs (larger motor amounts) and may be right: bigger claims may deserve a look. That is the honest report: data drift is certain, concept drift and the effect on accuracy are unknown for two more weeks. Depth on labels that arrive late, and on when to retrain, is in AE-305.</p></aside>
 </section>
 
 <section class="slide" id="check-drift" data-lo="LO7">
@@ -375,10 +376,10 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
   <h2>Alert on what callers feel, not on everything that can be measured</h2>
   <div class="cols cols-2">
     <div class="card c-teal flat"><h4>Page someone</h4><ul class="bullets small mb0"><li>errors above 1% for two minutes</li><li>95th percentile above 150 ms for five minutes</li></ul></div>
-    <div class="card c-navy flat"><h4>Put on a dashboard</h4><ul class="bullets small mb0"><li>CPU of one pod</li><li>one slow request</li><li>a label share moving slowly: a weekly drift report</li></ul></div>
+    <div class="card c-navy flat frag"><h4>Put on a dashboard</h4><ul class="bullets small mb0"><li>CPU of one pod</li><li>one slow request</li><li>a label share moving slowly: a weekly drift report</li></ul></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> An alert that fires and resolves by itself every few hours trains the on-call engineer to ignore it.</div>
-  <aside class="notes"><p>Symptom-based alerting follows the Google SRE book's advice: page on what users experience and keep causes for dashboards. The label-share criterion is for releases, where the comparison is clear; slow movement of the shares belongs to the drift report.</p></aside>
+  <div class="callout warn mt frag"><b>What goes wrong.</b> An alert that fires and resolves by itself every few hours trains the on-call engineer to ignore it.</div>
+  <aside class="notes"><p>Start on what pages someone. Ask what else could page, and whether it should. Press 1: what goes on a dashboard instead. Press 2: the cost of noisy alerts. Symptom-based alerting follows the Google SRE book's advice: page on what users experience and keep causes for dashboards. The label-share criterion is for releases, where the comparison is clear; slow movement of the shares belongs to the drift report.</p></aside>
 </section>
 
 <section class="slide" id="alert-rule" data-lo="LO5">
@@ -395,15 +396,15 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
 </section>
 
 <section class="slide" id="test-on-recording" data-lo="LO5">
-  <div class="kicker">Lab 4.4 · testing the rules</div>
+  <div class="kicker">Testing the rules</div>
   <h2>Test alerts on a recording, before they wake anyone</h2>
   <table class="t small">
     <tr><th>Rules</th><th>Blip at minute 6</th><th>Errors, minutes 12 to 18</th><th>Latency from minute 22</th></tr>
     <tr class="hl"><td>Reference: errors 1m, for 2m; latency 5m, for 5m</td><td>quiet</td><td>fires 14.0 to 18.8</td><td>fires from 28.0</td></tr>
-    <tr><td>Same, no <code>for:</code></td><td>quiet</td><td>fires from 12.0</td><td>fires from 23.0</td></tr>
-    <tr><td>Latency over 1m, no <code>for:</code></td><td>fires 6.0 to 7.8</td><td>unchanged rule: 14.0 to 18.8</td><td>fires from 22.0</td></tr>
+    <tr class="frag"><td>Same, no <code>for:</code></td><td>quiet</td><td>fires from 12.0</td><td>fires from 23.0</td></tr>
+    <tr class="frag"><td>Latency over 1m, no <code>for:</code></td><td>fires 6.0 to 7.8</td><td>unchanged rule: 14.0 to 18.8</td><td>fires from 22.0</td></tr>
   </table>
-  <aside class="notes"><p>From the course's run of <code>promlite rules</code> on <code>spike.jsonl</code>, 30 minutes scraped every 15 seconds. In the third row only the latency rule changed. Adding <code>for: 2m</code> to that 1-minute rule silenced the blip again and fired from minute 24.0. Both the window and the duration buy quiet with delay; choose them from what the head of claims operations can tolerate. <code>promtool test rules</code> does the same for real Prometheus.</p></aside>
+  <aside class="notes"><p>Lab 4.4. Read the reference row. Before each press ask what will change: press 1 drops the duration, press 2 also shortens the latency window. From the course's run of <code>promlite rules</code> on <code>spike.jsonl</code>, 30 minutes scraped every 15 seconds. In the third row only the latency rule changed. Adding <code>for: 2m</code> to that 1-minute rule silenced the blip again and fired from minute 24.0. Both the window and the duration buy quiet with delay; choose them from what the head of claims operations can tolerate. <code>promtool test rules</code> does the same for real Prometheus.</p></aside>
 </section>
 
 <section class="slide" id="runbook" data-lo="LO5 LO7">
@@ -412,13 +413,13 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
   <div class="cols cols-2">
     <ul class="bullets small">
       <li><b>Accountable for a rollback decision:</b> the head of claims operations</li>
-      <li>For each alert: what the caller sees, the first three checks</li>
-      <li>When to roll back, and the exact command</li>
-      <li>Who to tell: the head of claims operations, the platform channel, the data protection officer if personal data may have leaked</li>
+      <li class="frag">For each alert: what the caller sees, the first three checks</li>
+      <li class="frag">When to roll back, and the exact command</li>
+      <li class="frag">Who to tell: the head of claims operations, the platform channel, the data protection officer if personal data may have leaked</li>
     </ul>
-    <div class="card c-amber tint"><h4>Linked from the alert</h4><p class="small mb0"><code>runbook_url: RUNBOOK.md#errors</code>: the page opens from the notification.</p></div>
+    <div class="card c-amber tint frag"><h4>Linked from the alert</h4><p class="small mb0"><code>runbook_url: RUNBOOK.md#errors</code>: the page opens from the notification.</p></div>
   </div>
-  <aside class="notes"><p>The check refuses a runbook without an accountable name. Ask: who in your organisation is named in a runbook as accountable for a model's decisions? Often nobody, which is the gap this slide is about.</p></aside>
+  <aside class="notes"><p>Start on the accountable name. Presses 1 to 3: what each alert needs, when to roll back, who to tell. Press 4: how the engineer finds the page. The check refuses a runbook without an accountable name. Ask: who in your organisation is named in a runbook as accountable for a model's decisions? Often nobody, which is the gap this slide is about.</p></aside>
 </section>
 
 <section class="slide" id="first-checks" data-lo="LO5 LO7">
@@ -426,11 +427,11 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
   <h2>Every alert starts with the same three questions, in the same order</h2>
   <div class="cols cols-3">
     <div class="card c-amber"><h4>1 · Is it full?</h4><p class="small mb0">Ready replicas, processor and memory against their limits, requests in flight. If full: add replicas, then check the sizing.</p></div>
-    <div class="card c-coral"><h4>2 · What changed?</h4><p class="small mb0">The release log, the last apply, the label shares by version. If a release lines up with the alert: roll it back first.</p></div>
-    <div class="card c-navy"><h4>3 · Is a dependency at fault?</h4><p class="small mb0">The policy lookup span and the rate of <code>dependency-failed</code>. If so: tell its owner and keep answering with the typed error.</p></div>
+    <div class="card c-coral frag"><h4>2 · What changed?</h4><p class="small mb0">The release log, the last apply, the label shares by version. If a release lines up with the alert: roll it back first.</p></div>
+    <div class="card c-navy frag"><h4>3 · Is a dependency at fault?</h4><p class="small mb0">The policy lookup span and the rate of <code>dependency-failed</code>. If so: tell its owner and keep answering with the typed error.</p></div>
   </div>
-  <div class="callout tip mt"><b>Write the commands down.</b> Each check is one dashboard panel or one command in the runbook, never typed from memory.</div>
-  <aside class="notes"><p>The order saves time: capacity and recent change explain most pages, and both have a quick action that can be undone. It follows Day 3's table: slow and full is capacity, fast and wrong is the model, and a slow dependency shows as one long span in an otherwise fast trace. Ask: the latency alert fires ten minutes after a ConfigMap change raised the lookup timeout; which check finds it? The second, what changed. In lab 4.4 each alert's section of the runbook lists its first checks.</p></aside>
+  <div class="callout tip mt frag"><b>Write the commands down.</b> Each check is one dashboard panel or one command in the runbook, never typed from memory.</div>
+  <aside class="notes"><p>Start on the first question. Before each press ask the room for the next one. Presses 1 and 2: what changed, then the dependency. Press 3: where the commands live. The order saves time: capacity and recent change explain most pages, and both have a quick action that can be undone. It follows Day 3's table: slow and full is capacity, fast and wrong is the model, and a slow dependency shows as one long span in an otherwise fast trace. Ask: the latency alert fires ten minutes after a ConfigMap change raised the lookup timeout; which check finds it? The second, what changed. In lab 4.4 each alert's section of the runbook lists its first checks.</p></aside>
 </section>
 
 <section class="slide" id="choose-capstone" data-lo="LO1">
@@ -438,11 +439,11 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
   <h2>Choose the model you will take to a monitored service</h2>
   <div class="cols cols-3">
     <div class="card c-teal"><h4>The triage model</h4><p class="small mb0">The course's model, with every artefact you built this week.</p></div>
-    <div class="card c-cyan"><h4>The similar-claims model</h4><p class="small mb0">The second model, with its own memory, start-up and release questions.</p></div>
-    <div class="card c-purple"><h4>Your own</h4><p class="small mb0">A model from your work, with synthetic or public data only.</p></div>
+    <div class="card c-cyan frag"><h4>The similar-claims model</h4><p class="small mb0">The second model, with its own memory, start-up and release questions.</p></div>
+    <div class="card c-purple frag"><h4>Your own</h4><p class="small mb0">A model from your work, with synthetic or public data only.</p></div>
   </div>
   <p class="small mt">Write the choice, the reason and the objective you will defend in <code>CAPSTONE.md</code>.</p>
-  <aside class="notes"><p>Remind participants that their own model must use no real personal data in a public repository. The defence is eight minutes and four minutes of questions, and the assessor injects a fault during it.</p></aside>
+  <aside class="notes"><p>Presses 1 and 2: the other two choices. Remind participants that their own model must use no real personal data in a public repository. The defence is eight minutes and four minutes of questions, and the assessor injects a fault during it.</p></aside>
 </section>
 
 <section class="slide" id="check-alerts" data-lo="LO5">
@@ -469,11 +470,11 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
   <div class="kicker">Day 4 · wrap-up</div>
   <h2>Three things to keep from the course</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Release on evidence</h4><p class="small mb0">A canary against written criteria, compared like with like, and a log entry with its files.</p></div>
-    <div class="card c-cyan"><h4>Roll back first</h4><p class="small mb0">A named person is accountable; the criteria let the person on call act at once.</p></div>
-    <div class="card c-coral"><h4>Two drifts, two kinds of evidence</h4><p class="small mb0">Inputs show data drift now; labels show concept drift later; alerts are tested before they page.</p></div>
+    <div class="card c-teal frag"><h4>Release on evidence</h4><p class="small mb0">A canary against written criteria, compared like with like, and a log entry with its files.</p></div>
+    <div class="card c-cyan frag"><h4>Roll back first</h4><p class="small mb0">A named person is accountable; the criteria let the person on call act at once.</p></div>
+    <div class="card c-coral frag"><h4>Two drifts, two kinds of evidence</h4><p class="small mb0">Inputs show data drift now; labels show concept drift later; alerts are tested before they page.</p></div>
   </div>
-  <aside class="notes"><p>Ask each participant which of the three their team would adopt first. Retraining pipelines, delayed labels and alerting policy are the subject of AE-305. Tomorrow is the capstone: build, defend, and recover from the fault the assessor injects.</p></aside>
+  <aside class="notes"><p>Before each press ask the room to name the next idea of the day; presses 1 to 3 show one card each. Ask each participant which of the three their team would adopt first. Depth on retraining pipelines, delayed labels and alerting policy is in AE-305. Tomorrow is the capstone: build, defend, and recover from the fault the assessor injects.</p></aside>
 </section>
 
 <section class="slide dark" id="next" data-lo="LO1">
@@ -481,8 +482,8 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
   <h2>Day 5: the capstone</h2>
   <ul class="bullets">
     <li>Bring your <code>CAPSTONE.md</code> and a public GitHub repository with the service, its container file and manifests</li>
-    <li>Dashboard and alerts as code, a load test against your objective, a recorded canary and rollback, a drift check</li>
-    <li>Eight minutes to defend, four minutes of questions, one injected fault</li>
+    <li class="frag">Dashboard and alerts as code, a load test against your objective, a recorded canary and rollback, a drift check</li>
+    <li class="frag">Eight minutes to defend, four minutes of questions, one injected fault</li>
   </ul>
-  <aside class="notes"><p>Give the rubric now (20/20/20/15/25) so that nobody meets it for the first time tomorrow. The capstone deck has the details.</p></aside>
+  <aside class="notes"><p>Presses 1 and 2: what to show, and how the defence runs. Give the rubric now (20/20/20/15/25) so that nobody meets it for the first time tomorrow. The capstone deck has the details.</p></aside>
 </section>

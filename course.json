@@ -1203,6 +1203,14 @@
     "closed load|closed loads",
     "open load|open loads",
     "knee",
-    "headroom"
+    "headroom",
+    "blue-green",
+    "canary|canaries",
+    "shadow|shadow release|shadow releases",
+    "runbook|runbooks",
+    "data drift",
+    "concept drift",
+    "population stability index|PSI",
+    "p-value|p-values"
   ]
 }
