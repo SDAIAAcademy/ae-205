@@ -410,17 +410,17 @@ monitoring/         dashboard and alert rules</code></pre>
 </section>
 
 <section class="slide" id="placement" data-lo="LO4">
-  <div class="kicker">Where may it run?</div>
+  <div class="kicker">Recall from FN-106: where it may run</div>
   <h2>The data each service holds decides where it may run</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>The national <b>Data Classification Policy</b> has four levels: Top Secret, Secret, Restricted, Public</li>
+      <li>FN-106's four levels of the <b>Data Classification Policy</b>: Top Secret, Secret, Restricted, Public</li>
       <li>Claims with personal and health details: the insurer classifies them <b>Restricted</b> and keeps them in the Kingdom</li>
       <li>A copy abroad is a <b>transfer</b> under the Personal Data Protection Law</li>
     </ul>
-    <div class="card c-amber tint"><h4>The lab's table</h4><p class="small mb0">For each service: what it holds, its level, where it may run, and who signs.</p></div>
+    <div class="card c-amber tint"><h4>The lab's table</h4><p class="small mb0">Per service: what it holds, its level, where it may run, who signs.</p></div>
   </div>
-  <aside class="notes"><p>The four levels are those of the national policy; that the insurer keeps Restricted data in the Kingdom is the insurer's own rule in the case study, not a quotation of the law. The dashboards are the interesting row: aggregate counts with no claim content can be classified lower, by a written decision, if the Day 3 redaction tests prove that nothing personal reaches them. Sources: Data Classification Policy; PDPL and the Regulation on Personal Data Transfer outside the Kingdom (SDAIA).</p></aside>
+  <aside class="notes"><p>FN-106 taught the levels and when a copy abroad is a transfer; this slide applies them to each service of the case. The four levels are those of the national policy; that the insurer keeps Restricted data in the Kingdom is the insurer's own rule in the case study, not a quotation of the law. The dashboards are the interesting row: aggregate counts with no claim content can be classified lower, by a written decision, if the Day 3 redaction tests prove that nothing personal reaches them. Sources: Data Classification Policy; PDPL and the Regulation on Personal Data Transfer outside the Kingdom (SDAIA).</p></aside>
 </section>
 
 <section class="slide" id="check-cluster" data-lo="LO4">
@@ -449,7 +449,7 @@ monitoring/         dashboard and alert rules</code></pre>
 
 <section class="slide" id="meet-similar" data-lo="LO3">
   <div class="kicker">The second model</div>
-  <h2>The similar-claims model turns a description into 96 numbers and finds the nearest past claims</h2>
+  <h2>The similar-claims model turns a description into 96 numbers and finds the nearest claims</h2>
   <div class="flow">
     <div class="step c-teal"><b>Description</b>"Windscreen cracked by a stone on the highway"</div>
     <div class="arrow">→</div>
@@ -511,7 +511,7 @@ monitoring/         dashboard and alert rules</code></pre>
   </div>
   <ul class="bullets small mt">
     <li>scikit-learn does not support loading a model in another version than the one that saved it</li>
-    <li>One image per model: each built from its own lock, scanned and released on its own</li>
+    <li>One image per model: each built from its own lock, scanned and released alone</li>
     <li>Until the libraries differ, one image is simpler</li>
   </ul>
   <aside class="notes"><p>The scikit-learn documentation on model persistence says there is no supported way to load a model trained with a different version, that a load across versions may give different results or crash, and recommends the same dependencies in training and production; a load across versions raises <code>InconsistentVersionWarning</code>. The same holds for other libraries such as numpy and scipy. So the moment the similar-claims model's lock moves, putting both models in one image forces one of them onto a version it was not saved with. Two images also give each model its own scan report, its own digest and its own release. Ask: what would the insurer have to do to keep a single image? Retrain the triage model with the new library and evaluate it again as a new version: a real option, but a release of its own. Sources: scikit-learn, Model persistence.</p></aside>
