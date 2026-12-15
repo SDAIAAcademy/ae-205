@@ -79,7 +79,7 @@
   <div class="kicker">The model's own signal</div>
   <h2>The share of each label is the first sign that something changed</h2>
   <div class="cols cols-3">
-    <div class="stat center"><div class="big">36%</div><div class="lbl">fast track in the training claims</div></div>
+    <div class="stat center"><div class="big">37%</div><div class="lbl">fast track in the training claims</div></div>
     <div class="stat center"><div class="big">47%</div><div class="lbl">standard</div></div>
     <div class="stat center"><div class="big">16%</div><div class="lbl">investigate</div></div>
   </div>
@@ -417,7 +417,7 @@
     <tr><td>D · 1 GPU replica</td><td class="num">125 ms</td><td class="num">7.40</td><td class="num">0.0103</td><td>meets, costs most</td></tr>
   </table>
   <div class="callout tip mt"><b>The objective is a filter, not a weight.</b> A cheap configuration that misses it is not a saving; it is a broken promise.</div>
-  <aside class="notes"><p>The 95th percentiles are an illustration; the prices are the insurer's sheet: one worker with 1 vCPU and 0.25 GiB costs 0.19625 SAR an hour, so A is 2 × 0.19625 = 0.3925, B 0.589, C 0.785, and D the graphics processor alone, 7.40. Per 1,000: the hourly cost divided by 720, the thousands of predictions in an hour at 200 a second. <code>tools/sizing.py</code> does the same in lab 3.4: a configuration with no measured rate within the objective is set aside before any cost is compared. Ask: the finance team prefers A because it halves the bill. What do you answer? That A breaks the objective at the peak, which the head of claims operations owns; the choice between B and A is hers to make knowingly, not a sizing default.</p></aside>
+  <aside class="notes"><p>The 95th percentiles are an illustration; the prices are the insurer's sheet: one worker with 1 vCPU and 0.25 GiB costs 0.19625 SAR an hour, so A is 2 × 0.19625 = 0.3925, B 0.589, C 0.785, and D the graphics processor alone, 7.40. Per 1,000: the hourly cost divided by 720, the thousands of predictions in an hour at 200 a second. <code>tools/sizing.py</code> does the same in lab 3.4: a configuration with no measured rate within the objective is set aside before any cost is compared. Ask: the finance team prefers A because it halves the bill. What do you answer? That A breaks the objective at the peak, which the head of claims operations owns; the choice between B and A is that owner's to make knowingly, not a sizing default.</p></aside>
 </section>
 
 <section class="slide" id="cpu-or-gpu" data-lo="LO6">

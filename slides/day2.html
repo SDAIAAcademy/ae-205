@@ -17,7 +17,7 @@
       <li><code>ENV</code>, <code>USER</code>, <code>CMD</code> and <code>EXPOSE</code> change only the <b>configuration</b>, readable by anyone who pulls it</li>
       <li>A container is the image plus a thin writable layer that dies with it</li>
     </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">One image, <code>insurer/claims:1.0.0</code>, serves the triage model and the similar-claims model; <code>CLAIMS_SERVICE</code> picks one.</p></div>
+    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">One image, <code>insurer/claims:1.0.0</code>, serves both models; <code>CLAIMS_SERVICE</code> picks one.</p></div>
   </div>
   <aside class="notes"><p>The Open Container Initiative image specification defines this: an image is a manifest, a configuration and an ordered list of layers. Ask: if a later layer deletes a file an earlier layer added, is the file gone from the image? No, it is hidden but still shipped. That matters for secrets in session 2.</p></aside>
 </section>
@@ -57,10 +57,10 @@ RUN uv sync --frozen --no-dev</code></pre>
   <div class="kicker">Two small lines</div>
   <h2>A slim base and a non-root user cost nothing and remove a lot</h2>
   <div class="cols cols-2">
-    <div class="card c-teal flat"><h4>python:3.12-slim</h4><p class="small mb0">The minimum Python needs. The full image adds compilers that the service never uses and a scanner still reports.</p></div>
+    <div class="card c-teal flat"><h4>python:3.12-slim</h4><p class="small mb0">The minimum Python needs. The full image adds compilers the service never uses, and a scanner reports them.</p></div>
     <div class="card c-coral flat"><h4>USER 10001</h4><p class="small mb0">A process that escapes the service has no root rights. The manifest enforces it with <code>runAsNonRoot</code>.</p></div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> A tag like <code>python:3</code> or <code>latest</code> moves under you. Pin the base tag at least; the next slides pin by digest.</div>
+  <div class="callout warn mt"><b>What goes wrong.</b> A tag like <code>python:3</code> or <code>latest</code> moves under you; the next slides pin by digest.</div>
   <aside class="notes"><p>The verified images of the course's run are <code>python:3.12-slim</code> and <code>ghcr.io/astral-sh/uv:0.13.5</code>. Distroless or Alpine bases are smaller still; Alpine uses musl, so some wheels must be built from source. For this course, slim is the default and the stretch asks for a digest pin.</p></aside>
 </section>
 
@@ -125,7 +125,7 @@ TAG     DIGEST
     <div class="arrow">→</div>
     <div class="step c-purple"><b>3 · Release it</b>the manifest and the release log name the digest</div>
     <div class="arrow">→</div>
-    <div class="step c-coral"><b>4 · Prove it</b>the digest each pod runs equals the one evaluated</div>
+    <div class="step c-coral"><b>4 · Prove it</b>each pod runs the digest evaluated</div>
   </div>
   <div class="callout warn mt"><b>What goes wrong.</b> A rebuild after the evaluation is a new image, to be evaluated again.</div>
   <aside class="notes"><p>Step 4 is one command: <code>kubectl get pods -l app=triage -o jsonpath='{.items[*].status.containerStatuses[*].imageID}'</code> prints the digest of the image each pod runs. Two hashes now travel together: the model file's sha256 from the registry (Day 1) and the image's digest. Together they answer an auditor's question "is this what you tested?" with a comparison, not a belief. AE-305 builds the pipeline that promotes one digest from staging to production; here the rule is enough: build once, evaluate that build, ship that build.</p></aside>
@@ -194,7 +194,7 @@ h11  0.14.0  PYSEC-2026-348 0.16.0       GHSA-vqfr-h8mv-ghfj, CVE-2025-43859</co
     <div class="arrow">→</div>
     <div class="step c-navy"><b>4 · Record</b>findings with no fix, with a date to look again</div>
   </div>
-  <div class="callout warn mt"><b>What goes wrong.</b> Suppressing a finding in the scanner's configuration makes the report clean and leaves the flaw running.</div>
+  <div class="callout warn mt"><b>What goes wrong.</b> Suppressing a finding in the scanner makes the report clean and leaves the flaw running.</div>
   <aside class="notes"><p>In the lab: <code>h11&gt;=0.16</code> in <code>pyproject.toml</code>, then <code>uv lock --upgrade-package h11</code>, which moved the lock to 0.16.0 in the course's run, and pip-audit then found no known vulnerability. The contract tests from Day 1 still pass: that is the proof the upgrade broke nothing.</p></aside>
 </section>
 
@@ -305,8 +305,8 @@ $ docker compose exec review printenv REVIEW_HOLD_SCORE
   <div class="cols cols-2">
     <pre class="code s" data-file="the project"><code class="language-text">k8s/kind.yaml       the cluster itself
 k8s/config.yaml     settings (a ConfigMap)
-k8s/triage.yaml       Deployment and Service
-k8s/similar.yaml     Deployment and Service
+k8s/triage.yaml     Deployment and Service
+k8s/similar.yaml    Deployment and Service
 monitoring/         dashboard and alert rules</code></pre>
     <ul class="bullets small">
       <li>A change is a reviewed commit; a pipeline applies it with <code>kubectl apply -f k8s/</code></li>
@@ -371,7 +371,7 @@ monitoring/         dashboard and alert rules</code></pre>
     <div class="arrow frag" data-frag="c">→</div>
     <div class="step c-coral frag" data-frag="c"><b>3 · Old pod out</b>maxUnavailable 0: capacity never drops</div>
   </div>
-  <div class="callout tip mt frag" data-frag="c"><b>Takeaway.</b> A version that never becomes ready never takes traffic: the rollout stops and the old pods keep serving.</div>
+  <div class="callout tip mt frag" data-frag="c"><b>Takeaway.</b> A version that never becomes ready takes no traffic: the rollout stops and old pods keep serving.</div>
   <aside class="notes"><p>Press once per step. This is the stretch of lab 2.3. Only a change to the pod template starts a rollout: applying an edited <code>k8s/config.yaml</code> leaves the running pods on the old values, because the triage model reads <code>claims-config</code> through <code>envFrom</code> at start. <code>kubectl rollout restart deployment/triage</code> rolls new pods that read it, behind readiness as above. Day 4 goes further: a rolling update moves all traffic within minutes, which is why a canary is used when the question is whether the new model is better, not only whether it starts.</p></aside>
 </section>
 
@@ -387,7 +387,7 @@ monitoring/         dashboard and alert rules</code></pre>
   <ul class="bullets small mt">
     <li>maxUnavailable: pods that may be missing; maxSurge: extra pods that may start</li>
     <li>Percentages: maxUnavailable rounds down, maxSurge rounds up</li>
-    <li>At a 200-a-second peak, the first two rows break the objective in every release</li>
+    <li>At a 200-a-second peak, the first two rows leave less than the plan in every release</li>
   </ul>
   <aside class="notes"><p>From the Kubernetes Deployment documentation: both fields take a number or a percentage, both default to 25%, maxUnavailable rounds down and maxSurge rounds up, and they cannot both be 0. With 4 replicas, 25% is exactly 1 for both. maxSurge costs room: the node must fit one more pod's requests during the release, or the new pod waits as Pending and the rollout stalls. Ask: the triage model runs 2 replicas in the lab with maxUnavailable 0 and maxSurge 1; how many pods exist at the busiest moment of a rollout? Three. Sources: Kubernetes, Deployments.</p></aside>
 </section>
@@ -467,10 +467,10 @@ monitoring/         dashboard and alert rules</code></pre>
   <h2>The index lives in memory, and loading it is the slow part</h2>
   <div class="cols cols-3">
     <div class="stat center"><div class="big">19 MB</div><div class="lbl">50,000 × 96 float32 numbers</div></div>
-    <div class="stat center"><div class="big">586 ms</div><div class="lbl">Similar-claims model load, against 60 ms for the triage model</div></div>
+    <div class="stat center"><div class="big">586 ms</div><div class="lbl">Similar-claims load, against 60 ms for triage</div></div>
     <div class="stat center"><div class="big">+40 MiB</div><div class="lbl">memory at ready, 223 against 184 MiB</div></div>
   </div>
-  <p class="small mt">Searching every vector is fine at this size; beyond a few million, an approximate index trades a little recall for speed.</p>
+  <p class="small mt">Searching every vector is fine at this size; past a few million, an approximate index trades some recall for speed.</p>
   <aside class="notes"><p>Measured in the course's run of lab 2.4 on a laptop. Time to ready was 18.7 s for the similar-claims model and 21.9 s for the triage model: mostly imports, and it varies from run to run, so read the load times for the difference between the models. The index size is arithmetic: 50,000 × 96 × 4 bytes.</p></aside>
 </section>
 
@@ -510,9 +510,9 @@ monitoring/         dashboard and alert rules</code></pre>
     <div class="card c-coral flat"><h4>Similar-claims model 1.1.0 (planned)</h4><p class="small mb0">Trained with a newer scikit-learn. One environment holds one version of a package.</p></div>
   </div>
   <ul class="bullets small mt">
-    <li>scikit-learn supports no loading of a model in another version than the one that saved it</li>
+    <li>scikit-learn does not support loading a model in another version than the one that saved it</li>
     <li>One image per model: each built from its own lock, scanned and released on its own</li>
-    <li>Until the libraries differ, one image is simpler: the insurer splits it when the locks split</li>
+    <li>Until the libraries differ, one image is simpler</li>
   </ul>
   <aside class="notes"><p>The scikit-learn documentation on model persistence says there is no supported way to load a model trained with a different version, that a load across versions may give different results or crash, and recommends the same dependencies in training and production; a load across versions raises <code>InconsistentVersionWarning</code>. The same holds for other libraries such as numpy and scipy. So the moment the similar-claims model's lock moves, putting both models in one image forces one of them onto a version it was not saved with. Two images also give each model its own scan report, its own digest and its own release. Ask: what would the insurer have to do to keep a single image? Retrain the triage model with the new library and evaluate it again as a new version: a real option, but a release of its own. Sources: scikit-learn, Model persistence.</p></aside>
 </section>
@@ -542,7 +542,7 @@ monitoring/         dashboard and alert rules</code></pre>
   <h2>Three things to keep from today</h2>
   <div class="cols cols-3">
     <div class="card c-teal"><h4>Build once, ship the digest</h4><p class="small mb0">Lock first, code last, two stages, a non-root user; deploy the digest that passed evaluation.</p></div>
-    <div class="card c-cyan"><h4>Scan, fix, rescan, record</h4><p class="small mb0">Fix what is reachable and fixable; secrets come from the runtime; list every difference between environments.</p></div>
+    <div class="card c-cyan"><h4>Scan, fix, rescan, record</h4><p class="small mb0">Fix what is reachable and fixable; secrets come from the runtime; list how environments differ.</p></div>
     <div class="card c-coral"><h4>Manifests are the contract with the cluster</h4><p class="small mb0">Kept as code: probes, limits, restarts and rollout settings, one image per model when libraries conflict.</p></div>
   </div>
   <aside class="notes"><p>Ask each participant for one number from today that they did not expect. Tomorrow the service is observed and loaded: metrics, logs, traces, a load test and a sizing decision.</p></aside>
