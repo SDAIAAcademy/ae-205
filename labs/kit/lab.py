@@ -1,6 +1,6 @@
 """Check the evidence of a lab.
 
-    uv run ../lab.py check 2.3       (inside the lab's folder, rifd-labs/2.3)
+    uv run ../lab.py check 2.3       (inside the lab's folder, claims-labs/2.3)
 
 It reads the files the lab asks for, runs the tests and tools that prove them, and prints PASS or
 what is missing. It cannot judge a placement decision, a runbook or a release note: your trainer
@@ -83,26 +83,26 @@ def filled(rel: str, rows: list[str]) -> None:
 # ---------------------------------------------------------------- Day 1
 
 def check_1_1() -> None:
-    art = HERE / "artefacts" / "farz-1.0.0"
+    art = HERE / "artefacts" / "triage-1.0.0"
     for f in ("model.skops", "signature.json", "metadata.json", "requirements.txt"):
-        need((art / f).is_file(), f"artefacts/farz-1.0.0/{f}")
-    meta = jsonfile("artefacts/farz-1.0.0/metadata.json") or {}
+        need((art / f).is_file(), f"artefacts/triage-1.0.0/{f}")
+    meta = jsonfile("artefacts/triage-1.0.0/metadata.json") or {}
     need(meta.get("decision", {}).get("investigate_threshold") == 0.30, "the decision rule is in the artefact (investigate at 0.30)",
          "metadata.json has no decision rule: the notebook's cell 14 is not in the artefact")
-    pins = text("artefacts/farz-1.0.0/requirements.txt").split()
+    pins = text("artefacts/triage-1.0.0/requirements.txt").split()
     need(pins and all("==" in p for p in pins) and any(p.startswith("scikit-learn==") for p in pins), "requirements.txt pins every library with ==")
     if (art / "requirements.txt").is_file():
-        code, out = sh(["uv", "run", "--isolated", "--no-project", "--quiet", "--with-requirements", "artefacts/farz-1.0.0/requirements.txt",
-                        "python", "tools/check_reload.py", "artefacts/farz-1.0.0"])
+        code, out = sh(["uv", "run", "--isolated", "--no-project", "--quiet", "--with-requirements", "artefacts/triage-1.0.0/requirements.txt",
+                        "python", "tools/check_reload.py", "artefacts/triage-1.0.0"])
         need(code == 0 and "10 of 10" in out, "a clean environment with only the pins reproduces 10 of 10 reference predictions",
              "the clean reload does not reproduce the ten reference predictions: " + (out.splitlines()[0] if out else ""))
 
 
 def check_1_2() -> None:
     reg = jsonfile("registry/registry.json") or {}
-    farz = reg.get("models", {}).get("farz", {})
-    versions = farz.get("versions", {})
-    need({"1.0.0", "1.1.0"} <= set(versions), "farz 1.0.0 and 1.1.0 are registered")
+    triage = reg.get("models", {}).get("triage", {})
+    versions = triage.get("versions", {})
+    need({"1.0.0", "1.1.0"} <= set(versions), "triage 1.0.0 and 1.1.0 are registered")
     data_hash = ""
     code, out = py("import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())", str(DATA / "claims.csv"))
     if code == 0:
@@ -112,12 +112,12 @@ def check_1_2() -> None:
         need(tags.get("data_sha256") == data_hash, f"{v} is tagged with the training data's sha256", f"{v}: tag data_sha256 is missing or is not the hash of data/claims.csv")
         need(len(tags) >= 2, f"{v} has a second tag (who trained it, from which commit)", f"{v}: add a tag naming who trained it or the commit")
         need(rec.get("metrics", {}).get("macro_f1"), f"{v} carries its metrics")
-    aliases = farz.get("aliases", {})
+    aliases = triage.get("aliases", {})
     need(aliases.get("champion") == "1.0.0", "champion points at 1.0.0", "set the alias champion to 1.0.0")
     need(aliases.get("challenger") == "1.1.0", "challenger points at 1.1.0", "set the alias challenger to 1.1.0")
-    code, out = sh(["uv", "run", "--quiet", "python", "-m", "rifd.registry", "load", "--name", "farz", "--ref", "champion"])
-    need(code == 0 and "10 of 10" in out, "farz@champion loads and reproduces its reference predictions", "farz@champion does not load: " + out[-200:])
-    code, out = sh(["uv", "run", "--quiet", "python", "-m", "rifd.registry", "register", "--name", "farz", "--version", "1.0.0", "--from", "models/farz-1.1.0"])
+    code, out = sh(["uv", "run", "--quiet", "python", "-m", "claims_service.registry", "load", "--name", "triage", "--ref", "champion"])
+    need(code == 0 and "10 of 10" in out, "triage@champion loads and reproduces its reference predictions", "triage@champion does not load: " + out[-200:])
+    code, out = sh(["uv", "run", "--quiet", "python", "-m", "claims_service.registry", "register", "--name", "triage", "--version", "1.0.0", "--from", "models/triage-1.1.0"])
     need(code != 0 and "already registered" in out, "the registry refuses to overwrite 1.0.0")
 
 
@@ -127,8 +127,8 @@ def check_1_3() -> None:
 
 def check_1_4() -> None:
     pytest("tests/test_health.py")
-    app = text("src/rifd/app.py")
-    need('"/health"' not in app, "the old /health check is gone", "src/rifd/app.py still serves /health, which says OK with no model")
+    app = text("src/claims_service/app.py")
+    need('"/health"' not in app, "the old /health check is gone", "src/claims_service/app.py still serves /health, which says OK with no model")
 
 
 # ---------------------------------------------------------------- Day 2
@@ -176,8 +176,8 @@ def check_2_1() -> None:
     if not tool:
         passed.append("no container runtime answers here: the image size and build time were not measured by this check")
         return
-    code, out = sh([tool, "image", "inspect", "rifd/claims:1.0.0", "--format", "{{.Size}}"], timeout=60)
-    if need(code == 0, "the image rifd/claims:1.0.0 exists", "build it: docker build -t rifd/claims:1.0.0 ."):
+    code, out = sh([tool, "image", "inspect", "insurer/claims:1.0.0", "--format", "{{.Size}}"], timeout=60)
+    if need(code == 0, "the image insurer/claims:1.0.0 exists", "build it: docker build -t insurer/claims:1.0.0 ."):
         mb = int(out.splitlines()[-1]) / 1e6
         need(mb < 500, f"the image is {mb:.0f} MB, under 500 MB", f"the image is {mb:.0f} MB: the objective is under 500 MB")
 
@@ -194,18 +194,18 @@ def check_2_2() -> None:
         code, out = sh(["uv", "run", "--quiet", "pip-audit", "-r", "runs/requirements-audit.txt", "--no-deps", "--disable-pip"], timeout=300)
         need(code == 0, "pip-audit finds no known vulnerability in the service's dependencies",
              "pip-audit still reports: " + " ".join(x for x in out.splitlines() if "GHSA" in x or "PYSEC" in x or "CVE" in x)[:300])
-    key = "rifd-lookup-key-for-the-labs-only"
+    key = "claims-lookup-key-for-the-labs-only"
     leaks = [str(p.relative_to(HERE)) for p in HERE.rglob("*") if p.is_file() and p.suffix in ("", ".py", ".toml", ".yaml", ".yml", ".md", ".txt", ".json")
              and ".venv" not in p.parts and "secrets" not in p.parts and "runs" not in p.parts and key in p.read_text(encoding="utf-8", errors="ignore")]
     need(not leaks, "the key is in no file of the project (only in configuration)", "the key is still written in: " + ", ".join(leaks))
-    code, out = py("from rifd.settings import Settings; import os; os.environ['RIFD_LOOKUP_KEY']='from-env'; print(Settings().lookup_key)")
-    need(code == 0 and out.splitlines()[-1] == "from-env", "the service reads the key from its configuration", "src/rifd/settings.py does not read RIFD_LOOKUP_KEY from the environment")
+    code, out = py("from claims_service.settings import Settings; import os; os.environ['CLAIMS_LOOKUP_KEY']='from-env'; print(Settings().lookup_key)")
+    need(code == 0 and out.splitlines()[-1] == "from-env", "the service reads the key from its configuration", "src/claims_service/settings.py does not read CLAIMS_LOOKUP_KEY from the environment")
 
 
 def check_2_3() -> None:
-    docs = yaml_docs("k8s/farz.yaml")
+    docs = yaml_docs("k8s/triage.yaml")
     dep = next((d for d in docs if d.get("kind") == "Deployment"), None)
-    if not need(dep, "k8s/farz.yaml has a Deployment"):
+    if not need(dep, "k8s/triage.yaml has a Deployment"):
         return
     c = dep["spec"]["template"]["spec"]["containers"][0]
     image = c.get("image", "")
@@ -217,22 +217,22 @@ def check_2_3() -> None:
     res = c.get("resources", {})
     need(res.get("requests", {}).get("memory") and res.get("limits", {}).get("memory") and res.get("limits", {}).get("cpu"), "requests and limits for memory and CPU")
     env = c.get("env", [])
-    plain = [e for e in env if e.get("name") == "RIFD_LOOKUP_KEY" and "value" in e]
-    need(not plain, "the key comes from a Secret, not a plain value", "RIFD_LOOKUP_KEY is a plain value in the manifest: use valueFrom.secretKeyRef")
-    filled("PLACEMENT.md", ["Farz", "Shabih", "Metrics"])
+    plain = [e for e in env if e.get("name") == "CLAIMS_LOOKUP_KEY" and "value" in e]
+    need(not plain, "the key comes from a Secret, not a plain value", "CLAIMS_LOOKUP_KEY is a plain value in the manifest: use valueFrom.secretKeyRef")
+    filled("PLACEMENT.md", ["Triage service", "Similar-claims service", "Metrics"])
     t = text("PLACEMENT.md")
-    need(re.search(r"Who signs this off at Rifd:\s*\S", t), "PLACEMENT.md names who signs it off")
+    need(re.search(r"Who signs this off at the insurer:\s*\S", t), "PLACEMENT.md names who signs it off")
     if shutil.which("kubectl"):
-        code, out = sh(["kubectl", "get", "deployment", "farz", "-o", "jsonpath={.status.readyReplicas}"], timeout=30)
+        code, out = sh(["kubectl", "get", "deployment", "triage", "-o", "jsonpath={.status.readyReplicas}"], timeout=30)
         if code == 0:
-            need(out.strip() not in ("", "0"), f"the cluster reports {out.strip() or 0} ready replicas of farz")
+            need(out.strip() not in ("", "0"), f"the cluster reports {out.strip() or 0} ready replicas of triage")
         else:
             passed.append("no cluster answers here: the deployment was checked as a file only")
 
 
 def check_2_4() -> None:
     pytest("tests/test_similar.py")
-    for svc in ("farz", "shabih"):
+    for svc in ("triage", "similar"):
         m = jsonfile(f"runs/measure_{svc}.json")
         need(m and m.get("ready_s") and m.get("rss_ready_mib"), f"runs/measure_{svc}.json holds time to ready and memory",
              f"save the measurement: uv run python tools/measure.py --service {svc} > runs/measure_{svc}.json")
@@ -241,22 +241,22 @@ def check_2_4() -> None:
 # ---------------------------------------------------------------- Day 3
 
 def check_3_1() -> None:
-    code, out = py("from fastapi.testclient import TestClient; from rifd.app import create_app\n"
+    code, out = py("from fastapi.testclient import TestClient; from claims_service.app import create_app\n"
                    "import json\nwith TestClient(create_app()) as c:\n"
-                   " c.post('/v1/triage', json={'claim_id':'CLM-050001','line':'property','region':'asir','channel':'app','amount_sar':900.0,'policy_tenure_months':12,'prior_claims_12m':0,'days_to_report':2})\n"
+                   " c.post('/v1/triage', json={'claim_id':'CLM-050001','line':'property','region':'r1','channel':'app','amount_sar':900.0,'policy_tenure_months':12,'prior_claims_12m':0,'days_to_report':2})\n"
                    " print(json.dumps(c.get('/metrics').text))")
     body = next((json.loads(x) for x in reversed(out.splitlines()) if x.startswith('"')), "") if code == 0 else ""  # log lines may follow
-    for name in ("rifd_requests_total", "rifd_request_duration_seconds_bucket", "rifd_predictions_total"):
+    for name in ("claims_requests_total", "claims_request_duration_seconds_bucket", "claims_predictions_total"):
         need(name in body, f"/metrics exposes {name}")
     need('le="0.15"' in body, "the histogram has a bucket at the 150 ms objective")
     dash = jsonfile("monitoring/dashboard.json") or {}
     exprs = [t["expr"] for p in dash.get("panels", []) for t in p.get("targets", [])]
     need(any("histogram_quantile(0.99" in e for e in exprs), "the dashboard graphs the 99th percentile")
-    need(any("rifd_predictions_total" in e for e in exprs), "the dashboard graphs the prediction distribution")
+    need(any("claims_predictions_total" in e for e in exprs), "the dashboard graphs the prediction distribution")
     s = HERE / "runs" / "metrics.jsonl"
     if need(s.is_file(), "runs/metrics.jsonl: a recording of /metrics while traffic ran"):
         code, out = sh(["uv", "run", "--quiet", "python", "tools/promlite.py", "query", "--series", "runs/metrics.jsonl", "--last",
-                        "--expr", 'histogram_quantile(0.95, sum by (le) (rate(rifd_request_duration_seconds_bucket{route="/v1/triage"}[30s])))'])
+                        "--expr", 'histogram_quantile(0.95, sum by (le) (rate(claims_request_duration_seconds_bucket{route="/v1/triage"}[30s])))'])
         need(code == 0 and "{}" in out and "nan" not in out.lower(), "the recording gives a 95th percentile: " + (out.splitlines()[-1] if out else ""))
 
 
@@ -282,7 +282,7 @@ def check_3_3() -> None:
     rep = jsonfile("runs/load.json") or {}
     steps = rep.get("steps", [])
     need(len(steps) >= 3, "runs/load.json has three rates")
-    need("replay" in rep.get("file", ""), "the load test sends the replay claims, not one claim", "the load test sent loadtest/one_claim.csv: one claim over and over is not the traffic Farz will see")
+    need("replay" in rep.get("file", ""), "the load test sends the replay claims, not one claim", "the load test sent loadtest/one_claim.csv: one claim over and over is not the traffic the triage model will see")
     need(any(not s["meets_objective"] for s in steps) and any(s["meets_objective"] for s in steps),
          "one rate holds the objective and one breaks it", "choose rates so that one holds the objective and one breaks it")
     need(re.search(r"\d", text("runs/load_note.md")), "runs/load_note.md says where the objective breaks and why")
@@ -376,7 +376,7 @@ def main() -> int:
     lab = sys.argv[2]
     mark = (HERE / "LAB").read_text().strip() if (HERE / "LAB").is_file() else ""
     if mark and mark != lab:
-        print(f"this folder is lab {mark}: run the check inside rifd-labs/{lab}")
+        print(f"this folder is lab {mark}: run the check inside claims-labs/{lab}")
         return 2
     CHECKS[lab]()
     for p in passed:

@@ -1,10 +1,10 @@
 # Settings that are not secret. The lookup key is a Secret, created from the command line:
-#   kubectl create secret generic rifd-lookup --from-literal=key=<the key you were given>
+#   kubectl create secret generic claims-lookup --from-literal=key=<the key you were given>
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: rifd-config
-  labels: {app.kubernetes.io/part-of: rifd-claims}
+  name: claims-config
+  labels: {app.kubernetes.io/part-of: claims-service}
 data:
-  RIFD_LOOKUP_MS: "120"
-  RIFD_RELEASE: "farz-1.0.0"
+  CLAIMS_LOOKUP_MS: "120"
+  CLAIMS_RELEASE: "triage-1.0.0"

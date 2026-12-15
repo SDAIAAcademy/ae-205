@@ -1879,7 +1879,7 @@ wheels = [
 ]
 
 [[package]]
-name = "rifd-claims"
+name = "claims-service"
 version = "1.0.0"
 source = { editable = "." }
 dependencies = [

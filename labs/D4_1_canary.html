@@ -1,12 +1,12 @@
 <article class="lab" data-lab="4.1">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>Release farz 1.1.0 to one claim in ten through a router, compare it with 1.0.0 on the same traffic (errors, latency, label shares and agreement with the labels that have arrived), and record a decision the head of claims operations can sign.</p>
+    <p>Release triage model 1.1.0 to one claim in ten through a router, compare it with 1.0.0 on the same traffic (errors, latency, label shares and agreement with the labels that have arrived), and record a decision the head of claims operations can sign.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
-    <li>The lab folder <code>rifd-labs/4.1</code> with both versions in <code>models/</code>, <code>tools/router.py</code>, <code>tools/compare.py</code> and an empty <code>RELEASE_LOG.md</code></li>
+    <li>The lab folder <code>claims-labs/4.1</code> with both versions in <code>models/</code>, <code>tools/router.py</code>, <code>tools/compare.py</code> and an empty <code>RELEASE_LOG.md</code></li>
     <li><code>../data/rollback_criteria.md</code>, written by the head of claims operations before the release, and the delayed labels <code>../data/replay/labels_week1.csv</code></li>
     <li>Four terminals, or one with background jobs</li>
     <li>AI policy: tutor.</li>
@@ -14,9 +14,9 @@
 
   <div class="step">
     <h3>Start both versions and the router <span class="min">5 min</span></h3>
-    <pre class="code" data-file="terminal"><code class="language-bash">cd rifd-labs/4.1
-RIFD_MODEL_DIR=models/farz-1.0.0 uv run uvicorn rifd.app:app --host 127.0.0.1 --port 8001 --log-level warning &amp;
-RIFD_MODEL_DIR=models/farz-1.1.0 uv run uvicorn rifd.app:app --host 127.0.0.1 --port 8002 --log-level warning &amp;
+    <pre class="code" data-file="terminal"><code class="language-bash">cd claims-labs/4.1
+CLAIMS_MODEL_DIR=models/triage-1.0.0 uv run uvicorn claims_service.app:app --host 127.0.0.1 --port 8001 --log-level warning &amp;
+CLAIMS_MODEL_DIR=models/triage-1.1.0 uv run uvicorn claims_service.app:app --host 127.0.0.1 --port 8002 --log-level warning &amp;
 uv run python tools/router.py --stable http://127.0.0.1:8001 --canary http://127.0.0.1:8002 --weight 0.10 --port 8000 &amp;</code></pre>
     <p>The router hashes the claim id, so a claim that is retried always reaches the same version.</p>
   </div>

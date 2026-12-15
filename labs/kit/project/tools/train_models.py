@@ -3,10 +3,10 @@
     uv run python tools/train_models.py --data ../data --out ../models --notebook ../notebook
 
 Writes the notebook's pickle and reference predictions, then four artefacts:
-  farz-1.0.0    the notebook model exported (logistic regression, investigate at 0.30)
-  farz-1.1.0    gradient boosting, investigate at 0.30: the canary of lab 4.1
-  farz-1.2.0    the same model with investigate at 0.05 in its metadata, a typo for 0.50: the faulty release of lab 4.2
-  shabih-1.0.0  the similar-claims encoder and an index of the 50,000 past claims
+  triage-1.0.0    the notebook model exported (logistic regression, investigate at 0.30)
+  triage-1.1.0    gradient boosting, investigate at 0.30: the canary of lab 4.1
+  triage-1.2.0    the same model with investigate at 0.05 in its metadata, a typo for 0.50: the faulty release of lab 4.2
+  similar-1.0.0  the similar-claims encoder and an index of the 50,000 past claims
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from sklearn.metrics import f1_score, recall_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import Normalizer
 
-from rifd import artefact
+from claims_service import artefact
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "notebook"))
@@ -64,11 +64,11 @@ def main() -> None:
     picks = [test_inputs[i] for i in range(0, 10000, 1000)]
     training = {"file": "claims.csv", "sha256": artefact.sha256(data / "claims.csv"), "rows": nb.TRAIN_ROWS, "split": "first 40,000 claims by day"}
 
-    with (nbdir / "farz_notebook.pkl").open("rb") as f:
+    with (nbdir / "triage_notebook.pkl").open("rb") as f:
         lr = pickle.load(f)
     d10 = {"investigate_threshold": nb.INVESTIGATE_AT}
     ref10 = json.loads((nbdir / "reference_predictions.json").read_text(encoding="utf-8"))
-    p = artefact.export(lr, out / "farz-1.0.0", name="farz", version="1.0.0", decision=d10, training=training, metrics={}, reference=ref10)
+    p = artefact.export(lr, out / "triage-1.0.0", name="triage", version="1.0.0", decision=d10, training=training, metrics={}, reference=ref10)
     artefact.write_pins(p)
     m10 = artefact.load(p)
     meta = json.loads((p / "metadata.json").read_text(encoding="utf-8"))
@@ -80,31 +80,31 @@ def main() -> None:
     hgb = make_pipeline(DictVectorizer(sparse=False), HistGradientBoostingClassifier(max_iter=150, learning_rate=0.1, random_state=0)).fit(X, y)
     for version, thr in (("1.1.0", 0.30), ("1.2.0", 0.05)):
         dec = {"investigate_threshold": thr}
-        p = artefact.export(hgb, out / f"farz-{version}", name="farz", version=version, decision=dec, training=training,
+        p = artefact.export(hgb, out / f"triage-{version}", name="triage", version=version, decision=dec, training=training,
                             metrics={}, reference=references(hgb, dec, picks))
         artefact.write_pins(p)
         m = artefact.load(p)
         meta = json.loads((p / "metadata.json").read_text(encoding="utf-8"))
         meta["metrics"] = score(m, test_inputs, truth)
         (p / "metadata.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"farz {version}: {meta['metrics']}")
-    print(f"farz 1.0.0: {json.loads((out / 'farz-1.0.0' / 'metadata.json').read_text(encoding='utf-8'))['metrics']}")
+        print(f"triage {version}: {meta['metrics']}")
+    print(f"triage 1.0.0: {json.loads((out / 'triage-1.0.0' / 'metadata.json').read_text(encoding='utf-8'))['metrics']}")
 
     hist = rows
     enc = make_pipeline(TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 4), min_df=3, max_features=30000),
                         TruncatedSVD(96, random_state=0), Normalizer())
     vecs = enc.fit_transform([r["description"] for r in hist]).astype(np.float32)
-    sp = out / "shabih-1.0.0"
+    sp = out / "similar-1.0.0"
     sp.mkdir(parents=True, exist_ok=True)
     sio.dump(enc, sp / "model.skops")
     np.save(sp / "index.npy", vecs)
     items = [{"claim_id": r["claim_id"], "line": r["line"], "incident": r["incident"]} for r in hist]
     (sp / "items.json").write_text(json.dumps(items) + "\n", encoding="utf-8")
     (sp / "metadata.json").write_text(json.dumps({
-        "name": "shabih", "version": "1.0.0", "dimensions": 96, "vectors": len(items),
+        "name": "similar", "version": "1.0.0", "dimensions": 96, "vectors": len(items),
         "sha256": {"model.skops": artefact.sha256(sp / "model.skops"), "index.npy": artefact.sha256(sp / "index.npy")},
         "training": {"file": "claims.csv", "rows": len(hist), "field": "description"}}, indent=2) + "\n", encoding="utf-8")
-    print(f"shabih 1.0.0: {len(items)} vectors of 96 dimensions")
+    print(f"similar 1.0.0: {len(items)} vectors of 96 dimensions")
 
 
 if __name__ == "__main__":

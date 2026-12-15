@@ -13,7 +13,7 @@ def problem_of(r, status, kind):
     assert r.status_code == status, r.text
     assert r.headers["content-type"].startswith(PROBLEM), r.headers["content-type"]
     body = r.json()
-    assert body["type"] == f"urn:rifd:problem:{kind}", body
+    assert body["type"] == f"urn:claims:problem:{kind}", body
     assert body["status"] == status
     return body
 
@@ -30,7 +30,7 @@ def test_a_valid_motor_claim_is_triaged(client):
 
 def test_the_response_names_the_model_version(client):
     body = client.post("/v1/triage", json=MOTOR).json()
-    assert body["model"] == {"name": "farz", "version": "1.0.0"}
+    assert body["model"] == {"name": "triage", "version": "1.0.0"}
 
 
 def test_a_health_claim_outside_the_network_is_triaged(client):

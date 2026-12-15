@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Line = Literal["motor", "health", "property"]
-Region = Literal["riyadh", "makkah", "eastern", "madinah", "qassim", "asir"]
+Region = Literal["r1", "r2", "r3", "r4", "r5", "r6"]
 Channel = Literal["app", "branch", "broker"]
 Label = Literal["fast_track", "standard", "investigate"]
 

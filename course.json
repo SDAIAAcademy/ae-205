@@ -74,8 +74,8 @@
     }
   ],
   "case_study": {
-    "name": "Rifd Mutual Insurance",
-    "summary": "Rifd Mutual Insurance is a fictional cooperative insurer whose claims team wants two notebook models in service: Farz, which triages each new motor, health or property claim, and Shabih, which finds similar past claims for an adjuster. Every lab works on 50,000 synthetic claims made by a seeded generator, the models the kit trains on a laptop processor, and four weeks of replayed claims with drift injected from the third week; the personal fields in the data are invented."
+    "name": "A cooperative insurer",
+    "summary": "The case organisation is a fictional cooperative insurer whose claims team wants two notebook models in service: the triage model, which sorts each new motor, health or property claim, and the similar-claims model, which finds similar past claims for an adjuster. Every lab works on 50,000 synthetic claims made by a seeded generator, the models the kit trains on a laptop processor, and four weeks of replayed claims with drift injected from the third week; the personal fields in the data are invented and regions carry coded labels."
   },
   "format": "intensive",
   "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
@@ -107,7 +107,7 @@
           ],
           "lab": {
             "id": "1.1",
-            "title": "Export Farz as an artefact",
+            "title": "Export the triage model as an artefact",
             "summary": "Export the claims-triage model with its signature and pinned dependencies and reload it in a clean environment, reproducing ten reference predictions.",
             "minutes": 25,
             "href": "D1_1_export_artefact.html",
@@ -415,7 +415,7 @@
             "href": "D2_4_similar_claims.html",
             "steps": [
               {
-                "text": "Read the Shabih artefact and its index",
+                "text": "Read the similar-claims model artefact and its index",
                 "minutes": 4
               },
               {

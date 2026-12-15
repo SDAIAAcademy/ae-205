@@ -1,6 +1,6 @@
 """Turn the notebook's pickle into an artefact (lab 1.1).
 
-    uv run python tools/export_artefact.py --pickle ../notebook/farz_notebook.pkl --out artefacts/farz-1.0.0
+    uv run python tools/export_artefact.py --pickle ../notebook/triage_notebook.pkl --out artefacts/triage-1.0.0
 
 Load the pickle once, here, because you trust where it came from (the data scientist's notebook). Everything
 downstream loads the skops file, which runs no code on load.
@@ -17,16 +17,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "notebook"))
 from train_triage import INVESTIGATE_AT  # noqa: E402  the decision rule lives in the notebook today
 
-from rifd import artefact  # noqa: E402
+from claims_service import artefact  # noqa: E402
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--pickle", default="../notebook/farz_notebook.pkl")
+    ap.add_argument("--pickle", default="../notebook/triage_notebook.pkl")
     ap.add_argument("--reference", default="../notebook/reference_predictions.json")
     ap.add_argument("--metrics", default="../notebook/notebook_metrics.json")
     ap.add_argument("--data", default="../data/claims.csv")
-    ap.add_argument("--out", default="artefacts/farz-1.0.0")
+    ap.add_argument("--out", default="artefacts/triage-1.0.0")
     ap.add_argument("--version", default="1.0.0")
     a = ap.parse_args()
 
@@ -39,7 +39,7 @@ def main() -> None:
     metrics = json.loads(Path(a.metrics).read_text(encoding="utf-8"))
     reference = json.loads(Path(a.reference).read_text(encoding="utf-8"))
 
-    out = artefact.export(pipeline, a.out, name="farz", version=a.version, decision=decision,
+    out = artefact.export(pipeline, a.out, name="triage", version=a.version, decision=decision,
                           training=training, metrics=metrics, reference=reference)
     artefact.write_pins(out)  # without pins, a fresh environment may load it with other versions
     model = artefact.load(out)

@@ -1,29 +1,29 @@
 <article class="lab" data-lab="2.4">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>Serve Shabih, which finds past claims like a new one, behind a versioned endpoint that returns no personal data, and measure how its memory and start-up compare with Farz to decide whether the two share a deployment.</p>
+    <p>Serve the similar-claims model, which finds past claims like a new one, behind a versioned endpoint that returns no personal data, and measure how its memory and start-up compare with the triage model to decide whether the two share a deployment.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
-    <li>The lab folder <code>rifd-labs/2.4</code>, with the Shabih artefact in <code>models/shabih-1.0.0</code> and the tests <code>tests/test_similar.py</code></li>
+    <li>The lab folder <code>claims-labs/2.4</code>, with the similar-claims model artefact in <code>models/similar-1.0.0</code> and the tests <code>tests/test_similar.py</code></li>
     <li><code>tools/measure.py</code>, which starts a service, times it to ready and reads its memory</li>
     <li>AI policy: tutor.</li>
   </ul>
 
   <div class="step">
-    <h3>Read the Shabih artefact and its index <span class="min">4 min</span></h3>
-    <pre class="code" data-file="terminal"><code class="language-bash">cd rifd-labs/2.4
-cat models/shabih-1.0.0/metadata.json
-uv run python -c "import json; print(json.load(open('models/shabih-1.0.0/items.json'))[0])"</code></pre>
+    <h3>Read the similar-claims model artefact and its index <span class="min">4 min</span></h3>
+    <pre class="code" data-file="terminal"><code class="language-bash">cd claims-labs/2.4
+cat models/similar-1.0.0/metadata.json
+uv run python -c "import json; print(json.load(open('models/similar-1.0.0/items.json'))[0])"</code></pre>
     <p>The encoder turns a description into 96 numbers; the index holds one such vector for each of 50,000 past claims, and <code>items.json</code> says which claim each vector is, with no personal field.</p>
   </div>
 
   <div class="step">
     <h3>Add /v1/similar with a contract and no personal fields <span class="min">9 min</span></h3>
-    <p>In <code>src/rifd/routes_similar.py</code>, replace the TODO: search the index with <code>m.search(query.description, k=query.k, line=query.line)</code> inside a span named <code>similar</code>, and answer with the <code>Similar</code> schema and the model's name and version.</p>
+    <p>In <code>src/claims_service/routes_similar.py</code>, replace the TODO: search the index with <code>m.search(query.description, k=query.k, line=query.line)</code> inside a span named <code>similar</code>, and answer with the <code>Similar</code> schema and the model's name and version.</p>
     <pre class="code" data-file="terminal"><code class="language-bash">uv run pytest tests/test_similar.py
-RIFD_SERVICE=shabih uv run uvicorn rifd.app:app --port 8001 &amp;
+CLAIMS_SERVICE=similar uv run uvicorn claims_service.app:app --port 8001 &amp;
 curl -s -X POST 127.0.0.1:8001/v1/similar -H "content-type: application/json" \
   -d '{"description": "Windscreen cracked by a stone on the highway", "k": 3}'
 kill %1</code></pre>
@@ -31,10 +31,10 @@ kill %1</code></pre>
 
   <div class="step">
     <h3>Measure memory and time to ready for both models <span class="min">7 min</span></h3>
-    <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py --service farz &gt; runs/measure_farz.json
-uv run python tools/measure.py --service shabih &gt; runs/measure_shabih.json
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/measure.py --service triage &gt; runs/measure_triage.json
+uv run python tools/measure.py --service similar &gt; runs/measure_similar.json
 cat runs/measure_*.json</code></pre>
-    <p>Then write <code>k8s/shabih.yaml</code>: a deployment of its own with a memory limit sized from your measurement and a startup probe that waits long enough.</p>
+    <p>Then write <code>k8s/similar.yaml</code>: a deployment of its own with a memory limit sized from your measurement and a startup probe that waits long enough.</p>
   </div>
 
   <div class="step">
@@ -50,14 +50,14 @@ cat runs/measure_*.json</code></pre>
   <h2>Check yourself</h2>
   <ol class="checks">
     <li>Which of the two services takes longer to load its model, and by how much?</li>
-    <li>Give one reason to run Shabih in its own deployment even though it uses the same image.</li>
+    <li>Give one reason to run the similar-claims model in its own deployment even though it uses the same image.</li>
     <li>A description can mention a person by name. What does the endpoint return about the neighbours, and what does it never return?</li>
-    <li>Shabih 1.1.0 will be trained with a newer scikit-learn than the one Farz 1.0.0 was saved with. What changes in the build, and why?</li>
+    <li>The similar-claims model 1.1.0 will be trained with a newer scikit-learn than the one the triage model 1.0.0 was saved with. What changes in the build, and why?</li>
   </ol>
 
   <details class="instructor">
     <summary>For the trainer</summary>
-    <p>In the course's run on a laptop: Farz ready in 21.9 s (model load 60 ms, 184 MiB); Shabih ready in 18.7 s (model load 586 ms, 223 MiB, about 40 MiB more). Most of the time to ready is Python importing the libraries, not the models, and it varies by machine (11 to 22 s across the course's runs): read the load times for the model difference, and use the time to ready to set the startup probe. All 200 requests to each service answered 200.</p>
-    <p>Answers: Shabih loads about ten times slower and holds its index in memory, so it needs a larger memory limit and a longer startup probe, and it scales with search traffic rather than triage traffic; the endpoint returns claim id, line, incident type and a score, never names, national ids or descriptions; the two models then need two images, each built from its own lock, because one environment holds one scikit-learn version and scikit-learn supports no loading of a model in another version than the one that saved it. Solution: <code>labs/solutions/S2_4.py</code>.</p>
+    <p>In the course's run on a laptop: the triage model ready in 21.9 s (model load 60 ms, 184 MiB); the similar-claims model ready in 18.7 s (model load 586 ms, 223 MiB, about 40 MiB more). Most of the time to ready is Python importing the libraries, not the models, and it varies by machine (11 to 22 s across the course's runs): read the load times for the model difference, and use the time to ready to set the startup probe. All 200 requests to each service answered 200.</p>
+    <p>Answers: The similar-claims model loads about ten times slower and holds its index in memory, so it needs a larger memory limit and a longer startup probe, and it scales with search traffic rather than triage traffic; the endpoint returns claim id, line, incident type and a score, never names, national ids or descriptions; the two models then need two images, each built from its own lock, because one environment holds one scikit-learn version and scikit-learn supports no loading of a model in another version than the one that saved it. Solution: <code>labs/solutions/S2_4.py</code>.</p>
   </details>
 </article>

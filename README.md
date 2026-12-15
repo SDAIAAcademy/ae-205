@@ -40,7 +40,7 @@ Participants take two trained models from a notebook to a monitored service. For
 
 ## Case study
 
-**Rifd Mutual Insurance.** A fictional cooperative insurer whose claims team wants two notebook models in service: Farz, which triages each new motor, health or property claim into fast track, standard or investigate, and Shabih, which finds similar past claims for an adjuster. Every lab works on 50,000 synthetic claims from a seeded generator, the models the lab kit trains on a laptop processor, and four weeks of replayed claims with drift injected from the third week. The people in the case appear by role only (the head of claims operations, the data scientist who trained both models, the on-call platform engineer, the data protection officer and a senior claims adjuster); members in the data carry coded labels, and every national id and mobile number is invented.
+**A cooperative insurer.** The case organisation is a fictional cooperative insurer whose claims team wants two notebook models in service: the triage model, which sorts each new motor, health or property claim into fast track, standard or investigate, and the similar-claims model, which finds similar past claims for an adjuster. Every lab works on 50,000 synthetic claims from a seeded generator, the models the lab kit trains on a laptop processor, and four weeks of replayed claims with drift injected from the third week. The people in the case appear by role only (the head of claims operations, the data scientist who trained both models, the on-call platform engineer, the data protection officer and a senior claims adjuster); members and regions in the data carry coded labels, and every national id and mobile number is invented.
 
 <!-- academy:labs -->
 ## Labs
@@ -49,7 +49,7 @@ Every lab is a page in `labs/`, opened from the course page and from the lab sli
 
 | | Session | Lab | File |
 |---|---|---|---|
-| 1.1 | Day 1 · Session 1 | Export Farz as an artefact | [`D1_1_export_artefact.html`](labs/D1_1_export_artefact.html) |
+| 1.1 | Day 1 · Session 1 | Export the triage model as an artefact | [`D1_1_export_artefact.html`](labs/D1_1_export_artefact.html) |
 | 1.2 | Day 1 · Session 2 | Register two versions | [`D1_2_registry.html`](labs/D1_2_registry.html) |
 | 1.3 | Day 1 · Session 3 | A versioned endpoint with a contract | [`D1_3_prediction_api.html`](labs/D1_3_prediction_api.html) |
 | 1.4 | Day 1 · Session 4 | Health and readiness checks | [`D1_4_health_readiness.html`](labs/D1_4_health_readiness.html) |

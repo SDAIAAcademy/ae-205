@@ -1,5 +1,5 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Welcome to Day 3. Ask the room: how did you last find out that a service of yours was slow, from a dashboard or from a user? Today Farz gets the instruments that answer before a user does, then a load test and a sizing decision against the latency objective.</p><p>Every lab today runs with uv on the laptop; no container runtime is needed. Ask participants to close heavy programs before sessions 3 and 4: load tests measure the laptop as much as the service.</p></aside>
+  <aside class="notes"><p>Welcome to Day 3. Ask the room: how did you last find out that a service of yours was slow, from a dashboard or from a user? Today the triage model gets the instruments that answer before a user does, then a load test and a sizing decision against the latency objective.</p><p>Every lab today runs with uv on the laptop; no container runtime is needed. Ask participants to close heavy programs before sessions 3 and 4: load tests measure the laptop as much as the service.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -12,8 +12,8 @@
   <div class="kicker">What to measure</div>
   <h2>Rate, errors and duration describe what every caller felt</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Rate</h4><p class="small mb0">Requests a second, by route. The claims system's traffic, as Farz saw it.</p></div>
-    <div class="card c-coral"><h4>Errors</h4><p class="small mb0">The share of requests that failed, by status. A 5xx is Farz's fault; a 4xx is the caller's.</p></div>
+    <div class="card c-teal"><h4>Rate</h4><p class="small mb0">Requests a second, by route. The claims system's traffic, as the triage model saw it.</p></div>
+    <div class="card c-coral"><h4>Errors</h4><p class="small mb0">The share of requests that failed, by status. A 5xx is the triage model's fault; a 4xx is the caller's.</p></div>
     <div class="card c-navy"><h4>Duration</h4><p class="small mb0">How long requests took, as a distribution: percentiles, not an average.</p></div>
   </div>
   <div class="callout tip mt"><b>A model adds a fourth.</b> What it predicted: the share of each label, by version.</div>
@@ -24,10 +24,10 @@
   <div class="kicker">Prometheus metric types</div>
   <h2>Counters only go up; a histogram counts observations into buckets</h2>
   <table class="t small">
-    <tr><th>Type</th><th>What it holds</th><th>Farz uses it for</th></tr>
-    <tr><td>Counter</td><td>a total that only increases; <code>rate()</code> turns it into a speed</td><td><code>rifd_requests_total</code>, <code>rifd_predictions_total</code></td></tr>
-    <tr><td>Gauge</td><td>a value that goes up and down</td><td><code>rifd_model_ready</code></td></tr>
-    <tr class="hl"><td>Histogram</td><td>a count per bucket boundary, plus a sum and a count</td><td><code>rifd_request_duration_seconds</code></td></tr>
+    <tr><th>Type</th><th>What it holds</th><th>The triage model uses it for</th></tr>
+    <tr><td>Counter</td><td>a total that only increases; <code>rate()</code> turns it into a speed</td><td><code>claims_requests_total</code>, <code>claims_predictions_total</code></td></tr>
+    <tr><td>Gauge</td><td>a value that goes up and down</td><td><code>claims_model_ready</code></td></tr>
+    <tr class="hl"><td>Histogram</td><td>a count per bucket boundary, plus a sum and a count</td><td><code>claims_request_duration_seconds</code></td></tr>
     <tr><td>Summary</td><td>percentiles computed in the process</td><td>nothing: they cannot be added across replicas</td></tr>
   </table>
   <aside class="notes"><p>The Prometheus client libraries define these four. Ask why a counter is better than a gauge of "requests in the last minute": a counter survives a missed scrape, because the next one still shows the total, and <code>rate()</code> handles restarts that reset it to zero.</p></aside>
@@ -37,8 +37,8 @@
   <div class="kicker">Labels</div>
   <h2>Every distinct set of label values is a new time series</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="src/rifd/metrics.py"><code class="language-python">self.predictions = Counter(
-    "rifd_predictions",
+    <pre class="code s" data-file="src/claims_service/metrics.py"><code class="language-python">self.predictions = Counter(
+    "claims_predictions",
     "Predictions made, by model version and label",
     ["model", "version", "label"])</code></pre>
     <ul class="bullets small">
@@ -54,10 +54,10 @@
   <div class="kicker">Percentiles from buckets</div>
   <h2>histogram_quantile finds the bucket and draws a straight line inside it</h2>
   <pre class="code s" data-file="PromQL"><code class="language-text">histogram_quantile(0.95,
-  sum by (le) (rate(rifd_request_duration_seconds_bucket{route="/v1/triage"}[1m])))</code></pre>
+  sum by (le) (rate(claims_request_duration_seconds_bucket{route="/v1/triage"}[1m])))</code></pre>
   <div class="cols cols-2 mt">
     <div class="callout tip small"><b>Sum, then estimate.</b> Bucket rates add up across replicas; the 95th percentile of the sum is the 95th percentile of the service.</div>
-    <div class="callout warn small"><b>Only as precise as the buckets.</b> Farz's boundaries are 0.1, 0.15 and 0.2 around the objective; with only 0.1 and 0.5 the estimate could be anywhere in between.</div>
+    <div class="callout warn small"><b>Only as precise as the buckets.</b> The triage model's boundaries are 0.1, 0.15 and 0.2 around the objective; with only 0.1 and 0.5 the estimate could be anywhere in between.</div>
   </div>
   <aside class="notes"><p>The function assumes observations are spread evenly inside a bucket and interpolates. That is why the course's buckets are dense around 150 ms, where the latency objective is judged: <code>(0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.5, 1, 2.5)</code>. The stretch of lab 3.1 moves them and watches the estimate move.</p></aside>
 </section>
@@ -66,12 +66,12 @@
   <div class="kicker">Indicator and objective</div>
   <h2>An SLI counts the good requests; an SLO says what share must be good</h2>
   <div class="cols cols-2">
-    <div class="card c-teal flat"><h4>SLI: service level indicator</h4><p class="small mb0">Good requests divided by valid requests. For Farz: triage requests answered within 150 ms, divided by all triage requests.</p></div>
+    <div class="card c-teal flat"><h4>SLI: service level indicator</h4><p class="small mb0">Good requests divided by valid requests. For the triage model: triage requests answered within 150 ms, divided by all triage requests.</p></div>
     <div class="card c-navy flat"><h4>SLO: service level objective</h4><p class="small mb0">The target for the SLI: at least 95% within 150 ms at the peak, as the caller measures it. It is the head of claims operations' objective, written as a ratio.</p></div>
   </div>
-  <pre class="code s mt" data-file="PromQL: the SLI over 5 minutes"><code class="language-text">sum(rate(rifd_request_duration_seconds_bucket{route="/v1/triage",le="0.15"}[5m]))
-  / sum(rate(rifd_request_duration_seconds_count{route="/v1/triage"}[5m]))</code></pre>
-  <div class="callout tip mt"><b>The bucket at 0.15 s is the SLI.</b> That is why Farz has a bucket boundary exactly at the objective.</div>
+  <pre class="code s mt" data-file="PromQL: the SLI over 5 minutes"><code class="language-text">sum(rate(claims_request_duration_seconds_bucket{route="/v1/triage",le="0.15"}[5m]))
+  / sum(rate(claims_request_duration_seconds_count{route="/v1/triage"}[5m]))</code></pre>
+  <div class="callout tip mt"><b>The bucket at 0.15 s is the SLI.</b> That is why the triage model has a bucket boundary exactly at the objective.</div>
   <aside class="notes"><p>"95th percentile at or under 150 ms" and "at least 95% of requests within 150 ms" say the same thing; the ratio form is easier to compute, to add across replicas and to alert on. Read the query: requests in the bucket up to 0.15 s, divided by all requests. If it reads 0.942, the objective is missed: 5.8% of requests were slower than 150 ms, more than the 5% allowed. A service also measures its own SLI from the inside, which leaves out the network and any queue in front of it; session 3 measures from the caller's side. AE-403 takes the SLO further: the error budget it leaves and the policies that spend it. Sources: Google, Site Reliability Engineering, chapter Service Level Objectives.</p></aside>
 </section>
 
@@ -83,8 +83,8 @@
     <div class="stat center"><div class="big">47%</div><div class="lbl">standard</div></div>
     <div class="stat center"><div class="big">16%</div><div class="lbl">investigate</div></div>
   </div>
-  <p class="small mt">The panel <code>sum by (version, label) (rate(rifd_predictions_total[1m]))</code> shows these shares live, per version. A canary whose shares differ by more than 10 points breaks one of the rollback criteria on Day 4.</p>
-  <aside class="notes"><p>Shares of the labels in the 50,000 generated claims (fast track 36.6%, standard 47.2%, investigate 16.3%). Farz's own predictions on week 1 were 35% fast track, 45% standard and 20% investigate: a model does not reproduce the shares exactly, so the dashboard compares the model with itself over time and across versions.</p></aside>
+  <p class="small mt">The panel <code>sum by (version, label) (rate(claims_predictions_total[1m]))</code> shows these shares live, per version. A canary whose shares differ by more than 10 points breaks one of the rollback criteria on Day 4.</p>
+  <aside class="notes"><p>Shares of the labels in the 50,000 generated claims (fast track 36.6%, standard 47.2%, investigate 16.3%). The triage model's own predictions on week 1 were 35% fast track, 45% standard and 20% investigate: a model does not reproduce the shares exactly, so the dashboard compares the model with itself over time and across versions.</p></aside>
 </section>
 
 <section class="slide" id="saturation" data-lo="LO5 LO6">
@@ -95,7 +95,7 @@
     <div class="card c-coral flat"><h4>Queue depth</h4><p class="small mb0">Requests accepted but not yet being worked on. When it keeps growing, requests arrive faster than the replicas can serve them.</p></div>
   </div>
   <div class="callout tip mt"><b>Saturation warns first.</b> The queue grows before the 95th percentile breaks the objective, and it says the cause is capacity, not the model.</div>
-  <aside class="notes"><p>Saturation is the fourth of the golden signals in Google's SRE book: latency, traffic, errors and saturation. Farz's own metrics do not yet include it; on a cluster the container metrics give each pod's processor and memory use against its limit, and a gauge of requests in flight, or the length of a job queue for an asynchronous endpoint, gives the queue. Session 4 uses both to tell a capacity problem from a model problem. Ask: Farz is at 60% processor, yet its 95th percentile is high. What else could be full? The connection pool to the policy system: a queue that the processor graph cannot see. Sources: Google, Site Reliability Engineering, chapter Monitoring Distributed Systems.</p></aside>
+  <aside class="notes"><p>Saturation is the fourth of the golden signals in Google's SRE book: latency, traffic, errors and saturation. The triage model's own metrics do not yet include it; on a cluster the container metrics give each pod's processor and memory use against its limit, and a gauge of requests in flight, or the length of a job queue for an asynchronous endpoint, gives the queue. Session 4 uses both to tell a capacity problem from a model problem. Ask: the triage model is at 60% processor, yet its 95th percentile is high. What else could be full? The connection pool to the policy system: a queue that the processor graph cannot see. Sources: Google, Site Reliability Engineering, chapter Monitoring Distributed Systems.</p></aside>
 </section>
 
 <section class="slide" id="dashboard-as-code" data-lo="LO5">
@@ -117,7 +117,7 @@
   <div class="kicker">Checkpoint</div>
   <h2>How do you get the service's 95th percentile?</h2>
   <div class="quiz" data-type="single" data-lo="LO5">
-    <p class="lead">Farz runs four replicas. Each exposes its latency histogram. The dashboard must show the 95th percentile of all triage requests in the last minute. Which query is right?</p>
+    <p class="lead">The triage model runs four replicas. Each exposes its latency histogram. The dashboard must show the 95th percentile of all triage requests in the last minute. Which query is right?</p>
     <div class="opts">
       <div class="opt" data-why="Averaging four percentiles is not the percentile of the whole: a slow replica's tail is diluted">avg of histogram_quantile(0.95, …) computed for each replica</div>
       <div class="opt" data-why="The largest of four percentiles overstates the service's percentile">max of histogram_quantile(0.95, …) over the replicas</div>
@@ -156,7 +156,7 @@
   <h2>Half the start state's log lines held a national id or a mobile number</h2>
   <div class="cols cols-12 mid">
     <div class="stat center"><div class="big">200 / 401</div><div class="lbl">log lines with personal numbers after 200 claims</div></div>
-    <pre class="code s" data-file="src/rifd/app.py · start state"><code class="language-python">logs.get().info("triage", claim=claim.model_dump(),
+    <pre class="code s" data-file="src/claims_service/app.py · start state"><code class="language-python">logs.get().info("triage", claim=claim.model_dump(),
                 label=out["label"], version=m.version)</code></pre>
   </div>
   <div class="callout warn mt"><b>What goes wrong.</b> Logging the whole object "for debugging" copies the member block into every log store, backup and search index.</div>
@@ -181,7 +181,7 @@
   <div class="kicker">Capture at the endpoint</div>
   <h2>A capture log keeps what the model saw and said, sampled and without personal data</h2>
   <pre class="code s" data-file="capture record (illustration)"><code class="language-json">{"request_id": "bf97fe2e0dc94165", "claim_id": "CLM-050017",
- "model": "farz", "version": "1.1.0", "image": "sha256:4c1d…",
+ "model": "triage", "version": "1.1.0", "image": "sha256:4c1d…",
  "features": {"line": "health", "amount_sar": 18400, "channel": "app", …},
  "label": "investigate", "p_investigate": 0.41}</code></pre>
   <ul class="bullets small mt">
@@ -189,7 +189,7 @@
     <li>Sampled by a hash of the claim id, for example 1 claim in 10, and kept for a stated time</li>
     <li>The claim id joins a record to its label when the label arrives</li>
   </ul>
-  <aside class="notes"><p>The request log answers "was the service healthy?"; the capture answers "what did the model see and decide?". It is the same minimisation rule as the logs: the features after <code>model_view()</code>, the version and the image digest, the label and the probability, and nothing the model did not need. Sampling by a hash, like the canary router, keeps a claim either always in or always out. At Farz's peak of 200 a second, 1 in 10 is 20 records a second: size the store and its retention from the daily total, not from the peak. Managed serving platforms offer the same feature, often called data capture. The capture holds Restricted data under Rifd's rules, so it lives on the in-Kingdom side of Day 2's placement table.</p></aside>
+  <aside class="notes"><p>The request log answers "was the service healthy?"; the capture answers "what did the model see and decide?". It is the same minimisation rule as the logs: the features after <code>model_view()</code>, the version and the image digest, the label and the probability, and nothing the model did not need. Sampling by a hash, like the canary router, keeps a claim either always in or always out. At the triage model's peak of 200 a second, 1 in 10 is 20 records a second: size the store and its retention from the daily total, not from the peak. Managed serving platforms offer the same feature, often called data capture. The capture holds Restricted data under the rules of the cooperative insurer (the case organisation), so it lives on the in-Kingdom side of Day 2's placement table.</p></aside>
 </section>
 
 <section class="slide" id="capture-uses" data-lo="LO5 LO7">
@@ -205,7 +205,7 @@
     <div class="step c-coral"><b>Labels joined</b>weeks later, by claim id</div>
   </div>
   <div class="callout warn mt"><b>What goes wrong.</b> Without a capture, a drift check runs on what someone believes the traffic was. A request log holds status and time, not features.</div>
-  <aside class="notes"><p>The 90 days are Rifd's rule in the case study, chosen to cover the two weeks before labels arrive and a quarter of comparison; retention is a decision the data protection officer signs, not a technical default. Day 4's lab replays four weeks of claims from files: in production those weeks would come from this store. AE-305 builds on it: training and serving skew, delayed labels and retraining all need the same records.</p></aside>
+  <aside class="notes"><p>The 90 days are the insurer's rule in the case study, chosen to cover the two weeks before labels arrive and a quarter of comparison; retention is a decision the data protection officer signs, not a technical default. Day 4's lab replays four weeks of claims from files: in production those weeks would come from this store. AE-305 builds on it: training and serving skew, delayed labels and retraining all need the same records.</p></aside>
 </section>
 
 <section class="slide" id="spans" data-lo="LO5">
@@ -280,7 +280,7 @@
   <div class="kicker">Two kinds of load</div>
   <h2>Real callers do not wait for each other: test with an open load</h2>
   <div class="cols cols-2">
-    <div class="card c-coral flat"><h4>Closed</h4><p class="small mb0">N users, each sends the next request after the last answer. When Farz slows, the test sends less, and the queue a real caller meets never forms.</p></div>
+    <div class="card c-coral flat"><h4>Closed</h4><p class="small mb0">N users, each sends the next request after the last answer. When the triage model slows, the test sends less, and the queue a real caller meets never forms.</p></div>
     <div class="card c-teal flat"><h4>Open</h4><p class="small mb0">Requests leave on a schedule, 200 a second, whatever the answers do. A slowdown shows as a queue and a higher percentile.</p></div>
   </div>
   <div class="callout warn mt"><b>What goes wrong.</b> A closed test reports good percentiles exactly when the service is overloaded.</div>
@@ -289,7 +289,7 @@
 
 <section class="slide" id="realistic-requests" data-lo="LO6">
   <div class="kicker">Lab 3.3 · step 2</div>
-  <h2>One claim a hundred times a second is not Farz's traffic</h2>
+  <h2>One claim a hundred times a second is not the triage model's traffic</h2>
   <table class="t small">
     <tr><th></th><th>loadtest/one_claim.csv</th><th>../data/replay/week1.csv</th></tr>
     <tr><td>Claims</td><td>one motor claim</td><td>3,000 claims: motor, health, property</td></tr>
@@ -358,7 +358,7 @@
     <div class="card c-teal flat"><h4>Replicas</h4><p class="small mb0"><code>replicas: 3</code>: three pods, which the cluster can place on different nodes and replace one at a time.</p></div>
   </div>
   <div class="callout tip mt"><b>One process per processor is the usual start.</b> Python runs one thread of Python code at a time per process, so a CPU-bound service scales with processes.</div>
-  <aside class="notes"><p>One more setting matters: <code>OMP_NUM_THREADS=1</code>, set in <code>rifd/__init__.py</code>. In the course's run, without it, farz 1.2.0's gradient boosting started a thread per core for every one-row prediction and took about 2 s per request on a busy laptop; with it, about 45 ms. The note is about CPython's global interpreter lock; free-threaded builds exist but the libraries Farz uses are not tested on them in this course. On a cluster, many teams run one worker per pod and scale replicas, so the cluster sees each process; lab 3.4 measures both ways on one laptop. Autoscaling on the right signal and accelerators are the subject of AE-307, which follows this course.</p></aside>
+  <aside class="notes"><p>One more setting matters: <code>OMP_NUM_THREADS=1</code>, set in <code>claims_service/__init__.py</code>. In the course's run, without it, triage 1.2.0's gradient boosting started a thread per core for every one-row prediction and took about 2 s per request on a busy laptop; with it, about 45 ms. The note is about CPython's global interpreter lock; free-threaded builds exist but the libraries the triage model uses are not tested on them in this course. On a cluster, many teams run one worker per pod and scale replicas, so the cluster sees each process; lab 3.4 measures both ways on one laptop. Autoscaling on the right signal and accelerators are the subject of AE-307, which follows this course.</p></aside>
 </section>
 
 <section class="slide" id="headroom" data-lo="LO6">
@@ -370,7 +370,7 @@
     <div class="callout note small"><b>Headroom 30%.</b> A replica measured at 160 a second is planned at 112: bursts and a noisy neighbour stay inside the objective.</div>
     <div class="callout note small"><b>One spare.</b> A rolling update or a lost node takes one replica away without breaking the objective.</div>
   </div>
-  <aside class="notes"><p>Worked example with the quiet-run capacity: ceil(200 / 112) = 2, plus one spare: 3 replicas of one worker. Headroom and spares are Rifd's choices in the case study, written in the lab, not universal numbers. Ask: what would you change if the peak lasted only ten minutes a month?</p></aside>
+  <aside class="notes"><p>Worked example with the quiet-run capacity: ceil(200 / 112) = 2, plus one spare: 3 replicas of one worker. Headroom and spares are the insurer's choices in the case study, written in the lab, not universal numbers. Ask: what would you change if the peak lasted only ten minutes a month?</p></aside>
 </section>
 
 <section class="slide" id="saturation-or-model" data-lo="LO5 LO6">
@@ -393,7 +393,7 @@
   <h2>Cost per 1,000 predictions makes two configurations comparable</h2>
   <div class="cols cols-2">
     <table class="t small">
-      <tr><th>Rifd's price sheet</th><th>SAR an hour</th></tr>
+      <tr><th>The insurer's price sheet</th><th>SAR an hour</th></tr>
       <tr><td>1 vCPU</td><td>0.19</td></tr>
       <tr><td>1 GiB of memory</td><td>0.025</td></tr>
       <tr><td>1 GPU</td><td>7.40</td></tr>
@@ -403,7 +403,7 @@
       <p class="small mb0">200 a second is 720,000 predictions an hour: <b>SAR 0.00082 per 1,000</b>.</p>
     </div>
   </div>
-  <aside class="notes"><p>The prices are invented for the course and labelled so in the data. The sheet prices what a replica reserves (its CPU and memory requests), not what it happens to use, which is how the quote Rifd was given works. The arithmetic is the point: cost per hour divided by thousands of predictions per hour. Participants compute it for their own configurations in the lab.</p></aside>
+  <aside class="notes"><p>The prices are invented for the course and labelled so in the data. The sheet prices what a replica reserves (its CPU and memory requests), not what it happens to use, which is how the quote the insurer was given works. The arithmetic is the point: cost per hour divided by thousands of predictions per hour. Participants compute it for their own configurations in the lab.</p></aside>
 </section>
 
 <section class="slide" id="screen-then-cost" data-lo="LO6">
@@ -417,12 +417,12 @@
     <tr><td>D · 1 GPU replica</td><td class="num">125 ms</td><td class="num">7.40</td><td class="num">0.0103</td><td>meets, costs most</td></tr>
   </table>
   <div class="callout tip mt"><b>The objective is a filter, not a weight.</b> A cheap configuration that misses it is not a saving; it is a broken promise.</div>
-  <aside class="notes"><p>The 95th percentiles are an illustration; the prices are Rifd's sheet: one worker with 1 vCPU and 0.25 GiB costs 0.19625 SAR an hour, so A is 2 × 0.19625 = 0.3925, B 0.589, C 0.785, and D the graphics processor alone, 7.40. Per 1,000: the hourly cost divided by 720, the thousands of predictions in an hour at 200 a second. <code>tools/sizing.py</code> does the same in lab 3.4: a configuration with no measured rate within the objective is set aside before any cost is compared. Ask: the finance team prefers A because it halves the bill. What do you answer? That A breaks the objective at the peak, which the head of claims operations owns; the choice between B and A is hers to make knowingly, not a sizing default.</p></aside>
+  <aside class="notes"><p>The 95th percentiles are an illustration; the prices are the insurer's sheet: one worker with 1 vCPU and 0.25 GiB costs 0.19625 SAR an hour, so A is 2 × 0.19625 = 0.3925, B 0.589, C 0.785, and D the graphics processor alone, 7.40. Per 1,000: the hourly cost divided by 720, the thousands of predictions in an hour at 200 a second. <code>tools/sizing.py</code> does the same in lab 3.4: a configuration with no measured rate within the objective is set aside before any cost is compared. Ask: the finance team prefers A because it halves the bill. What do you answer? That A breaks the objective at the peak, which the head of claims operations owns; the choice between B and A is hers to make knowingly, not a sizing default.</p></aside>
 </section>
 
 <section class="slide" id="cpu-or-gpu" data-lo="LO6">
   <div class="kicker">Processor or graphics processor?</div>
-  <h2>For Farz, a graphics processor would cost over twelve times more and help nothing</h2>
+  <h2>For the triage model, a graphics processor would cost over twelve times more and help nothing</h2>
   <div class="cols cols-2">
     <div class="stat center"><div class="big">SAR 0.0103</div><div class="lbl">per 1,000 predictions on one GPU replica alone, at 200 a second</div></div>
     <ul class="bullets small">
@@ -462,14 +462,14 @@
     <div class="card c-cyan"><h4>Never write what you must protect</h4><p class="small mb0">Log fields, not bodies; capture features, sampled and redacted; traces find the slow step.</p></div>
     <div class="card c-coral"><h4>Size from a realistic open load</h4><p class="small mb0">Find the knee, screen by the objective, then add headroom and a spare and compare cost.</p></div>
   </div>
-  <aside class="notes"><p>Ask each participant which of their own services has a written latency objective. Tomorrow two new versions of Farz are released as canaries: one is judged against written criteria, one is rolled back on evidence, and four weeks of claims show drift.</p></aside>
+  <aside class="notes"><p>Ask each participant which of their own services has a written latency objective. Tomorrow two new versions of the triage model are released as canaries: one is judged against written criteria, one is rolled back on evidence, and four weeks of claims show drift.</p></aside>
 </section>
 
 <section class="slide dark" id="next" data-lo="LO7">
   <div class="kicker">Next</div>
   <h2>Day 4: release and watch</h2>
   <ul class="bullets">
-    <li>A 10% canary of Farz 1.1.0, compared like with like</li>
+    <li>A 10% canary of the triage model 1.1.0, compared like with like</li>
     <li>A faulty 1.2.0, rolled back within five minutes on written criteria</li>
     <li>Drift in four weeks of claims, two alert rules and a runbook</li>
   </ul>

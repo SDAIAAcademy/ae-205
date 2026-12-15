@@ -46,7 +46,7 @@ def configure(log_file: str = "") -> None:
 
 
 def get() -> Any:
-    return structlog.get_logger("rifd")
+    return structlog.get_logger("claims")
 
 
 def bind_request(request_id: str) -> None:

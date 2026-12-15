@@ -1,6 +1,6 @@
 """Shared steps of the solution scripts. Standard library only.
 
-The workspace is $RIFD_LABS, or rifd-labs beside the course folder. Each solution starts its lab
+The workspace is $CLAIMS_LABS, or claims-labs beside the course folder. Each solution starts its lab
 again from the start state (setup.py --only <lab> --force), does the lab's steps, and ends with
 the lab's own check, which must print PASS.
 """
@@ -23,7 +23,7 @@ SOLUTIONS = Path(__file__).resolve().parent
 KIT = SOLUTIONS.parent / "kit"
 PROJECT = KIT / "project"
 FILES = SOLUTIONS / "files"
-WS = Path(os.environ.get("RIFD_LABS", str(SOLUTIONS.parents[2] / "rifd-labs"))).resolve()
+WS = Path(os.environ.get("CLAIMS_LABS", str(SOLUTIONS.parents[2] / "claims-labs"))).resolve()
 
 
 def say(msg: str) -> None:
@@ -91,7 +91,7 @@ def wait_ready(port: int, proc: subprocess.Popen, path: str = "/readyz", timeout
 @contextmanager
 def server(lab_dir: Path, port: int, env: dict | None = None, workers: int = 1, cmd: list[str] | None = None, ready_path: str = "/readyz"):
     """A background server in the lab folder, stopped (with its children) when the block ends."""
-    cmd = cmd or ["python", "-m", "uvicorn", "rifd.app:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"] + (["--workers", str(workers)] if workers > 1 else [])
+    cmd = cmd or ["python", "-m", "uvicorn", "claims_service.app:app", "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"] + (["--workers", str(workers)] if workers > 1 else [])
     kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
     log = open(lab_dir / f"server_{port}.out", "w", encoding="utf-8")
     proc = subprocess.Popen(["uv", "run", "--quiet", *cmd], cwd=lab_dir, env={**os.environ, **(env or {})}, stdout=log, stderr=subprocess.STDOUT, **kw)

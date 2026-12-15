@@ -11,13 +11,13 @@ BUCKETS = (0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.5, 1.0, 2.5)
 class Metrics:
     def __init__(self) -> None:
         self.registry = CollectorRegistry()
-        self.requests = Counter("rifd_requests", "Requests served, by route and status code",
+        self.requests = Counter("claims_requests", "Requests served, by route and status code",
                                 ["route", "status"], registry=self.registry)
-        self.duration = Histogram("rifd_request_duration_seconds", "Time to answer a request, measured in the service",
+        self.duration = Histogram("claims_request_duration_seconds", "Time to answer a request, measured in the service",
                                   ["route"], buckets=BUCKETS, registry=self.registry)
-        self.predictions = Counter("rifd_predictions", "Predictions made, by model version and label",
+        self.predictions = Counter("claims_predictions", "Predictions made, by model version and label",
                                    ["model", "version", "label"], registry=self.registry)
-        self.ready = Gauge("rifd_model_ready", "1 when the model is loaded and warm", registry=self.registry)
+        self.ready = Gauge("claims_model_ready", "1 when the model is loaded and warm", registry=self.registry)
 
     def observe(self, route: str, status: int, seconds: float) -> None:
         self.requests.labels(route=route, status=str(status)).inc()

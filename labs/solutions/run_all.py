@@ -3,7 +3,7 @@
     uv run --no-project python labs/solutions/run_all.py            # all sixteen
     uv run --no-project python labs/solutions/run_all.py 2.4 3.1    # some
 
-Set RIFD_LABS to the workspace (the default is rifd-labs beside the course). Labs 2.1 and 2.3 also
+Set CLAIMS_LABS to the workspace (the default is claims-labs beside the course). Labs 2.1 and 2.3 also
 build and deploy when a container runtime and a cluster answer; otherwise they check the files.
 """
 

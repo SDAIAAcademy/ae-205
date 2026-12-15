@@ -17,7 +17,7 @@ class ServiceError(Exception):
 
 
 def problem(kind: str, status: int, title: str, detail: str, request: Request, **extra) -> JSONResponse:
-    body = {"type": f"urn:rifd:problem:{kind}", "title": title, "status": status, "detail": detail,
+    body = {"type": f"urn:claims:problem:{kind}", "title": title, "status": status, "detail": detail,
             "instance": request.url.path, **extra}
     rid = getattr(request.state, "request_id", None)
     if rid:

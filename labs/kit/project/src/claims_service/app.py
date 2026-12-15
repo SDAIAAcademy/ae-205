@@ -1,6 +1,6 @@
-"""The claims service. RIFD_SERVICE=farz serves triage; RIFD_SERVICE=shabih serves similar claims.
+"""The claims service. CLAIMS_SERVICE=triage serves triage; CLAIMS_SERVICE=similar serves similar claims.
 
-    uv run uvicorn rifd.app:app --port 8000
+    uv run uvicorn claims_service.app:app --port 8000
 """
 
 from __future__ import annotations
@@ -11,14 +11,14 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 
-from rifd import artefact, errors, logs, policy_lookup, tracing
-from rifd import settings as settings_mod
-from rifd.metrics import Metrics
-from rifd.routes_similar import add_similar_routes
-from rifd.schemas import Claim, ModelInfo, Triage
+from claims_service import artefact, errors, logs, policy_lookup, tracing
+from claims_service import settings as settings_mod
+from claims_service.metrics import Metrics
+from claims_service.routes_similar import add_similar_routes
+from claims_service.schemas import Claim, ModelInfo, Triage
 
 
-def load_farz(app: FastAPI) -> None:
+def load_triage(app: FastAPI) -> None:
     s = app.state.settings
     app.state.model = None
     try:
@@ -45,14 +45,14 @@ def create_app(settings: settings_mod.Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         logs.configure(s.log_file)
-        tracing.configure(f"rifd-{s.service}", s.trace_file)
-        if s.service == "shabih":
+        tracing.configure(f"claims-{s.service}", s.trace_file)
+        if s.service == "similar":
             app.state.load()
         else:
-            load_farz(app)
+            load_triage(app)
         yield
 
-    app = FastAPI(title=f"Rifd {s.service}", version="1", lifespan=lifespan)
+    app = FastAPI(title=f"Claims {s.service}", version="1", lifespan=lifespan)
     app.state.settings = s
     app.state.metrics = Metrics()
     app.state.ready = False
@@ -95,7 +95,7 @@ def create_app(settings: settings_mod.Settings | None = None) -> FastAPI:
         body, ctype = app.state.metrics.render()
         return Response(body, media_type=ctype)
 
-    if s.service == "shabih":
+    if s.service == "similar":
         add_similar_routes(app)
         return app
 

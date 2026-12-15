@@ -1,5 +1,5 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Last teaching day. Ask the room: when did your team last undo a release, and how long did the decision take? Today Farz meets the hardest part of serving: changing it safely while it runs, and noticing when the world changes under it.</p><p>Labs 4.1 and 4.2 run three processes each; remind participants to stop them at the end of each lab. Lab 4.4 closes with the choice of capstone model.</p></aside>
+  <aside class="notes"><p>Last teaching day. Ask the room: when did your team last undo a release, and how long did the decision take? Today the triage model meets the hardest part of serving: changing it safely while it runs, and noticing when the world changes under it.</p><p>Labs 4.1 and 4.2 run three processes each; remind participants to stop them at the end of each lab. Lab 4.4 closes with the choice of capstone model.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -26,7 +26,7 @@
   <h2>Choose the strategy from what could go wrong, and for whom</h2>
   <div class="cols cols-2 gap-s">
     <div class="card c-teal"><h4>A fix to logging</h4><p class="small mb0">No change in predictions: a rolling update, watched by the probes.</p></div>
-    <div class="card c-cyan"><h4>Farz 1.1.0, a new algorithm</h4><p class="small mb0">Predictions change a little: a 10% canary with written criteria.</p></div>
+    <div class="card c-cyan"><h4>Triage model 1.1.0, a new algorithm</h4><p class="small mb0">Predictions change a little: a 10% canary with written criteria.</p></div>
     <div class="card c-amber"><h4>A new decision rule</h4><p class="small mb0">Who gets investigated changes: shadow first, then a canary.</p></div>
     <div class="card c-coral"><h4>A new contract version</h4><p class="small mb0">Callers must change too: a new path, <code>/v2/</code>, beside the old one.</p></div>
   </div>
@@ -122,8 +122,8 @@
 <section class="slide" id="rollback-by-digest" data-lo="LO7 LO4">
   <div class="kicker">What a rollback deploys</div>
   <h2>A rollback brings back the recorded version; it never rebuilds it</h2>
-  <pre class="code s" data-file="release log (excerpt)"><code class="language-text">release 14   farz 1.2.0   image sha256:9fe1…   canary 10%
-rollback 14  canary share 0 after 40 s; farz 1.1.0 keeps serving, image sha256:4c1d…</code></pre>
+  <pre class="code s" data-file="release log (excerpt)"><code class="language-text">release 14   triage 1.2.0   image sha256:9fe1…   canary 10%
+rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256:4c1d…</code></pre>
   <ul class="bullets small mt">
     <li>During a canary, the rollback is a weight: set the canary's share to 0, as in lab 4.2</li>
     <li>After a full rollout, it is the previous manifest from the repository: the old digest, applied again</li>
@@ -134,7 +134,7 @@ rollback 14  canary share 0 after 40 s; farz 1.1.0 keeps serving, image sha256:4
 
 <section class="slide" id="faulty-release" data-lo="LO7">
   <div class="kicker">Lab 4.2</div>
-  <h2>Farz 1.2.0 answers fast, without errors, and sends too many claims to investigate</h2>
+  <h2>The triage model 1.2.0 answers fast, without errors, and sends too many claims to investigate</h2>
   <div class="cols cols-3">
     <div class="stat center"><div class="big">18%</div><div class="lbl">investigate share of 1.1.0</div></div>
     <div class="stat center"><div class="big">38%</div><div class="lbl">investigate share of the 1.2.0 canary</div></div>
@@ -148,8 +148,8 @@ rollback 14  canary share 0 after 40 s; farz 1.1.0 keeps serving, image sha256:4
   <div class="kicker">Diagnose second</div>
   <h2>The model file is fine; the decision rule beside it is not</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="models/farz-1.1.0/metadata.json"><code class="language-json">"decision": {"investigate_threshold": 0.3}</code></pre>
-    <pre class="code s" data-file="models/farz-1.2.0/metadata.json"><code class="language-json">"decision": {"investigate_threshold": 0.05}</code></pre>
+    <pre class="code s" data-file="models/triage-1.1.0/metadata.json"><code class="language-json">"decision": {"investigate_threshold": 0.3}</code></pre>
+    <pre class="code s" data-file="models/triage-1.2.0/metadata.json"><code class="language-json">"decision": {"investigate_threshold": 0.05}</code></pre>
   </div>
   <p class="small mt">Day 1 put the decision rule into the artefact so that it travels with the model. That also means a release can change behaviour without changing a single weight.</p>
   <aside class="notes"><p>The planted fault. Ask how it could have been caught before the release: a test that compares the label shares of a new artefact with the current one on a fixed set of claims, or a review of the metadata diff. Both belong in the capstone's pipeline.</p></aside>
@@ -200,7 +200,7 @@ rollback 14  canary share 0 after 40 s; farz 1.1.0 keeps serving, image sha256:4
     <div class="card c-teal flat"><h4>Data drift</h4><p class="small mb0">The distribution of the inputs moves: more claims through the app, larger motor amounts. Visible the day it happens.</p></div>
     <div class="card c-coral flat"><h4>Concept drift</h4><p class="small mb0">The link between inputs and the right label moves: the same claim should now be triaged differently. Visible only when the labels arrive.</p></div>
   </div>
-  <div class="callout note mt"><b>Rifd's labels arrive about two weeks after a claim.</b> In week 4, weeks 1 and 2 are labelled; weeks 3 and 4 are not.</div>
+  <div class="callout note mt"><b>At the cooperative insurer (the case organisation), labels arrive about two weeks after a claim.</b> In week 4, weeks 1 and 2 are labelled; weeks 3 and 4 are not.</div>
   <aside class="notes"><p>Data drift does not always hurt a model, and concept drift can happen with no data drift at all. Ask the room for an example of each in insurance: a new app channel (data), and a new fraud pattern with the same claim profile (concept).</p></aside>
 </section>
 
@@ -216,7 +216,7 @@ rollback 14  canary share 0 after 40 s; farz 1.1.0 keeps serving, image sha256:4
     <div class="stat center"><div class="big">0.1 – 0.25</div><div class="lbl">watch</div></div>
     <div class="stat center"><div class="big">≥ 0.25</div><div class="lbl">shifted</div></div>
   </div>
-  <aside class="notes"><p>Bins are the training data's deciles for a number, its categories for a category. The clip keeps an empty bin from dividing by zero, which is lab 4.3's exercise. The thresholds are a rule of thumb from credit scoring, adopted as Rifd's policy in the case study; they are not a standard, and a team should agree its own.</p></aside>
+  <aside class="notes"><p>Bins are the training data's deciles for a number, its categories for a category. The clip keeps an empty bin from dividing by zero, which is lab 4.3's exercise. The thresholds are a rule of thumb from credit scoring, adopted as the insurer's policy in the case study; they are not a standard, and a team should agree its own.</p></aside>
 </section>
 
 <section class="slide" id="ks-decoy" data-lo="LO7">
@@ -258,21 +258,21 @@ rollback 14  canary share 0 after 40 s; farz 1.1.0 keeps serving, image sha256:4
     <li>Every input is stable, but the right answer changed: a new pattern of staged motor accidents looks like ordinary claims</li>
     <li>A drift check on inputs cannot see it. Only the agreement with labels, week by week, shows it</li>
   </ul>
-  <aside class="notes"><p>An invented example, not from the lab: the replay of lab 4.3 plants data drift only. It shows why the two kinds of drift need two kinds of evidence. Data drift is visible the day the inputs move and needs no labels; concept drift needs labels, so it is seen only after they arrive, two weeks late at Rifd. The two can also come together, or data drift can come with no harm at all, as the rising investigate share in the lab may be. AE-305 builds on this first check: training and serving skew, monitoring with delayed labels, mix shift and alerting.</p></aside>
+  <aside class="notes"><p>An invented example, not from the lab: the replay of lab 4.3 plants data drift only. It shows why the two kinds of drift need two kinds of evidence. Data drift is visible the day the inputs move and needs no labels; concept drift needs labels, so it is seen only after they arrive, two weeks late at the insurer. The two can also come together, or data drift can come with no harm at all, as the rising investigate share in the lab may be. AE-305 builds on this first check: training and serving skew, monitoring with delayed labels, mix shift and alerting.</p></aside>
 </section>
 
 <section class="slide" id="what-labels-say" data-lo="LO7">
-  <div class="kicker">What Rifd can conclude</div>
-  <h2>At Rifd, data drift showed at once; concept drift waits for the labels</h2>
+  <div class="kicker">What the insurer can conclude</div>
+  <h2>At the insurer, data drift showed at once; concept drift waits for the labels</h2>
   <table class="t small">
-    <tr><th>Week</th><th>Investigate share of Farz 1.0.0</th><th>Agreement with delayed labels</th></tr>
+    <tr><th>Week</th><th>Investigate share of the triage model 1.0.0</th><th>Agreement with delayed labels</th></tr>
     <tr><td>1</td><td>20%</td><td>73.0%</td></tr>
     <tr><td>2</td><td>19%</td><td>74.6%</td></tr>
     <tr class="hl"><td>3</td><td>26%</td><td>not yet known</td></tr>
     <tr class="hl"><td>4</td><td>26%</td><td>not yet known</td></tr>
   </table>
-  <div class="callout tip mt"><b>Say what each kind of evidence shows.</b> Input drift is certain now; whether Farz is wrong in weeks 3 and 4 is unknown until their labels arrive.</div>
-  <aside class="notes"><p>From the course's replay of the four weeks through Farz 1.0.0. The rise in investigations follows the inputs (larger motor amounts) and may be right: bigger claims may deserve a look. That is the honest report: data drift is certain, concept drift and the effect on accuracy are unknown for two more weeks. What to do with labels that arrive late, and when to retrain, is AE-305's subject.</p></aside>
+  <div class="callout tip mt"><b>Say what each kind of evidence shows.</b> Input drift is certain now; whether the triage model is wrong in weeks 3 and 4 is unknown until their labels arrive.</div>
+  <aside class="notes"><p>From the course's replay of the four weeks through the triage model 1.0.0. The rise in investigations follows the inputs (larger motor amounts) and may be right: bigger claims may deserve a look. That is the honest report: data drift is certain, concept drift and the effect on accuracy are unknown for two more weeks. What to do with labels that arrive late, and when to retrain, is AE-305's subject.</p></aside>
 </section>
 
 <section class="slide" id="check-drift" data-lo="LO7">
@@ -313,8 +313,8 @@ rollback 14  canary share 0 after 40 s; farz 1.1.0 keeps serving, image sha256:4
 <section class="slide" id="alert-rule" data-lo="LO5">
   <div class="kicker">A rule</div>
   <h2>An expression, a duration, a severity and a runbook link</h2>
-  <pre class="code s" data-file="monitoring/alerts.yml"><code class="language-yaml">- alert: FarzLatencyP95High
-  expr: histogram_quantile(0.95, sum by (le) (rate(rifd_request_duration_seconds_bucket{route="/v1/triage"}[5m]))) &gt; 0.15
+  <pre class="code s" data-file="monitoring/alerts.yml"><code class="language-yaml">- alert: TriageLatencyP95High
+  expr: histogram_quantile(0.95, sum by (le) (rate(claims_request_duration_seconds_bucket{route="/v1/triage"}[5m]))) &gt; 0.15
   for: 5m
   labels: {severity: page}
   annotations:
@@ -354,8 +354,8 @@ rollback 14  canary share 0 after 40 s; farz 1.1.0 keeps serving, image sha256:4
   <div class="kicker">Tomorrow</div>
   <h2>Choose the model you will take to a monitored service</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Farz</h4><p class="small mb0">The course's model, with every artefact you built this week.</p></div>
-    <div class="card c-cyan"><h4>Shabih</h4><p class="small mb0">The similar-claims model, with its own memory, start-up and release questions.</p></div>
+    <div class="card c-teal"><h4>The triage model</h4><p class="small mb0">The course's model, with every artefact you built this week.</p></div>
+    <div class="card c-cyan"><h4>The similar-claims model</h4><p class="small mb0">The second model, with its own memory, start-up and release questions.</p></div>
     <div class="card c-purple"><h4>Your own</h4><p class="small mb0">A model from your work, with synthetic or public data only.</p></div>
   </div>
   <p class="small mt">Write the choice, the reason and the objective you will defend in <code>CAPSTONE.md</code>.</p>

@@ -4,13 +4,13 @@
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
 
-<section class="slide" id="meet-rifd" data-lo="LO1">
+<section class="slide" id="meet-insurer" data-lo="LO1">
   <div class="kicker">The case study</div>
-  <h2>Rifd's claims team wants two notebook models in service</h2>
+  <h2>A cooperative insurer's claims team wants two notebook models in service</h2>
   <div class="cols cols-2">
     <div class="stack">
-      <div class="card c-teal"><h4>Farz · triage</h4><p class="small mb0">Every new motor, health or property claim gets fast track, standard or investigate.</p></div>
-      <div class="card c-cyan"><h4>Shabih · similar claims</h4><p class="small mb0">An adjuster describes a claim and gets the five most similar past claims.</p></div>
+      <div class="card c-teal"><h4>The triage model</h4><p class="small mb0">Every new motor, health or property claim gets fast track, standard or investigate.</p></div>
+      <div class="card c-cyan"><h4>The similar-claims model</h4><p class="small mb0">An adjuster describes a claim and gets the five most similar past claims.</p></div>
     </div>
     <ul class="bullets small">
       <li><b>Head of claims operations</b>: owns the latency objective and decides rollbacks</li>
@@ -20,7 +20,7 @@
       <li><b>You</b>: the engineer who puts the models in service</li>
     </ul>
   </div>
-  <aside class="notes"><p>Rifd Mutual Insurance is fictional; all 50,000 claims are generated with a fixed seed, members carry coded labels, and the national ids and mobile numbers in them are invented. A senior claims adjuster appears on Day 2 as the user of Shabih.</p><p>Every lab starts from its own folder in the workspace, so a missed lab never blocks the next one.</p></aside>
+  <aside class="notes"><p>The cooperative insurer is the case organisation and is fictional; all 50,000 claims are generated with a fixed seed, members carry coded labels, and the national ids and mobile numbers in them are invented. A senior claims adjuster appears on Day 2 as the user of the similar-claims model.</p><p>Every lab starts from its own folder in the workspace, so a missed lab never blocks the next one.</p></aside>
 </section>
 
 <!-- Session 1 -->
@@ -43,7 +43,7 @@
     <div class="arrow">→</div>
     <div class="step c-navy"><b>Monitor</b>metrics, logs, traces</div>
   </div>
-  <p class="lead mt">This course builds each box for Farz, one day at a time: artefact and endpoint today, image and runtime tomorrow, the monitor on Days 3 and 4.</p>
+  <p class="lead mt">This course builds each box for the triage model, one day at a time: artefact and endpoint today, image and runtime tomorrow, the monitor on Days 3 and 4.</p>
   <aside class="notes"><p>This is LO1: by the end of the course a participant labels this diagram from memory with one sentence per box; the exit check asks for it. Walk the boxes left to right and ask, for each, "what breaks if this box is missing?" Without a registry nobody can say which model answered; without a monitor nobody knows it is wrong.</p></aside>
 </section>
 
@@ -51,7 +51,7 @@
   <div class="kicker">What you are given</div>
   <h2>A notebook hand-over is a pickle, a script and a number</h2>
   <div class="cols cols-2">
-    <div class="card c-teal flat"><h4>The data scientist hands over</h4><ul class="bullets small mb0"><li><code>farz_notebook.pkl</code>, the fitted pipeline</li><li><code>train_triage.py</code>, the notebook as a script</li><li>macro F1 0.728 on 10,000 held-out claims</li></ul></div>
+    <div class="card c-teal flat"><h4>The data scientist hands over</h4><ul class="bullets small mb0"><li><code>triage_notebook.pkl</code>, the fitted pipeline</li><li><code>train_triage.py</code>, the notebook as a script</li><li>macro F1 0.728 on 10,000 held-out claims</li></ul></div>
     <div class="card c-coral flat"><h4>Nobody wrote down</h4><ul class="bullets small mb0"><li>which library versions load it</li><li>which inputs it expects, with which types</li><li>what the claims team does with the probabilities</li></ul></div>
   </div>
   <div class="callout warn mt"><b>What goes wrong.</b> The model "works on my machine" because the machine is the missing documentation.</div>
@@ -68,22 +68,22 @@
     <tr><td>ONNX</td><td>reads a graph of operators</td><td>yes</td><td>serving outside Python</td></tr>
     <tr><td>framework formats</td><td>weights plus a known architecture</td><td>within the framework</td><td>deep learning models</td></tr>
   </table>
-  <aside class="notes"><p>The Python documentation warns that unpickling can run arbitrary code: never load a pickle from a source you do not trust. skops saves scikit-learn objects in a format that loads only types you approve. Farz uses skops from lab 1.1 on. Sources: Python pickle documentation; skops secure persistence.</p></aside>
+  <aside class="notes"><p>The Python documentation warns that unpickling can run arbitrary code: never load a pickle from a source you do not trust. skops saves scikit-learn objects in a format that loads only types you approve. The triage model uses skops from lab 1.1 on. Sources: Python pickle documentation; skops secure persistence.</p></aside>
 </section>
 
 <section class="slide" id="pickle-is-code" data-lo="LO2">
   <div class="kicker">Lab 1.1 · step 2</div>
   <h2>Read what a pickle imports before you load it</h2>
-  <pre class="code" data-file="terminal"><code class="language-bash">$ uv run python -m pickletools ../notebook/farz_notebook.pkl | grep sklearn
+  <pre class="code" data-file="terminal"><code class="language-bash">$ uv run python -m pickletools ../notebook/triage_notebook.pkl | grep sklearn
 sklearn.feature_extraction._dict_vectorizer
 sklearn.linear_model._logistic
 sklearn.pipeline
 sklearn.preprocessing._data</code></pre>
   <div class="cols cols-2 mt">
     <div class="callout tip small"><b>Load the pickle once,</b> where it was made or from someone you trust, and save it again in a safer format.</div>
-    <div class="callout note small"><b>skops says what it does not trust.</b> Farz 1.1.0, a boosted model, holds one type that is not on the default list; the course's loader accepts it by name.</div>
+    <div class="callout note small"><b>skops says what it does not trust.</b> Triage model 1.1.0, gradient boosting, holds one type that is not on the default list; the course's loader accepts it by name.</div>
   </div>
-  <aside class="notes"><p>Real output of the course's run (the list is shortened to the scikit-learn modules). The point is the habit, not this file: the four names are harmless, and a malicious file would name <code>os.system</code> instead. The type skops does not trust by default for gradient boosting is its tree predictor; <code>rifd.artefact</code> keeps a list of reviewed types and refuses any other.</p></aside>
+  <aside class="notes"><p>Real output of the course's run (the list is shortened to the scikit-learn modules). The point is the habit, not this file: the four names are harmless, and a malicious file would name <code>os.system</code> instead. The type skops does not trust by default for gradient boosting is its tree predictor; <code>claims_service.artefact</code> keeps a list of reviewed types and refuses any other.</p></aside>
 </section>
 
 <section class="slide" id="artefact-folder" data-lo="LO2">
@@ -130,9 +130,9 @@ def label_from(proba):
 <section class="slide" id="clean-reload" data-lo="LO2">
   <div class="kicker">A reproducible build</div>
   <h2>A clean environment holds the pins and nothing else</h2>
-  <pre class="code" data-file="terminal"><code class="language-bash">$ uv run --isolated --no-project --with-requirements artefacts/farz-1.0.0/requirements.txt \
-    python tools/check_reload.py artefacts/farz-1.0.0
-farz 1.0.0 loaded with pinned versions; 10 of 10 reference predictions match
+  <pre class="code" data-file="terminal"><code class="language-bash">$ uv run --isolated --no-project --with-requirements artefacts/triage-1.0.0/requirements.txt \
+    python tools/check_reload.py artefacts/triage-1.0.0
+triage 1.0.0 loaded with pinned versions; 10 of 10 reference predictions match
   ok CLM-047849  expected investigate  got investigate
   ok CLM-049970  expected fast_track   got fast_track
   ...</code></pre>
@@ -172,16 +172,16 @@ farz 1.0.0 loaded with pinned versions; 10 of 10 reference predictions match
     <li>An auditor asks for the model that ran in March: can you load it today?</li>
   </ul>
   <div class="callout warn mt"><b>What goes wrong.</b> A folder called <code>final_v2_really</code> on a shared drive answers none of these.</div>
-  <aside class="notes"><p>Each question is one Rifd will meet in the next four days: the dispute in Day 3's logs, the canary on Day 4, the audit in the runbook. Ask which of them the room can answer today for a model they own.</p></aside>
+  <aside class="notes"><p>Each question is one the insurer will meet in the next four days: the dispute in Day 3's logs, the canary on Day 4, the audit in the runbook. Ask which of them the room can answer today for a model they own.</p></aside>
 </section>
 
 <section class="slide" id="versions-never-change" data-lo="LO2">
   <div class="kicker">Lab 1.2 · step 3</div>
   <h2>A registered version never changes</h2>
-  <pre class="code" data-file="terminal"><code class="language-bash">$ uv run python -m rifd.registry register --name farz --version 1.0.0 --from models/farz-1.1.0
-refused: farz 1.0.0 is already registered and versions never change:
-register farz with a new version</code></pre>
-  <p class="lead mt">A release log, a canary comparison and an incident note all say "farz 1.0.0". If the name could point at another file, none of them could be checked.</p>
+  <pre class="code" data-file="terminal"><code class="language-bash">$ uv run python -m claims_service.registry register --name triage --version 1.0.0 --from models/triage-1.1.0
+refused: triage 1.0.0 is already registered and versions never change:
+register triage with a new version</code></pre>
+  <p class="lead mt">A release log, a canary comparison and an incident note all say "triage 1.0.0". If the name could point at another file, none of them could be checked.</p>
   <aside class="notes"><p>Real output of the course's run. The same rule holds in MLflow (a model version is immutable; you add a new one) and in a git repository of artefacts (a tag that is never moved). Retraining on more data is a new version, even when the code did not change.</p></aside>
 </section>
 
@@ -189,7 +189,7 @@ register farz with a new version</code></pre>
   <div class="kicker">Metrics and tags</div>
   <h2>A version carries its evidence and its lineage</h2>
   <table class="t small">
-    <tr><th>Field</th><th>Farz 1.0.0 in the course's run</th><th>Answers</th></tr>
+    <tr><th>Field</th><th>Triage model 1.0.0 in the course's run</th><th>Answers</th></tr>
     <tr><td>sha256 of the model file</td><td><code>ee8e2221b179…</code></td><td>is this the file that was registered?</td></tr>
     <tr><td>metrics</td><td>macro F1 0.728, investigate recall 0.746</td><td>how good was it when registered?</td></tr>
     <tr><td>tag data_sha256</td><td>hash of <code>claims.csv</code></td><td>which data trained it?</td></tr>
@@ -209,13 +209,13 @@ register farz with a new version</code></pre>
       <li>Git is for code. A 1.9 MB model at every retraining makes each clone carry every old model</li>
     </ul>
     <pre class="code s" data-file="registry/registry.json (excerpt)"><code class="language-json">"1.1.0": {
-  "path": "store/farz/1.1.0",
+  "path": "store/triage/1.1.0",
   "sha256": "…",
   "metrics": {"macro_f1": 0.735}
 }</code></pre>
   </div>
   <div class="callout tip mt"><b>Check on every load.</b> The loader refuses a file whose hash differs from the record.</div>
-  <aside class="notes"><p>The labs' registry already works this way: <code>registry.json</code> is the record and <code>registry/store/&lt;name&gt;/&lt;version&gt;</code> holds a copy of the artefact folder; <code>Registry.load</code> refuses a stored file whose sha256 differs from the record. MLflow separates the same two things: a backend store for runs and model versions, and an artifact store, often an object store, for the files. Rifd's image build copies one version out of the store, by its hash, into the image: Day 2 shows how the image digest then pins both. Ask: who may write to the store, and who may only read? Training jobs write, services read, and nobody overwrites a version. Sources: MLflow, Model registry; MLflow, Artifact stores.</p></aside>
+  <aside class="notes"><p>The labs' registry already works this way: <code>registry.json</code> is the record and <code>registry/store/&lt;name&gt;/&lt;version&gt;</code> holds a copy of the artefact folder; <code>Registry.load</code> refuses a stored file whose sha256 differs from the record. MLflow separates the same two things: a backend store for runs and model versions, and an artifact store, often an object store, for the files. The insurer's image build copies one version out of the store, by its hash, into the image: Day 2 shows how the image digest then pins both. Ask: who may write to the store, and who may only read? Training jobs write, services read, and nobody overwrites a version. Sources: MLflow, Model registry; MLflow, Artifact stores.</p></aside>
 </section>
 
 <section class="slide" id="two-versions" data-lo="LO2">
@@ -235,19 +235,19 @@ register farz with a new version</code></pre>
   <div class="kicker">Aliases</div>
   <h2>An alias moves; a version does not</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>farz@champion → 1.0.0</h4><p class="small mb0">Moving the alias changes what every reader of the alias loads, with no deployment.</p></div>
-    <div class="card c-coral"><h4>farz 1.0.0</h4><p class="small mb0">Always the same file. A rollback is a change of one line in the manifest, and the manifest says what runs.</p></div>
+    <div class="card c-teal"><h4>triage@champion → 1.0.0</h4><p class="small mb0">Moving the alias changes what every reader of the alias loads, with no deployment.</p></div>
+    <div class="card c-coral"><h4>triage 1.0.0</h4><p class="small mb0">Always the same file. A rollback is a change of one line in the manifest, and the manifest says what runs.</p></div>
   </div>
-  <div class="callout tip mt"><b>Rifd's rule.</b> Production names a version; staging and the weekly batch may follow <code>champion</code>.</div>
-  <aside class="notes"><p>This is a design choice, and Rifd's rule is one reasonable answer. The other answer, production following an alias, makes releases fast and audits hard: the manifest no longer says which model ran. MLflow writes an alias as <code>models:/farz@champion</code>.</p></aside>
+  <div class="callout tip mt"><b>The insurer's rule.</b> Production names a version; staging and the weekly batch may follow <code>champion</code>.</div>
+  <aside class="notes"><p>This is a design choice, and the insurer's rule is one reasonable answer. The other answer, production following an alias, makes releases fast and audits hard: the manifest no longer says which model ran. MLflow writes an alias as <code>models:/triage@champion</code>.</p></aside>
 </section>
 
 <section class="slide" id="registry-tools" data-lo="LO2">
   <div class="kicker">The same ideas, other tools</div>
   <h2>Folder registry, MLflow and git tags share one model</h2>
   <table class="t small">
-    <tr><th>Idea</th><th>rifd.registry (the labs)</th><th>MLflow</th><th>Git repository of artefacts</th></tr>
-    <tr><td>A model</td><td><code>--name farz</code></td><td>registered model</td><td>a folder</td></tr>
+    <tr><th>Idea</th><th>claims_service.registry (the labs)</th><th>MLflow</th><th>Git repository of artefacts</th></tr>
+    <tr><td>A model</td><td><code>--name triage</code></td><td>registered model</td><td>a folder</td></tr>
     <tr><td>A version</td><td><code>--version 1.0.0</code></td><td>model version</td><td>an annotated tag</td></tr>
     <tr><td>Evidence</td><td>metrics, tags</td><td>run metrics, tags</td><td>files in the commit</td></tr>
     <tr><td>A pointer that moves</td><td>alias</td><td>alias</td><td>a branch or a file of aliases</td></tr>
@@ -261,7 +261,7 @@ register farz with a new version</code></pre>
   <div class="flow">
     <div class="step c-coral"><b>A response</b><code>"model": {"version": "1.0.0"}</code></div>
     <div class="arrow">→</div>
-    <div class="step c-cyan"><b>The registry</b>farz 1.0.0, sha256</div>
+    <div class="step c-cyan"><b>The registry</b>triage 1.0.0, sha256</div>
     <div class="arrow">→</div>
     <div class="step c-purple"><b>The tags</b>data_sha256, source</div>
     <div class="arrow">→</div>
@@ -275,7 +275,7 @@ register farz with a new version</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>Retrained on one more month</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">The data scientist retrains Farz 1.0.0 with the same code on one more month of claims. Production names farz 1.0.0 in its manifest. What should be registered?</p>
+    <p class="lead">The data scientist retrains the triage model 1.0.0 with the same code on one more month of claims. Production names triage 1.0.0 in its manifest. What should be registered?</p>
     <div class="opts">
       <div class="opt" data-ok>A new version, 1.0.1 or 1.1.0, with the new data hash, while production keeps 1.0.0</div>
       <div class="opt" data-why="Production would change model with no release">The new file as 1.0.0, so production picks it up</div>
@@ -284,7 +284,7 @@ register farz with a new version</code></pre>
     </div>
     <div class="callout tip why"><b>Why.</b> New data makes a new model; a new model is a new version with its own evidence, released on purpose.</div>
   </div>
-  <aside class="notes"><p>Answer: A. Whether it is 1.0.1 or 1.1.0 is a team convention; say Rifd bumps the middle number when the data changes and the last when only the export changes.</p></aside>
+  <aside class="notes"><p>Answer: A. Whether it is 1.0.1 or 1.1.0 is a team convention; say the insurer bumps the middle number when the data changes and the last when only the export changes.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-2" data-auto="lab" data-lab="1.2">
@@ -299,13 +299,13 @@ register farz with a new version</code></pre>
   <div class="kicker">Serving patterns</div>
   <h2>Online, batch, streaming or asynchronous: the caller decides</h2>
   <table class="t small">
-    <tr><th>Pattern</th><th>The caller</th><th>At Rifd</th><th>What matters</th></tr>
-    <tr class="hl"><td>Online</td><td>waits for the answer</td><td>Farz triages a claim as it is filed</td><td>latency, availability</td></tr>
+    <tr><th>Pattern</th><th>The caller</th><th>At the insurer</th><th>What matters</th></tr>
+    <tr class="hl"><td>Online</td><td>waits for the answer</td><td>The triage model labels a claim as it is filed</td><td>latency, availability</td></tr>
     <tr><td>Batch</td><td>reads the results later</td><td>re-score open claims every night</td><td>throughput, cost, completeness</td></tr>
     <tr><td>Streaming</td><td>an event arrives, a result is published</td><td>score each claim update as an event</td><td>ordering, back-pressure, duplicates</td></tr>
     <tr><td>Asynchronous</td><td>submits a job, collects the result later</td><td>compare 5,000 claims with past claims</td><td>a job id, a queue, a result store</td></tr>
   </table>
-  <aside class="notes"><p>Farz is online: the claims system calls it while a person waits. The same artefact can serve all four; the service around it differs. Asynchronous sits between online and batch: one caller asks for one piece of work that takes minutes, at a time of its choosing, and must not hold a connection open while it runs. Ask the room for one use case of each in their own work.</p></aside>
+  <aside class="notes"><p>The triage model is online: the claims system calls it while a person waits. The same artefact can serve all four; the service around it differs. Asynchronous sits between online and batch: one caller asks for one piece of work that takes minutes, at a time of its choosing, and must not hold a connection open while it runs. Ask the room for one use case of each in their own work.</p></aside>
 </section>
 
 <section class="slide" id="async-endpoint" data-lo="LO3">
@@ -324,7 +324,7 @@ register farz with a new version</code></pre>
     <li>A request held open 4 minutes meets a 60-second gateway timeout first</li>
     <li>Queue depth says how far behind the workers are</li>
   </ul>
-  <aside class="notes"><p>Shabih's portfolio comparison is the example: an adjuster asks for the five nearest past claims of each of 5,000 open claims, about four minutes of work. Held open as one request, it fails at the first proxy with a shorter timeout, and a retry starts the work again. With a job id the work is done once, the result is kept in a store for a stated time, and the caller polls the status address or is called back. The result store holds claim ids only, under the same personal data rules as the service. Managed platforms offer the same shape, often called asynchronous inference. The queue and its behaviour when a dependency is down, and the status codes, are AE-204's integration topics; here the point is the deployment shape: a front end that accepts, a queue, workers that scale on queue depth, and a store for results.</p></aside>
+  <aside class="notes"><p>The similar-claims model's portfolio comparison is the example: an adjuster asks for the five nearest past claims of each of 5,000 open claims, about four minutes of work. Held open as one request, it fails at the first proxy with a shorter timeout, and a retry starts the work again. With a job id the work is done once, the result is kept in a store for a stated time, and the caller polls the status address or is called back. The result store holds claim ids only, under the same personal data rules as the service. Managed platforms offer the same shape, often called asynchronous inference. The queue and its behaviour when a dependency is down, and the status codes, are AE-204's integration topics; here the point is the deployment shape: a front end that accepts, a queue, workers that scale on queue depth, and a store for results.</p></aside>
 </section>
 
 <section class="slide" id="contract-first" data-lo="LO3">
@@ -348,7 +348,7 @@ register farz with a new version</code></pre>
 <section class="slide" id="validate-before-model" data-lo="LO3">
   <div class="kicker">Input validation</div>
   <h2>Every field is checked before the model sees it</h2>
-  <pre class="code s" data-file="src/rifd/schemas.py"><code class="language-python">class Claim(BaseModel):
+  <pre class="code s" data-file="src/claims_service/schemas.py"><code class="language-python">class Claim(BaseModel):
     model_config = ConfigDict(extra="forbid")
     line: Literal["motor", "health", "property"]
     amount_sar: float = Field(gt=0, le=5_000_000)
@@ -373,14 +373,14 @@ register farz with a new version</code></pre>
     <tr><td><code>prediction-failed</code></td><td class="num">500</td><td>reports the request id</td></tr>
   </table>
   <div class="callout warn mt"><b>What goes wrong.</b> A 200 with <code>"error": "bad input"</code> in the body: every dashboard counts it as a success.</div>
-  <aside class="notes"><p>The types are URNs (<code>urn:rifd:problem:validation-error</code>) so that they cannot be mistaken for a web page. The warning matters on Day 3: an error hidden in a 200 is invisible to the error-rate metric and to the alert.</p></aside>
+  <aside class="notes"><p>The types are URNs (<code>urn:claims:problem:validation-error</code>) so that they cannot be mistaken for a web page. The warning matters on Day 3: an error hidden in a 200 is invisible to the error-rate metric and to the alert.</p></aside>
 </section>
 
 <section class="slide" id="problem-details" data-lo="LO3">
   <div class="kicker">Problem details</div>
   <h2>One shape for every error: RFC 9457</h2>
   <pre class="code s" data-file="422 · application/problem+json"><code class="language-json">{
-  "type": "urn:rifd:problem:validation-error",
+  "type": "urn:claims:problem:validation-error",
   "title": "The claim does not match the contract",
   "status": 422,
   "detail": "1 field(s) failed validation",
@@ -411,7 +411,7 @@ register farz with a new version</code></pre>
     <div class="arrow">→</div>
     <div class="step c-teal"><b>model_view()</b>the claim without member and text</div>
     <div class="arrow">→</div>
-    <div class="step c-purple"><b>Farz</b>ten fields</div>
+    <div class="step c-purple"><b>Triage model</b>ten fields</div>
   </div>
   <div class="callout tip mt"><b>Data minimisation in code.</b> What the model never receives, no model log or trace can leak.</div>
   <aside class="notes"><p>The Personal Data Protection Law asks controllers to limit personal data to what the purpose needs; here the purpose is triage, which needs none of the member's details. The data protection officer's decision is enforced by one method, <code>model_view()</code>, and tested. Day 3 removes the same fields from logs. Sources: Personal Data Protection Law (SDAIA).</p></aside>
@@ -437,7 +437,7 @@ register farz with a new version</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>A claim with an extra field</h2>
   <div class="quiz" data-type="single" data-lo="LO3">
-    <p class="lead">The claims system starts sending "fraud_flag": true with some claims. Farz's contract does not list the field. What should the service do?</p>
+    <p class="lead">The claims system starts sending "fraud_flag": true with some claims. The triage model's contract does not list the field. What should the service do?</p>
     <div class="opts">
       <div class="opt" data-why="Silently dropping it lets the caller believe the flag changed the triage">Ignore the field and triage the claim</div>
       <div class="opt" data-why="The model has no input for it: passing it on changes nothing and hides the gap">Pass it to the model as an eleventh feature</div>
@@ -446,7 +446,7 @@ register farz with a new version</code></pre>
     </div>
     <div class="callout tip why"><b>Why.</b> The caller thinks the field matters; a validation error naming it starts the conversation about whether it should.</div>
   </div>
-  <aside class="notes"><p>Answer: D. Some teams accept unknown fields to make rollouts easier; then they must log and count them. Rifd's contract forbids them.</p></aside>
+  <aside class="notes"><p>Answer: D. Some teams accept unknown fields to make rollouts easier; then they must log and count them. The insurer's contract forbids them.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-3" data-auto="lab" data-lab="1.3">
@@ -478,7 +478,7 @@ register farz with a new version</code></pre>
     <tr><td>Process stuck</td><td>no answer</td><td>no answer</td><td>restarts it</td></tr>
     <tr><td>Liveness that checks the model, file missing</td><td>503</td><td>503</td><td>restarts it, forever</td></tr>
   </table>
-  <aside class="notes"><p>The last row is the trap. A pod restarted forever hides the reason in a crash count; a pod that is alive and not ready says "no artefact at models/farz-1.0.0" at <code>/readyz</code>, where the on-call engineer can read it.</p></aside>
+  <aside class="notes"><p>The last row is the trap. A pod restarted forever hides the reason in a crash count; a pod that is alive and not ready says "no artefact at models/triage-1.0.0" at <code>/readyz</code>, where the on-call engineer can read it.</p></aside>
 </section>
 
 <section class="slide" id="lazy-loading" data-lo="LO3">
@@ -486,7 +486,7 @@ register farz with a new version</code></pre>
   <h2>Loading on the first request makes one caller pay for everyone</h2>
   <div class="cols cols-2 mid">
     <div class="stack">
-      <div class="stat center"><div class="big">64 ms</div><div class="lbl">to load and verify Farz 1.0.0</div></div>
+      <div class="stat center"><div class="big">64 ms</div><div class="lbl">to load and verify the triage model 1.0.0</div></div>
       <div class="stat center"><div class="big">97 ms</div><div class="lbl">for its first prediction, the warm-up</div></div>
     </div>
     <ul class="bullets small">
@@ -501,13 +501,13 @@ register farz with a new version</code></pre>
 <section class="slide" id="lifespan-load" data-lo="LO3">
   <div class="kicker">Lab 1.4 · step 2</div>
   <h2>Load and warm in the lifespan, before the first request</h2>
-  <pre class="code s" data-file="src/rifd/app.py"><code class="language-python">@asynccontextmanager
+  <pre class="code s" data-file="src/claims_service/app.py"><code class="language-python">@asynccontextmanager
 async def lifespan(app: FastAPI):
     logs.configure(s.log_file)
-    load_farz(app)        # load, verify sha256, warm up; never raises
+    load_triage(app)        # load, verify sha256, warm up; never raises
     yield
 
-def load_farz(app):
+def load_triage(app):
     try:
         model = artefact.load(s.model_dir)
         warm = model.predict([model.meta["reference"][0]["input"]])
@@ -523,8 +523,8 @@ def load_farz(app):
   <h2>With the model file missing, the service is alive and says why it is not ready</h2>
   <div class="trace s">
     <div class="ev call"><b>GET /livez</b><span><code>200 {"status": "alive"}</code></span></div>
-    <div class="ev error"><b>GET /readyz</b><span><code>503 urn:rifd:problem:model-unavailable · no artefact at models/missing</code></span></div>
-    <div class="ev error"><b>POST /v1/triage</b><span><code>503 urn:rifd:problem:model-unavailable</code></span></div>
+    <div class="ev error"><b>GET /readyz</b><span><code>503 urn:claims:problem:model-unavailable · no artefact at models/missing</code></span></div>
+    <div class="ev error"><b>POST /v1/triage</b><span><code>503 urn:claims:problem:model-unavailable</code></span></div>
     <div class="ev final"><b>tests</b><span><code>tests/test_health.py: 5 passed</code></span></div>
   </div>
   <aside class="notes"><p>Real output of the course's run. A fifth test appends bytes to a copy of <code>model.skops</code>: the sha256 no longer matches, and the service is alive and not ready with "does not match the sha256". That is the registry's hash doing its work at run time.</p></aside>
@@ -534,19 +534,19 @@ def load_farz(app):
   <div class="kicker">Looking ahead to Day 2</div>
   <h2>Most of the time to ready is importing libraries, not loading the model</h2>
   <ul class="bullets">
-    <li>In the course's runs, Farz took 11 to 22 seconds from process start to ready on a laptop</li>
+    <li>In the course's runs, the triage model took 11 to 22 seconds from process start to ready on a laptop</li>
     <li>Of that, loading the model took under a tenth of a second</li>
     <li>The rest was Python importing the libraries</li>
     <li class="frag">A cluster that gives up after five seconds restarts a healthy pod: Day 2 adds a <b>startup probe</b></li>
   </ul>
-  <aside class="notes"><p>Measured with <code>tools/measure.py</code> on the course's laptop, which was also running other work: expect less on a quiet machine, and measure your own. Lab 2.4 compares this with Shabih, whose model load is much longer.</p></aside>
+  <aside class="notes"><p>Measured with <code>tools/measure.py</code> on the course's laptop, which was also running other work: expect less on a quiet machine, and measure your own. Lab 2.4 compares this with the similar-claims model, whose model load is much longer.</p></aside>
 </section>
 
 <section class="slide" id="check-health" data-lo="LO3">
   <div class="kicker">Checkpoint</div>
   <h2>Which check fails?</h2>
   <div class="quiz" data-type="single" data-lo="LO3">
-    <p class="lead">A new Farz pod starts, but its model file was copied incompletely. The process is running and answers HTTP. What should /livez and /readyz answer?</p>
+    <p class="lead">A new triage pod starts, but its model file was copied incompletely. The process is running and answers HTTP. What should /livez and /readyz answer?</p>
     <div class="opts">
       <div class="opt" data-why="A liveness failure restarts the pod, and a restart cannot fix a bad file: a restart loop">/livez 503, /readyz 503</div>
       <div class="opt" data-ok>/livez 200, /readyz 503 with the reason</div>

@@ -6,7 +6,7 @@ Aligned with the AI Engineering badge track: this course now owns the deployment
 
 - Prerequisites: AE-204 Software Engineering and Integration for AI Services added.
 - Added (day 1): `artifact-store` (session 2), on keeping model files in an artifact store with the hash in the registry record; `async-endpoint` (session 3), on a job id, a queue and a result to collect for long jobs. `serving-patterns` now has an asynchronous row.
-- Added (day 2): `tag-or-digest` and `ship-what-passed` (session 1), on deploying the digest that passed evaluation; `env-differences` (session 2), on comparing staging and production configurations; `manifests-as-code`, `rollout-capacity` and `restart-policy` (session 3), on infrastructure as code, maxUnavailable and maxSurge, restart policies, back-off and a spare replica; `image-per-model` (session 4), on one image per model when libraries conflict. The checkpoint `check-shabih` now asks about a library conflict.
+- Added (day 2): `tag-or-digest` and `ship-what-passed` (session 1), on deploying the digest that passed evaluation; `env-differences` (session 2), on comparing staging and production configurations; `manifests-as-code`, `rollout-capacity` and `restart-policy` (session 3), on infrastructure as code, maxUnavailable and maxSurge, restart policies, back-off and a spare replica; `image-per-model` (session 4), on one image per model when libraries conflict. The checkpoint `check-similar` now asks about a library conflict.
 - Removed (day 2): `setting-read-when` (its content is in the notes of `setting-not-applied`, now a recall of AE-204) and `replicas-autoscaling` (autoscaling belongs to AE-307).
 - Added (day 3): `sli-slo` and `saturation` (session 1); `capture-log` and `capture-uses` (session 2); `saturation-or-model` and `screen-then-cost` (session 4).
 - Added (day 4): `rollback-by-digest` (session 2) and a digest row in `evidence`; `concept-drift-hidden` (session 3). Session 3 is now "Data drift and concept drift"; `what-labels-say` points delayed labels and retraining to AE-305.
@@ -15,6 +15,7 @@ Aligned with the AI Engineering badge track: this course now owns the deployment
 - Practice: 20 exam-style questions, one or more per session, from `q-rule-outside-file` to `q-page-on-symptoms`.
 - Tightened: wording on days 1 and 2 to keep each day within the pace band.
 - Sources: MLflow artifact stores, scikit-learn model persistence, Docker image pull by digest, Kubernetes Pod lifecycle, Kubernetes declarative management, OpenTofu, Google SRE book on service level objectives.
+- Case: the invented organisation and model names are replaced by descriptions (a cooperative insurer, the case organisation; the triage model; the similar-claims model) and the regions by coded labels r1 to r6. The kit's package is now `claims_service`, the workspace `claims-labs`, the variables `CLAIMS_*`; the Kubernetes files are `triage.yaml` and `similar.yaml`. Models, metrics and lab checks are unchanged.
 
 ## 2027.2.0 (2026-11-24)
 

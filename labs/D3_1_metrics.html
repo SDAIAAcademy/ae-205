@@ -1,27 +1,27 @@
 <article class="lab" data-lab="3.1">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>Give Farz the metrics that answer three questions about every minute of service: how many requests, how many failed, how long they took, and what the model predicted. Then compute the 50th, 95th and 99th percentiles from the histogram, the way a dashboard does.</p>
+    <p>Give the triage model the metrics that answer three questions about every minute of service: how many requests, how many failed, how long they took, and what the model predicted. Then compute the 50th, 95th and 99th percentiles from the histogram, the way a dashboard does.</p>
   </div>
 
   <h2>What you need</h2>
   <ul>
-    <li>The lab folder <code>rifd-labs/3.1</code>: <code>src/rifd/metrics.py</code> with TODOs, and <code>monitoring/dashboard.json</code> with two panels missing</li>
+    <li>The lab folder <code>claims-labs/3.1</code>: <code>src/claims_service/metrics.py</code> with TODOs, and <code>monitoring/dashboard.json</code> with two panels missing</li>
     <li><code>tools/promlite.py</code>, a small stand-in for Prometheus that scrapes, records and answers the PromQL the course uses; <code>monitoring/compose.yaml</code> runs real Prometheus and Grafana if you have a container runtime</li>
     <li>AI policy: tutor.</li>
   </ul>
 
   <div class="step">
     <h3>Add the counters and the latency histogram <span class="min">8 min</span></h3>
-    <p>In <code>src/rifd/metrics.py</code>, create <code>rifd_requests</code> (a counter by route and status), <code>rifd_request_duration_seconds</code> (a histogram by route with <code>BUCKETS</code>) and fill <code>observe()</code>. The middleware in <code>app.py</code> already calls it for every request.</p>
+    <p>In <code>src/claims_service/metrics.py</code>, create <code>claims_requests</code> (a counter by route and status), <code>claims_request_duration_seconds</code> (a histogram by route with <code>BUCKETS</code>) and fill <code>observe()</code>. The middleware in <code>app.py</code> already calls it for every request.</p>
   </div>
 
   <div class="step">
     <h3>Add the prediction distribution <span class="min">4 min</span></h3>
-    <p>Create <code>rifd_predictions</code>, a counter by model, version and label, and fill <code>predicted()</code>. Never put a claim id or a member field in a label: each distinct value makes a new series.</p>
-    <pre class="code" data-file="terminal"><code class="language-bash">uv run uvicorn rifd.app:app --port 8000 &amp;
+    <p>Create <code>claims_predictions</code>, a counter by model, version and label, and fill <code>predicted()</code>. Never put a claim id or a member field in a label: each distinct value makes a new series.</p>
+    <pre class="code" data-file="terminal"><code class="language-bash">uv run uvicorn claims_service.app:app --port 8000 &amp;
 curl -s -X POST 127.0.0.1:8000/v1/triage -H "content-type: application/json" -d @examples/motor.json
-curl -s 127.0.0.1:8000/metrics | grep ^rifd_</code></pre>
+curl -s 127.0.0.1:8000/metrics | grep ^claims_</code></pre>
   </div>
 
   <div class="step">
@@ -29,8 +29,8 @@ curl -s 127.0.0.1:8000/metrics | grep ^rifd_</code></pre>
     <pre class="code" data-file="terminal"><code class="language-bash">uv run python tools/promlite.py record --url http://127.0.0.1:8000/metrics --every 2 --for 40 --out runs/metrics.jsonl &amp;
 uv run python tools/replay.py --file ../data/replay/week1.csv --rate 60 --limit 1800 --out runs/replay.jsonl
 uv run python tools/promlite.py query --series runs/metrics.jsonl --last \
-  --expr 'histogram_quantile(0.95, sum by (le) (rate(rifd_request_duration_seconds_bucket{route="/v1/triage"}[30s])))'</code></pre>
-    <p>Repeat the query with 0.5 and 0.99, and once with <code>sum by (label) (rate(rifd_predictions_total[30s]))</code>. Stop the server.</p>
+  --expr 'histogram_quantile(0.95, sum by (le) (rate(claims_request_duration_seconds_bucket{route="/v1/triage"}[30s])))'</code></pre>
+    <p>Repeat the query with 0.5 and 0.99, and once with <code>sum by (label) (rate(claims_predictions_total[30s]))</code>. Stop the server.</p>
   </div>
 
   <div class="step">

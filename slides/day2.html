@@ -1,5 +1,5 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Welcome back. Ask the room: who has shipped a container image that was bigger than a gigabyte? Yesterday Farz became a service with a contract and two health checks; today it becomes an image and runs on a cluster. Same rhythm: four sessions, each with a 25-minute lab.</p><p>Before session 1, check who has a running container runtime. Anyone without one pairs with a neighbour for the build steps; the lab checks still review their files.</p></aside>
+  <aside class="notes"><p>Welcome back. Ask the room: who has shipped a container image that was bigger than a gigabyte? Yesterday the triage model became a service with a contract and two health checks; today it becomes an image and runs on a cluster. Same rhythm: four sessions, each with a 25-minute lab.</p><p>Before session 1, check who has a running container runtime. Anyone without one pairs with a neighbour for the build steps; the lab checks still review their files.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -17,7 +17,7 @@
       <li><code>ENV</code>, <code>USER</code>, <code>CMD</code> and <code>EXPOSE</code> change only the <b>configuration</b>, readable by anyone who pulls it</li>
       <li>A container is the image plus a thin writable layer that dies with it</li>
     </ul>
-    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">One image, <code>rifd/claims:1.0.0</code>, serves Farz and Shabih; <code>RIFD_SERVICE</code> picks one.</p></div>
+    <div class="card c-teal"><h4>In the case study</h4><p class="small mb0">One image, <code>insurer/claims:1.0.0</code>, serves the triage model and the similar-claims model; <code>CLAIMS_SERVICE</code> picks one.</p></div>
   </div>
   <aside class="notes"><p>The Open Container Initiative image specification defines this: an image is a manifest, a configuration and an ordered list of layers. Ask: if a later layer deletes a file an earlier layer added, is the file gone from the image? No, it is hidden but still shipped. That matters for secrets in session 2.</p></aside>
 </section>
@@ -81,7 +81,7 @@ secrets
       <li><code>secrets</code> and <code>.env</code>: a later <code>COPY .</code> would ship them</li>
     </ul>
   </div>
-  <aside class="notes"><p>The file of the course's project has a few more lines (caches, logs, recorded series). Ask: Farz's runtime stage copies <code>models/</code>; which file in it must never be there? None: the artefacts are meant to ship, and the sha256 in <code>metadata.json</code> proves which ones did.</p></aside>
+  <aside class="notes"><p>The file of the course's project has a few more lines (caches, logs, recorded series). Ask: the triage model's runtime stage copies <code>models/</code>; which file in it must never be there? None: the artefacts are meant to ship, and the sha256 in <code>metadata.json</code> proves which ones did.</p></aside>
 </section>
 
 <section class="slide" id="measure-image" data-lo="LO4">
@@ -101,7 +101,7 @@ secrets
   <div class="kicker">Naming an image</div>
   <h2>A tag is a name anyone can move; a digest names the content itself</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="terminal (illustration)"><code class="language-bash">$ docker image ls --digests rifd/claims
+    <pre class="code s" data-file="terminal (illustration)"><code class="language-bash">$ docker image ls --digests insurer/claims
 TAG     DIGEST
 1.1.0   sha256:4c1d07a9…   # built 2 March, evaluated
 # 3 March: rebuilt after a base-image update
@@ -109,7 +109,7 @@ TAG     DIGEST
     <ul class="bullets small">
       <li>The digest is a sha256 of the image: change one byte in any layer and it changes</li>
       <li>A new build pushed under an old tag moves the tag</li>
-      <li><code>image: rifd/claims@sha256:4c1d…</code> runs exactly that content on every node</li>
+      <li><code>image: insurer/claims@sha256:4c1d…</code> runs exactly that content on every node</li>
     </ul>
   </div>
   <aside class="notes"><p>The output is an illustration with shortened digests: the course's run had no container daemon. The facts are Docker's: pulling by digest pins an image to one version, and a digest takes the place of the tag (<code>docker pull name@sha256:…</code>). A rebuild is never byte-identical by accident: a newer base image, a new system package or a timestamp in a layer gives a new digest even when the container file did not change. Ask: the base image got a security update overnight and the 1.1.0 tag was rebuilt. Is production still running what was tested yesterday? Only if it runs by digest. Sources: Docker Docs, docker image pull.</p></aside>
@@ -128,14 +128,14 @@ TAG     DIGEST
     <div class="step c-coral"><b>4 · Prove it</b>the digest each pod runs equals the one evaluated</div>
   </div>
   <div class="callout warn mt"><b>What goes wrong.</b> A rebuild after the evaluation is a new image, to be evaluated again.</div>
-  <aside class="notes"><p>Step 4 is one command: <code>kubectl get pods -l app=farz -o jsonpath='{.items[*].status.containerStatuses[*].imageID}'</code> prints the digest of the image each pod runs. Two hashes now travel together: the model file's sha256 from the registry (Day 1) and the image's digest. Together they answer an auditor's question "is this what you tested?" with a comparison, not a belief. AE-305 builds the pipeline that promotes one digest from staging to production; here the rule is enough: build once, evaluate that build, ship that build.</p></aside>
+  <aside class="notes"><p>Step 4 is one command: <code>kubectl get pods -l app=triage -o jsonpath='{.items[*].status.containerStatuses[*].imageID}'</code> prints the digest of the image each pod runs. Two hashes now travel together: the model file's sha256 from the registry (Day 1) and the image's digest. Together they answer an auditor's question "is this what you tested?" with a comparison, not a belief. AE-305 builds the pipeline that promotes one digest from staging to production; here the rule is enough: build once, evaluate that build, ship that build.</p></aside>
 </section>
 
 <section class="slide" id="check-layers" data-lo="LO4">
   <div class="kicker">Checkpoint</div>
   <h2>What does this change rebuild?</h2>
   <div class="quiz" data-type="single" data-lo="LO4">
-    <p class="lead">A container file copies <code>pyproject.toml</code> and <code>uv.lock</code>, runs <code>uv sync --no-install-project</code>, copies <code>src</code>, and runs <code>uv sync</code> again. A colleague edits one function in <code>src/rifd/app.py</code> and rebuilds. What runs again?</p>
+    <p class="lead">A container file copies <code>pyproject.toml</code> and <code>uv.lock</code>, runs <code>uv sync --no-install-project</code>, copies <code>src</code>, and runs <code>uv sync</code> again. A colleague edits one function in <code>src/claims_service/app.py</code> and rebuilds. What runs again?</p>
     <div class="opts">
       <div class="opt" data-why="Assumes any change invalidates the whole cache; the cache is per line, in order">Every line, from the base image down</div>
       <div class="opt" data-ok>The copy of src and the second uv sync, which installs only the project</div>
@@ -163,7 +163,7 @@ TAG     DIGEST
     <div class="card c-cyan flat"><h4>It compares with</h4><ul class="bullets small mb0"><li>advisory databases such as OSV</li><li>each advisory names affected and fixed versions</li></ul></div>
   </div>
   <div class="callout note mt"><b>A scan is a date.</b> The same image scanned next month can report more: new advisories are published every day.</div>
-  <aside class="notes"><p>Trivy and Grype scan images, both system and language packages; pip-audit scans Python dependencies from a requirements file or an environment. The lab uses pip-audit, which runs without a container runtime, and the trainer may show Trivy on the image. A scanner finds known flaws in packages; it does not find bugs in Rifd's own code.</p></aside>
+  <aside class="notes"><p>Trivy and Grype scan images, both system and language packages; pip-audit scans Python dependencies from a requirements file or an environment. The lab uses pip-audit, which runs without a container runtime, and the trainer may show Trivy on the image. A scanner finds known flaws in packages; it does not find bugs in the code that the cooperative insurer (the case organisation) wrote itself.</p></aside>
 </section>
 
 <section class="slide" id="read-a-report" data-lo="LO4">
@@ -176,10 +176,10 @@ Name Version ID             Fix Versions Aliases
 h11  0.14.0  PYSEC-2026-348 0.16.0       GHSA-vqfr-h8mv-ghfj, CVE-2025-43859
 h11  0.14.0  PYSEC-2026-348 0.16.0       GHSA-vqfr-h8mv-ghfj, CVE-2025-43859</code></pre>
   <ul class="bullets small mt">
-    <li><b>h11</b> parses HTTP/1.1 for uvicorn: it reads every request Farz receives</li>
+    <li><b>h11</b> parses HTTP/1.1 for uvicorn: it reads every request the triage model receives</li>
     <li>One advisory, listed twice, rated <b>critical</b>: lenient parsing of chunked bodies allows <b>request smuggling</b> behind a proxy</li>
   </ul>
-  <aside class="notes"><p>Real output of the course's run on 15 November 2026, columns shortened (the course's run added <code>--desc</code> to read the description). "2 known vulnerabilities" is the same advisory under one id, printed twice: read the ids, not the count. pip-audit does not print severity; the rating comes from the GitHub advisory. Advisory databases change, so run it the week before. Read the advisory with the room: the risk needs a front proxy with its own parsing flaw, which is exactly how Farz is deployed behind the cluster's ingress. Severity is a starting point; whether the path exists in your deployment is the question.</p></aside>
+  <aside class="notes"><p>Real output of the course's run on 15 November 2026, columns shortened (the course's run added <code>--desc</code> to read the description). "2 known vulnerabilities" is the same advisory under one id, printed twice: read the ids, not the count. pip-audit does not print severity; the rating comes from the GitHub advisory. Advisory databases change, so run it the week before. Read the advisory with the room: the risk needs a front proxy with its own parsing flaw, which is exactly how the triage model is deployed behind the cluster's ingress. Severity is a starting point; whether the path exists in your deployment is the question.</p></aside>
 </section>
 
 <section class="slide" id="fix-first" data-lo="LO4">
@@ -202,8 +202,8 @@ h11  0.14.0  PYSEC-2026-348 0.16.0       GHSA-vqfr-h8mv-ghfj, CVE-2025-43859</co
   <div class="kicker">Secrets</div>
   <h2>A key in an ENV line is readable by anyone who can pull the image</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="supplied/Dockerfile"><code class="language-docker">ENV RIFD_LOOKUP_KEY=rifd-lookup-key-for-the-labs-only \
-    RIFD_MODEL_DIR=/app/models/farz-1.0.0</code></pre>
+    <pre class="code s" data-file="supplied/Dockerfile"><code class="language-docker">ENV CLAIMS_LOOKUP_KEY=claims-lookup-key-for-the-labs-only \
+    CLAIMS_MODEL_DIR=/app/models/triage-1.0.0</code></pre>
     <ul class="bullets small">
       <li><code>docker history --no-trunc</code> and <code>docker inspect</code> print it</li>
       <li>Deleting it in a later layer hides it, does not remove it</li>
@@ -217,14 +217,14 @@ h11  0.14.0  PYSEC-2026-348 0.16.0       GHSA-vqfr-h8mv-ghfj, CVE-2025-43859</co
 <section class="slide" id="config-from-env" data-lo="LO4">
   <div class="kicker">Configuration</div>
   <h2>The service reads its settings; the runtime decides them</h2>
-  <pre class="code s" data-file="src/rifd/settings.py"><code class="language-python">def _secret(name: str) -&gt; str:
+  <pre class="code s" data-file="src/claims_service/settings.py"><code class="language-python">def _secret(name: str) -&gt; str:
     """A secret comes from the environment, or from a file the runtime mounts."""
     if os.environ.get(name):
         return os.environ[name]
     path = Path(os.environ.get(name + "_FILE", "secrets/lookup.key"))
     return path.read_text(encoding="utf-8").strip() if path.is_file() else ""
 
-lookup_key: str = field(default_factory=lambda: _secret("RIFD_LOOKUP_KEY"))</code></pre>
+lookup_key: str = field(default_factory=lambda: _secret("CLAIMS_LOOKUP_KEY"))</code></pre>
   <div class="callout tip mt"><b>Same image in every environment;</b> only the configuration differs.</div>
   <aside class="notes"><p>From the course's <code>settings.py</code>, with the docstring shortened. This is the twelve-factor rule "store config in the environment", with a file as a second source because a cluster mounts Secrets as files as well as variables. <code>secrets/</code> is in <code>.gitignore</code> and <code>.dockerignore</code>. The check sets the variable and confirms the service reads it.</p></aside>
 </section>
@@ -233,9 +233,9 @@ lookup_key: str = field(default_factory=lambda: _secret("RIFD_LOOKUP_KEY"))</cod
   <div class="kicker">Environments</div>
   <h2>When staging passes and production fails, compare the two configurations first</h2>
   <table class="t small">
-    <tr><th>Farz 1.1.0</th><th>Staging</th><th>Production</th></tr>
-    <tr><td>Image</td><td><code>rifd/claims@sha256:4c1d…</code></td><td><code>rifd/claims@sha256:4c1d…</code></td></tr>
-    <tr class="hl"><td><code>RIFD_LOOKUP_MS</code></td><td>5: a stub</td><td>120: the policy system</td></tr>
+    <tr><th>Triage model 1.1.0</th><th>Staging</th><th>Production</th></tr>
+    <tr><td>Image</td><td><code>insurer/claims@sha256:4c1d…</code></td><td><code>insurer/claims@sha256:4c1d…</code></td></tr>
+    <tr class="hl"><td><code>CLAIMS_LOOKUP_MS</code></td><td>5: a stub</td><td>120: the policy system</td></tr>
     <tr><td>Replicas</td><td>1</td><td>3</td></tr>
     <tr><td>Lookup key</td><td>a test key</td><td>production's Secret</td></tr>
   </table>
@@ -243,7 +243,7 @@ lookup_key: str = field(default_factory=lambda: _secret("RIFD_LOOKUP_KEY"))</cod
     <li>Same image: staging's stub hides production's 120 ms wait</li>
     <li>Each difference is a place where staging cannot speak for production</li>
   </ul>
-  <aside class="notes"><p>The table is an illustration built on the kit's real setting: <code>RIFD_LOOKUP_MS</code> sets how long the simulated policy lookup takes, 120 ms by default, as Day 3's trace shows. Some differences are right and must stay: keys, replica counts, the data each environment may hold. Others are accidents: a stub that answers far faster than the real system, a feature switch left on, a log level. The fix is not identical environments, which is rarely possible, but a short, reviewed list of differences kept in the repository, with each manifest generated from one base and a small file per environment. Ask: which difference in your own staging has fooled you?</p></aside>
+  <aside class="notes"><p>The table is an illustration built on the kit's real setting: <code>CLAIMS_LOOKUP_MS</code> sets how long the simulated policy lookup takes, 120 ms by default, as Day 3's trace shows. Some differences are right and must stay: keys, replica counts, the data each environment may hold. Others are accidents: a stub that answers far faster than the real system, a feature switch left on, a log level. The fix is not identical environments, which is rarely possible, but a short, reviewed list of differences kept in the repository, with each manifest generated from one base and a small file per environment. Ask: which difference in your own staging has fooled you?</p></aside>
 </section>
 
 <section class="slide" id="setting-not-applied" data-lo="LO4">
@@ -260,7 +260,7 @@ $ docker compose exec review printenv REVIEW_HOLD_SCORE
     <li>The container is older than the edit: the value was <b>bound at start</b></li>
     <li>Fix: recreate the container, then confirm <code>printenv</code> and the held share</li>
   </ul>
-  <aside class="notes"><p>The fraud-review service reads <code>review.env</code> through <code>env_file</code> in its Compose file. Read the three lines in order: what changed and how long ago, how long the container has run, what the process sees. Up 3 days against an edit 40 minutes ago settles it without opening any code. Ask the room what <code>docker compose restart review</code> would have changed: nothing, the same container keeps its environment. The shares come from <code>labs/_tools/config_binding_example.py</code>, which draws a seeded hour of 1,840 review scores. Lab 2.2's check-yourself question asks the same of Farz.</p><p>This is a recall of AE-204's integration topic, configuration bound at start against configuration read at run time; the deployment point is the last bullet. A variable set when the container is created is read once; a field of a settings object built at start is read once; only a mounted file that the code opens again on each request changes without a restart. The Compose documentation warns that changed environment variables are not applied by <code>docker compose restart</code>; on a cluster, ConfigMaps consumed as environment variables "are not updated automatically and require a pod restart". Sources: Kubernetes, ConfigMaps; Docker Docs, docker compose restart.</p></aside>
+  <aside class="notes"><p>The fraud-review service reads <code>review.env</code> through <code>env_file</code> in its Compose file. Read the three lines in order: what changed and how long ago, how long the container has run, what the process sees. Up 3 days against an edit 40 minutes ago settles it without opening any code. Ask the room what <code>docker compose restart review</code> would have changed: nothing, the same container keeps its environment. The shares come from <code>labs/_tools/config_binding_example.py</code>, which draws a seeded hour of 1,840 review scores. Lab 2.2's check-yourself question asks the same of the triage model.</p><p>This is a recall of AE-204's integration topic, configuration bound at start against configuration read at run time; the deployment point is the last bullet. A variable set when the container is created is read once; a field of a settings object built at start is read once; only a mounted file that the code opens again on each request changes without a restart. The Compose documentation warns that changed environment variables are not applied by <code>docker compose restart</code>; on a cluster, ConfigMaps consumed as environment variables "are not updated automatically and require a pod restart". Sources: Kubernetes, ConfigMaps; Docker Docs, docker compose restart.</p></aside>
 </section>
 
 <section class="slide" id="check-scan" data-lo="LO4">
@@ -305,8 +305,8 @@ $ docker compose exec review printenv REVIEW_HOLD_SCORE
   <div class="cols cols-2">
     <pre class="code s" data-file="the project"><code class="language-text">k8s/kind.yaml       the cluster itself
 k8s/config.yaml     settings (a ConfigMap)
-k8s/farz.yaml       Deployment and Service
-k8s/shabih.yaml     Deployment and Service
+k8s/triage.yaml       Deployment and Service
+k8s/similar.yaml     Deployment and Service
 monitoring/         dashboard and alert rules</code></pre>
     <ul class="bullets small">
       <li>A change is a reviewed commit; a pipeline applies it with <code>kubectl apply -f k8s/</code></li>
@@ -322,20 +322,20 @@ monitoring/         dashboard and alert rules</code></pre>
   <div class="kicker">Probes</div>
   <h2>Three probes, three different actions</h2>
   <table class="t small">
-    <tr><th>Probe</th><th>Farz asks</th><th>When it fails, the cluster</th></tr>
+    <tr><th>Probe</th><th>The triage model asks</th><th>When it fails, the cluster</th></tr>
     <tr><td>startupProbe</td><td><code>/readyz</code> every 2 s, up to 30 times</td><td>restarts the container after a minute; holds the other probes until it passes</td></tr>
     <tr class="hl"><td>readinessProbe</td><td><code>/readyz</code> every 5 s</td><td>takes the pod out of the Service; does not restart it</td></tr>
     <tr><td>livenessProbe</td><td><code>/livez</code> every 10 s</td><td>restarts the container</td></tr>
   </table>
   <div class="callout tip mt"><b>A slow start is not a dead process.</b> The startup probe gives the model time to load without loosening the liveness probe.</div>
-  <aside class="notes"><p>Values are those of the course's <code>k8s/farz.yaml</code>. Farz took 11 to 22 seconds from process start to ready on the course's laptop runs, mostly Python imports, which is why a minute of startup budget is safe. Ask: what would happen with a liveness probe on <code>/readyz</code> and no startup probe? A pod that loads slowly is killed before it is ever ready.</p></aside>
+  <aside class="notes"><p>Values are those of the course's <code>k8s/triage.yaml</code>. The triage model took 11 to 22 seconds from process start to ready on the course's laptop runs, mostly Python imports, which is why a minute of startup budget is safe. Ask: what would happen with a liveness probe on <code>/readyz</code> and no startup probe? A pod that loads slowly is killed before it is ever ready.</p></aside>
 </section>
 
 <section class="slide" id="requests-limits" data-lo="LO4">
   <div class="kicker">Requests and limits</div>
   <h2>Requests place the pod; limits stop it from taking the node</h2>
   <div class="cols cols-2">
-    <pre class="code s" data-file="k8s/farz.yaml"><code class="language-yaml">resources:
+    <pre class="code s" data-file="k8s/triage.yaml"><code class="language-yaml">resources:
   requests: {cpu: 250m, memory: 256Mi}
   limits:   {cpu: "1", memory: 512Mi}</code></pre>
     <ul class="bullets small">
@@ -345,7 +345,7 @@ monitoring/         dashboard and alert rules</code></pre>
     </ul>
   </div>
   <div class="callout warn mt"><b>What goes wrong.</b> No limits: one leaking pod takes the node. Limits below use: a restart loop.</div>
-  <aside class="notes"><p>Farz measured 184 MiB at ready in the course's run (lab 2.4 measures it), so 256Mi requested and 512Mi as a limit leave room. Day 3's sizing decides the CPU numbers from a load test rather than a guess.</p></aside>
+  <aside class="notes"><p>The triage model measured 184 MiB at ready in the course's run (lab 2.4 measures it), so 256Mi requested and 512Mi as a limit leave room. Day 3's sizing decides the CPU numbers from a load test rather than a guess.</p></aside>
 </section>
 
 <section class="slide" id="pod-events" data-lo="LO4">
@@ -358,7 +358,7 @@ monitoring/         dashboard and alert rules</code></pre>
     <tr><td>Readiness probe failed</td><td>running, not ready: the model did not load</td><td>the body of <code>/readyz</code></td></tr>
     <tr><td>OOMKilled</td><td>memory above the limit</td><td>the limit against a measurement</td></tr>
   </table>
-  <aside class="notes"><p>The supplied manifest fails on the first row: <code>rifd/claims:latest</code> with <code>imagePullPolicy: Always</code> makes the node pull from Docker Hub, which does not have Rifd's image, although <code>kind load</code> put it on the node. <code>kubectl describe pod</code> shows the event at the bottom. Kubernetes also defaults to Always when the tag is <code>latest</code> or missing.</p></aside>
+  <aside class="notes"><p>The supplied manifest fails on the first row: <code>insurer/claims:latest</code> with <code>imagePullPolicy: Always</code> makes the node pull from Docker Hub, which does not have the insurer's image, although <code>kind load</code> put it on the node. <code>kubectl describe pod</code> shows the event at the bottom. Kubernetes also defaults to Always when the tag is <code>latest</code> or missing.</p></aside>
 </section>
 
 <section class="slide" id="rolling-update" data-lo="LO4">
@@ -372,7 +372,7 @@ monitoring/         dashboard and alert rules</code></pre>
     <div class="step c-coral frag" data-frag="c"><b>3 · Old pod out</b>maxUnavailable 0: capacity never drops</div>
   </div>
   <div class="callout tip mt frag" data-frag="c"><b>Takeaway.</b> A version that never becomes ready never takes traffic: the rollout stops and the old pods keep serving.</div>
-  <aside class="notes"><p>Press once per step. This is the stretch of lab 2.3. Only a change to the pod template starts a rollout: applying an edited <code>k8s/config.yaml</code> leaves the running pods on the old values, because Farz reads <code>rifd-config</code> through <code>envFrom</code> at start. <code>kubectl rollout restart deployment/farz</code> rolls new pods that read it, behind readiness as above. Day 4 goes further: a rolling update moves all traffic within minutes, which is why a canary is used when the question is whether the new model is better, not only whether it starts.</p></aside>
+  <aside class="notes"><p>Press once per step. This is the stretch of lab 2.3. Only a change to the pod template starts a rollout: applying an edited <code>k8s/config.yaml</code> leaves the running pods on the old values, because the triage model reads <code>claims-config</code> through <code>envFrom</code> at start. <code>kubectl rollout restart deployment/triage</code> rolls new pods that read it, behind readiness as above. Day 4 goes further: a rolling update moves all traffic within minutes, which is why a canary is used when the question is whether the new model is better, not only whether it starts.</p></aside>
 </section>
 
 <section class="slide" id="rollout-capacity" data-lo="LO4 LO6">
@@ -382,14 +382,14 @@ monitoring/         dashboard and alert rules</code></pre>
     <tr><th>4 replicas, each planned at 60 a second</th><th class="num">Ready at the worst moment</th><th class="num">Extra pods</th><th class="num">Capacity during the rollout</th></tr>
     <tr><td>maxUnavailable 25%, maxSurge 25% (the defaults)</td><td class="num">3</td><td class="num">1</td><td class="num">180 a second</td></tr>
     <tr><td>maxUnavailable 1, maxSurge 0</td><td class="num">3</td><td class="num">0</td><td class="num">180 a second</td></tr>
-    <tr class="hl"><td>maxUnavailable 0, maxSurge 1 (Farz)</td><td class="num">4</td><td class="num">1</td><td class="num">240 a second</td></tr>
+    <tr class="hl"><td>maxUnavailable 0, maxSurge 1 (the triage model)</td><td class="num">4</td><td class="num">1</td><td class="num">240 a second</td></tr>
   </table>
   <ul class="bullets small mt">
     <li>maxUnavailable: pods that may be missing; maxSurge: extra pods that may start</li>
     <li>Percentages: maxUnavailable rounds down, maxSurge rounds up</li>
     <li>At a 200-a-second peak, the first two rows break the objective in every release</li>
   </ul>
-  <aside class="notes"><p>From the Kubernetes Deployment documentation: both fields take a number or a percentage, both default to 25%, maxUnavailable rounds down and maxSurge rounds up, and they cannot both be 0. With 4 replicas, 25% is exactly 1 for both. maxSurge costs room: the node must fit one more pod's requests during the release, or the new pod waits as Pending and the rollout stalls. Ask: Farz runs 2 replicas in the lab with maxUnavailable 0 and maxSurge 1; how many pods exist at the busiest moment of a rollout? Three. Sources: Kubernetes, Deployments.</p></aside>
+  <aside class="notes"><p>From the Kubernetes Deployment documentation: both fields take a number or a percentage, both default to 25%, maxUnavailable rounds down and maxSurge rounds up, and they cannot both be 0. With 4 replicas, 25% is exactly 1 for both. maxSurge costs room: the node must fit one more pod's requests during the release, or the new pod waits as Pending and the rollout stalls. Ask: the triage model runs 2 replicas in the lab with maxUnavailable 0 and maxSurge 1; how many pods exist at the busiest moment of a rollout? Three. Sources: Kubernetes, Deployments.</p></aside>
 </section>
 
 <section class="slide" id="restart-policy" data-lo="LO4">
@@ -397,13 +397,13 @@ monitoring/         dashboard and alert rules</code></pre>
   <h2>A crashed container restarts after a growing wait; a spare replica covers the gap</h2>
   <table class="t small">
     <tr><th>restartPolicy</th><th>Restarts the container</th><th>Used for</th></tr>
-    <tr class="hl"><td>Always: the only value a Deployment allows</td><td>after any exit</td><td>services such as Farz</td></tr>
+    <tr class="hl"><td>Always: the only value a Deployment allows</td><td>after any exit</td><td>services such as the triage model</td></tr>
     <tr><td>OnFailure</td><td>only after an exit with an error</td><td>Jobs, such as a nightly batch</td></tr>
     <tr><td>Never</td><td>never</td><td>a one-off task to inspect</td></tr>
   </table>
   <ul class="bullets small mt">
     <li>Each restart waits longer: 10 s, 20 s, 40 s, up to 5 minutes: CrashLoopBackOff</li>
-    <li>A restarting Farz pod serves nothing for about 20 s</li>
+    <li>A restarting triage pod serves nothing for about 20 s</li>
     <li>One spare replica keeps the objective while one pod is down</li>
   </ul>
   <aside class="notes"><p>From the Kubernetes pod lifecycle documentation: restartPolicy is Always, OnFailure or Never, Always by default; the kubelet restarts exited containers with an exponential back-off of 10 s, 20 s, 40 s and so on, capped at 300 s, and resets it after 10 minutes without a problem. Some clusters enable feature gates that shorten these delays; the shape is the same. A restart is not a fix: a container killed for memory comes back with the same limit and is killed again. Ask: three pods, each OOMKilled about every 15 minutes at peak; what does the caller feel? Short gaps in capacity, and the objective breaks whenever two pods are down at once. Autoscaling, which changes the number of replicas from a metric, is AE-307's subject; here the number is fixed and chosen from the Day 3 sizing. Sources: Kubernetes, Pod lifecycle; Kubernetes, Deployments.</p></aside>
@@ -415,19 +415,19 @@ monitoring/         dashboard and alert rules</code></pre>
   <div class="cols cols-2">
     <ul class="bullets small">
       <li>The national <b>Data Classification Policy</b> has four levels: Top Secret, Secret, Restricted, Public</li>
-      <li>Claims with personal and health details: Rifd classifies them <b>Restricted</b> and keeps them in the Kingdom</li>
+      <li>Claims with personal and health details: the insurer classifies them <b>Restricted</b> and keeps them in the Kingdom</li>
       <li>A copy abroad is a <b>transfer</b> under the Personal Data Protection Law</li>
     </ul>
     <div class="card c-amber tint"><h4>The lab's table</h4><p class="small mb0">For each service: what it holds, its level, where it may run, and who signs.</p></div>
   </div>
-  <aside class="notes"><p>The four levels are those of the national policy; that Rifd keeps Restricted data in the Kingdom is Rifd's own rule in the case study, not a quotation of the law. The dashboards are the interesting row: aggregate counts with no claim content can be classified lower, by a written decision, if the Day 3 redaction tests prove that nothing personal reaches them. Sources: Data Classification Policy; PDPL and the Regulation on Personal Data Transfer outside the Kingdom (SDAIA).</p></aside>
+  <aside class="notes"><p>The four levels are those of the national policy; that the insurer keeps Restricted data in the Kingdom is the insurer's own rule in the case study, not a quotation of the law. The dashboards are the interesting row: aggregate counts with no claim content can be classified lower, by a written decision, if the Day 3 redaction tests prove that nothing personal reaches them. Sources: Data Classification Policy; PDPL and the Regulation on Personal Data Transfer outside the Kingdom (SDAIA).</p></aside>
 </section>
 
 <section class="slide" id="check-cluster" data-lo="LO4">
   <div class="kicker">Checkpoint</div>
   <h2>Why is this pod not ready?</h2>
   <div class="quiz" data-type="single" data-lo="LO4">
-    <p class="lead">A Farz pod shows Running with 0/1 ready. Its events repeat "Readiness probe failed: HTTP probe failed with statuscode: 503". The pod has never restarted. What is the most likely cause?</p>
+    <p class="lead">A triage pod shows Running with 0/1 ready. Its events repeat "Readiness probe failed: HTTP probe failed with statuscode: 503". The pod has never restarted. What is the most likely cause?</p>
     <div class="opts">
       <div class="opt" data-ok>The model did not load, so /readyz answers model-unavailable</div>
       <div class="opt" data-why="An image problem stops the container before it runs; this pod is Running">The image tag cannot be pulled</div>
@@ -436,7 +436,7 @@ monitoring/         dashboard and alert rules</code></pre>
     </div>
     <div class="callout tip why"><b>Why.</b> Running and never restarted rules out the image, memory and liveness; a 503 from the readiness check is the service saying it has no model.</div>
   </div>
-  <aside class="notes"><p>Answer: A. Then ask what to run next: <code>kubectl port-forward</code> and <code>curl /readyz</code>, whose body names the reason, for example a wrong <code>RIFD_MODEL_DIR</code>.</p></aside>
+  <aside class="notes"><p>Answer: A. Then ask what to run next: <code>kubectl port-forward</code> and <code>curl /readyz</code>, whose body names the reason, for example a wrong <code>CLAIMS_MODEL_DIR</code>.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-3" data-auto="lab" data-lab="2.3">
@@ -447,9 +447,9 @@ monitoring/         dashboard and alert rules</code></pre>
 
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
-<section class="slide" id="meet-shabih" data-lo="LO3">
+<section class="slide" id="meet-similar" data-lo="LO3">
   <div class="kicker">The second model</div>
-  <h2>Shabih turns a description into 96 numbers and finds the nearest past claims</h2>
+  <h2>The similar-claims model turns a description into 96 numbers and finds the nearest past claims</h2>
   <div class="flow">
     <div class="step c-teal"><b>Description</b>"Windscreen cracked by a stone on the highway"</div>
     <div class="arrow">→</div>
@@ -459,7 +459,7 @@ monitoring/         dashboard and alert rules</code></pre>
     <div class="arrow">→</div>
     <div class="step c-navy"><b>Answer</b>the k nearest: claim id, line, incident, score</div>
   </div>
-  <aside class="notes"><p>A senior claims adjuster uses Shabih to see how similar claims were settled. The encoder is a TF-IDF on character n-grams reduced by SVD, trained on the synthetic descriptions; it needs no model download and runs on any laptop. A pretrained sentence encoder would give better neighbours and the serving questions would be the same: memory, start-up, and what the answer may contain.</p></aside>
+  <aside class="notes"><p>A senior claims adjuster uses the similar-claims model to see how similar claims were settled. The encoder is a TF-IDF on character n-grams reduced by SVD, trained on the synthetic descriptions; it needs no model download and runs on any laptop. A pretrained sentence encoder would give better neighbours and the serving questions would be the same: memory, start-up, and what the answer may contain.</p></aside>
 </section>
 
 <section class="slide" id="index-in-memory" data-lo="LO3 LO4">
@@ -467,11 +467,11 @@ monitoring/         dashboard and alert rules</code></pre>
   <h2>The index lives in memory, and loading it is the slow part</h2>
   <div class="cols cols-3">
     <div class="stat center"><div class="big">19 MB</div><div class="lbl">50,000 × 96 float32 numbers</div></div>
-    <div class="stat center"><div class="big">586 ms</div><div class="lbl">Shabih's model load, against 60 ms for Farz</div></div>
+    <div class="stat center"><div class="big">586 ms</div><div class="lbl">Similar-claims model load, against 60 ms for the triage model</div></div>
     <div class="stat center"><div class="big">+40 MiB</div><div class="lbl">memory at ready, 223 against 184 MiB</div></div>
   </div>
   <p class="small mt">Searching every vector is fine at this size; beyond a few million, an approximate index trades a little recall for speed.</p>
-  <aside class="notes"><p>Measured in the course's run of lab 2.4 on a laptop. Time to ready was 18.7 s for Shabih and 21.9 s for Farz: mostly imports, and it varies from run to run, so read the load times for the difference between the models. The index size is arithmetic: 50,000 × 96 × 4 bytes.</p></aside>
+  <aside class="notes"><p>Measured in the course's run of lab 2.4 on a laptop. Time to ready was 18.7 s for the similar-claims model and 21.9 s for the triage model: mostly imports, and it varies from run to run, so read the load times for the difference between the models. The index size is arithmetic: 50,000 × 96 × 4 bytes.</p></aside>
 </section>
 
 <section class="slide" id="similar-contract" data-lo="LO3">
@@ -483,54 +483,54 @@ monitoring/         dashboard and alert rules</code></pre>
     <pre class="code s" data-file="200"><code class="language-json">{"results": [
   {"claim_id": "CLM-…", "line": "motor",
    "incident": "windscreen", "score": 0.9}, …],
- "model": {"name": "shabih", "version": "1.0.0"}}</code></pre>
+ "model": {"name": "similar", "version": "1.0.0"}}</code></pre>
   </div>
   <div class="callout tip mt"><b>Minimise at the source.</b> The index keeps claim id, line and incident type only: it cannot leak what it does not hold.</div>
-  <aside class="notes"><p>The example scores are illustrative; the tests check the shape and that no personal field appears. Same rules as Farz: unknown fields refused, <code>k</code> between 1 and 20, typed errors. Ask: an adjuster wants the description of each neighbour. Where should that come from? The claims system, with its own access control, by claim id.</p></aside>
+  <aside class="notes"><p>The example scores are illustrative; the tests check the shape and that no personal field appears. Same rules as the triage model: unknown fields refused, <code>k</code> between 1 and 20, typed errors. Ask: an adjuster wants the description of each neighbour. Where should that come from? The claims system, with its own access control, by claim id.</p></aside>
 </section>
 
 <section class="slide" id="share-or-split" data-lo="LO3 LO4">
   <div class="kicker">One deployment or two?</div>
   <h2>Two models, two deployments: they scale and age differently</h2>
   <table class="t small">
-    <tr><th></th><th>Farz</th><th>Shabih</th></tr>
+    <tr><th></th><th>Triage model</th><th>Similar-claims model</th></tr>
     <tr><td>Memory limit</td><td>512Mi</td><td>768Mi</td></tr>
     <tr><td>Startup probe budget</td><td>2 s × 30</td><td>2 s × 60</td></tr>
     <tr><td>Scales with</td><td>new claims</td><td>adjusters' searches</td></tr>
     <tr class="hl"><td>Released when</td><td>the triage model changes</td><td>the encoder or the index changes</td></tr>
   </table>
-  <aside class="notes"><p>Values from the course's <code>k8s/farz.yaml</code> and <code>k8s/shabih.yaml</code>. Serving both models from one pod would tie their releases, their limits and their scaling together. Today both still run from one image, because they need the same libraries; the next slide is about the day that stops being true. The startup budget for Shabih is generous here; the lab asks participants to set it from their own measurement.</p></aside>
+  <aside class="notes"><p>Values from the course's <code>k8s/triage.yaml</code> and <code>k8s/similar.yaml</code>. Serving both models from one pod would tie their releases, their limits and their scaling together. Today both still run from one image, because they need the same libraries; the next slide is about the day that stops being true. The startup budget for the similar-claims model is generous here; the lab asks participants to set it from their own measurement.</p></aside>
 </section>
 
 <section class="slide" id="image-per-model" data-lo="LO3 LO4">
   <div class="kicker">One image or two?</div>
   <h2>When two models need different library versions, each gets its own image</h2>
   <div class="cols cols-2">
-    <div class="card c-navy flat"><h4>Farz 1.0.0</h4><p class="small mb0">Saved with the scikit-learn in today's lock, and pinned to it.</p></div>
-    <div class="card c-coral flat"><h4>Shabih 1.1.0 (planned)</h4><p class="small mb0">Trained with a newer scikit-learn. One environment holds one version of a package.</p></div>
+    <div class="card c-navy flat"><h4>Triage model 1.0.0</h4><p class="small mb0">Saved with the scikit-learn in today's lock, and pinned to it.</p></div>
+    <div class="card c-coral flat"><h4>Similar-claims model 1.1.0 (planned)</h4><p class="small mb0">Trained with a newer scikit-learn. One environment holds one version of a package.</p></div>
   </div>
   <ul class="bullets small mt">
     <li>scikit-learn supports no loading of a model in another version than the one that saved it</li>
     <li>One image per model: each built from its own lock, scanned and released on its own</li>
-    <li>Until the libraries differ, one image is simpler: Rifd splits it when the locks split</li>
+    <li>Until the libraries differ, one image is simpler: the insurer splits it when the locks split</li>
   </ul>
-  <aside class="notes"><p>The scikit-learn documentation on model persistence says there is no supported way to load a model trained with a different version, that a load across versions may give different results or crash, and recommends the same dependencies in training and production; a load across versions raises <code>InconsistentVersionWarning</code>. The same holds for other libraries such as numpy and scipy. So the moment Shabih's lock moves, putting both models in one image forces one of them onto a version it was not saved with. Two images also give each model its own scan report, its own digest and its own release. Ask: what would Rifd have to do to keep a single image? Retrain Farz with the new library and evaluate it again as a new version: a real option, but a release of its own. Sources: scikit-learn, Model persistence.</p></aside>
+  <aside class="notes"><p>The scikit-learn documentation on model persistence says there is no supported way to load a model trained with a different version, that a load across versions may give different results or crash, and recommends the same dependencies in training and production; a load across versions raises <code>InconsistentVersionWarning</code>. The same holds for other libraries such as numpy and scipy. So the moment the similar-claims model's lock moves, putting both models in one image forces one of them onto a version it was not saved with. Two images also give each model its own scan report, its own digest and its own release. Ask: what would the insurer have to do to keep a single image? Retrain the triage model with the new library and evaluate it again as a new version: a real option, but a release of its own. Sources: scikit-learn, Model persistence.</p></aside>
 </section>
 
-<section class="slide" id="check-shabih" data-lo="LO3">
+<section class="slide" id="check-similar" data-lo="LO3">
   <div class="kicker">Checkpoint</div>
-  <h2>How should Shabih 1.1.0 be deployed?</h2>
+  <h2>How should the similar-claims model 1.1.0 be deployed?</h2>
   <div class="quiz" data-type="single" data-lo="LO3">
-    <p class="lead">Shabih 1.1.0 is trained with a newer scikit-learn than Farz 1.0.0. Shabih peaks in the afternoon; Farz's claims arrive all day. The team wants one image and one pod for both. What do you advise?</p>
+    <p class="lead">The similar-claims model 1.1.0 uses a newer scikit-learn than the triage model 1.0.0. Searches peak in the afternoon; claims to triage arrive all day. The team wants one image and one pod for both. What do you advise?</p>
     <div class="opts">
       <div class="opt" data-why="One pod ties two release cycles and two scaling patterns together, and the libraries still conflict">One pod with both models: fewer things to run</div>
       <div class="opt" data-why="One Python environment holds one version of a package">One image with both scikit-learn versions installed</div>
       <div class="opt" data-ok>Two images from two locks, and two deployments with their own limits and probes</div>
-      <div class="opt" data-why="Retraining makes a new model to evaluate and release, and one pod still ties the two together">Retrain Farz tonight with the newer library; keep one pod</div>
+      <div class="opt" data-why="Retraining makes a new model to evaluate and release, and one pod still ties the two together">Retrain the triage model tonight with the newer library; keep one pod</div>
     </div>
     <div class="callout tip why"><b>Why.</b> Conflicting libraries need separate images; different memory, start-up and traffic need separate deployments.</div>
   </div>
-  <aside class="notes"><p>Answer: C. If someone defends D, agree that retraining Farz in the new environment is the other legitimate way to a single image, but it is a new version with its own evaluation and canary, and it still does not justify one pod for two models that scale differently.</p></aside>
+  <aside class="notes"><p>Answer: C. If someone defends D, agree that retraining the triage model in the new environment is the other legitimate way to a single image, but it is a new version with its own evaluation and canary, and it still does not justify one pod for two models that scale differently.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-4" data-auto="lab" data-lab="2.4">

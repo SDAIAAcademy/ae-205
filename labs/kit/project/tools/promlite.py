@@ -1,7 +1,7 @@
 """A small stand-in for Prometheus, for laptops without it: scrape, record, query, test alert rules.
 
     uv run python tools/promlite.py record --url http://127.0.0.1:8000/metrics --every 2 --for 60 --out series.jsonl
-    uv run python tools/promlite.py query --series series.jsonl --expr 'histogram_quantile(0.95, sum by (le) (rate(rifd_request_duration_seconds_bucket[30s])))'
+    uv run python tools/promlite.py query --series series.jsonl --expr 'histogram_quantile(0.95, sum by (le) (rate(claims_request_duration_seconds_bucket[30s])))'
     uv run python tools/promlite.py rules --series ../data/recordings/spike.jsonl --rules monitoring/alerts.yml
 
 It understands the part of PromQL the course uses: a selector with label matchers, rate(x[w]),

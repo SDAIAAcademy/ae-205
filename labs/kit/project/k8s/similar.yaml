@@ -1,26 +1,26 @@
-# Shabih, the similar-claims service: its own deployment, because its memory and start-up differ (lab 2.4).
+# The similar-claims service: its own deployment, because its memory and start-up differ (lab 2.4).
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: shabih
-  labels: {app: shabih, app.kubernetes.io/part-of: rifd-claims}
+  name: similar
+  labels: {app: similar, app.kubernetes.io/part-of: claims-service}
 spec:
   replicas: 1
   selector:
-    matchLabels: {app: shabih}
+    matchLabels: {app: similar}
   template:
     metadata:
-      labels: {app: shabih, version: "1.0.0"}
+      labels: {app: similar, version: "1.0.0"}
     spec:
       securityContext: {runAsNonRoot: true, runAsUser: 10001}
       containers:
-        - name: shabih
-          image: rifd/claims:1.0.0
+        - name: similar
+          image: insurer/claims:1.0.0
           imagePullPolicy: IfNotPresent
           ports: [{containerPort: 8000, name: http}]
           env:
-            - {name: RIFD_SERVICE, value: shabih}
-            - {name: RIFD_SIMILAR_DIR, value: /app/models/shabih-1.0.0}
+            - {name: CLAIMS_SERVICE, value: similar}
+            - {name: CLAIMS_SIMILAR_DIR, value: /app/models/similar-1.0.0}
           resources:
             requests: {cpu: 250m, memory: 384Mi}
             limits: {cpu: "1", memory: 768Mi}
@@ -38,7 +38,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: shabih
+  name: similar
 spec:
-  selector: {app: shabih}
+  selector: {app: similar}
   ports: [{port: 80, targetPort: http, name: http}]

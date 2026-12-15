@@ -1,4 +1,4 @@
-"""Solution of lab 4.1: a 10% canary of farz 1.1.0 through the router, compared like with like."""
+"""Solution of lab 4.1: a 10% canary of triage 1.1.0 through the router, compared like with like."""
 
 import json
 from contextlib import ExitStack
@@ -11,8 +11,8 @@ expect_fail("4.1")
 (lab / "runs").mkdir(exist_ok=True)
 (lab / "runs" / "router_events.jsonl").unlink(missing_ok=True)
 with ExitStack() as stack:
-    stack.enter_context(server(lab, STABLE, env={"RIFD_MODEL_DIR": "models/farz-1.0.0"}))
-    stack.enter_context(server(lab, CANARY, env={"RIFD_MODEL_DIR": "models/farz-1.1.0"}))
+    stack.enter_context(server(lab, STABLE, env={"CLAIMS_MODEL_DIR": "models/triage-1.0.0"}))
+    stack.enter_context(server(lab, CANARY, env={"CLAIMS_MODEL_DIR": "models/triage-1.1.0"}))
     stack.enter_context(server(lab, ROUTER, ready_path="/admin/state",
                                cmd=["python", "tools/router.py", "--stable", f"http://127.0.0.1:{STABLE}", "--canary", f"http://127.0.0.1:{CANARY}",
                                     "--weight", "0.10", "--port", str(ROUTER)]))

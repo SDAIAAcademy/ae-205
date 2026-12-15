@@ -63,7 +63,7 @@
     {
       "id": "q-path-monitor",
       "type": "single",
-      "prompt": "Farz answers every request with status 200 and a fast latency, but its share of investigate labels has doubled since a release. Which component of the path should have shown this first?",
+      "prompt": "The triage model answers every request with status 200 and a fast latency, but its share of investigate labels has doubled since a release. Which component of the path should have shown this first?",
       "options": [
         "The image scan",
         "The endpoint, through its contract tests",
@@ -121,7 +121,7 @@
     {
       "id": "q-path-order",
       "type": "single",
-      "prompt": "A new Farz version is trained. In which order does it pass through the path before a claim is triaged by it?",
+      "prompt": "A new version of the triage model is trained. In which order does it pass through the path before a claim is triaged by it?",
       "options": [
         "Image, registry, artefact, endpoint",
         "Registry, artefact, monitor, image",
@@ -179,7 +179,7 @@
     {
       "id": "q-artefact-pickle",
       "type": "single",
-      "prompt": "A partner sends a model as a pickle file by email. You need it in Rifd's registry. What is the safe first step?",
+      "prompt": "A partner sends a model as a pickle file by email. You need it in the insurer's registry. What is the safe first step?",
       "options": [
         "Load it in the service and convert it there",
         "Rename it to .skops",
@@ -208,7 +208,7 @@
     {
       "id": "q-registry-immutable",
       "type": "single",
-      "prompt": "Production runs farz 1.0.0. A colleague finds a bug in the export (the decision rule was missing) and wants to fix the files of 1.0.0 in the registry. What should happen?",
+      "prompt": "Production runs the triage model 1.0.0. A colleague finds a bug in the export (the decision rule was missing) and wants to fix the files of 1.0.0 in the registry. What should happen?",
       "options": [
         "Overwrite 1.0.0, since the model weights did not change",
         "Register the fixed export as a new version and release it",
@@ -237,7 +237,7 @@
     {
       "id": "q-reference-predictions",
       "type": "single",
-      "prompt": "Why does the Farz artefact store ten reference inputs with the predictions the notebook made for them?",
+      "prompt": "Why does the triage model's artefact store ten reference inputs with the predictions the notebook made for them?",
       "options": [
         "To give the API documentation examples",
         "To warm up the model for speed only",
@@ -324,7 +324,7 @@
     {
       "id": "q-readyz-dependency",
       "type": "single",
-      "prompt": "The policy lookup that some health claims need is down. Should Farz's /livez, /readyz, or neither, report it?",
+      "prompt": "The policy lookup that some health claims need is down. Should the triage model's /livez, /readyz, or neither, report it?",
       "options": [
         "/livez, so that the pod restarts",
         "Neither: answer the affected claims with dependency-failed and alert on its rate",
@@ -353,7 +353,7 @@
     {
       "id": "q-similar-endpoint",
       "type": "single",
-      "prompt": "Shabih returns past claims similar to a description. Which response field would break the contract the data protection officer signed?",
+      "prompt": "The similar-claims model returns past claims similar to a description. Which response field would break the contract the data protection officer signed?",
       "options": [
         "claim_id of each neighbour",
         "the incident type of each neighbour",
@@ -411,7 +411,7 @@
     {
       "id": "q-docker-multistage",
       "type": "single",
-      "prompt": "What does the second stage of Farz's multi-stage container file leave out that the naive file kept?",
+      "prompt": "What does the second stage of the triage model's multi-stage container file leave out that the naive file kept?",
       "options": [
         "The model files",
         "The non-root user",
@@ -469,7 +469,7 @@
     {
       "id": "q-secret-in-image",
       "type": "single",
-      "prompt": "A container file sets ENV RIFD_LOOKUP_KEY=... in the image. After removing the line, the team rebuilds and pushes. Is the key still exposed?",
+      "prompt": "A container file sets ENV CLAIMS_LOOKUP_KEY=... in the image. After removing the line, the team rebuilds and pushes. Is the key still exposed?",
       "options": [
         "No, the line is gone",
         "Only if the registry is public",
@@ -527,7 +527,7 @@
     {
       "id": "q-k8s-pull-policy",
       "type": "single",
-      "prompt": "On a kind cluster, pods of rifd/claims:latest stay in ErrImagePull although the image was loaded into the cluster. What is the likely cause?",
+      "prompt": "On a kind cluster, pods of insurer/claims:latest stay in ErrImagePull although the image was loaded into the cluster. What is the likely cause?",
       "options": [
         "imagePullPolicy Always with the tag latest makes the node pull from a registry that does not have the image",
         "The readiness probe path is wrong",
@@ -585,10 +585,10 @@
     {
       "id": "q-placement",
       "type": "single",
-      "prompt": "Rifd classifies claims with personal and health data as Restricted and keeps Restricted data on in-Kingdom hosting. Where may the dashboards of request counts, latency and label shares run?",
+      "prompt": "The insurer classifies claims with personal and health data as Restricted and keeps Restricted data on in-Kingdom hosting. Where may the dashboards of request counts, latency and label shares run?",
       "options": [
-        "Only beside Farz, because they describe Farz",
-        "On the monitoring service outside the Kingdom, provided the metrics and logs sent there carry no personal data and Rifd's owners approve it",
+        "Only beside the triage model, because they describe the triage model",
+        "On the monitoring service outside the Kingdom, provided the metrics and logs sent there carry no personal data and the insurer's owners approve it",
         "Nowhere: dashboards are not allowed for Restricted services",
         "Anywhere, since metrics are never personal data"
       ],
@@ -614,7 +614,7 @@
     {
       "id": "q-histogram-quantile",
       "type": "single",
-      "prompt": "Farz has four replicas. Why does it record latency as a histogram rather than computing the 95th percentile in each process?",
+      "prompt": "The triage model has four replicas. Why does it record latency as a histogram rather than computing the 95th percentile in each process?",
       "options": [
         "Histograms are smaller to store",
         "A histogram gives the exact 95th percentile",
@@ -643,7 +643,7 @@
     {
       "id": "q-buckets",
       "type": "single",
-      "prompt": "Farz's latency objective is 150 ms. Its histogram buckets are 0.1, 0.5 and 1 second. What is the problem?",
+      "prompt": "The triage model's latency objective is 150 ms. Its histogram buckets are 0.1, 0.5 and 1 second. What is the problem?",
       "options": [
         "No bucket boundary lies near 150 ms, so the estimated 95th percentile there is a straight-line guess between 100 and 500 ms",
         "There are too few buckets to store",
@@ -672,7 +672,7 @@
     {
       "id": "q-redaction-edge",
       "type": "single",
-      "prompt": "Where should Farz remove the member's national id so that no log line or span carries it?",
+      "prompt": "Where should the triage model remove the member's national id so that no log line or span carries it?",
       "options": [
         "In the dashboard query, by hiding the field",
         "In the log storage, with a retention rule",
@@ -686,7 +686,7 @@
       "misconceptions": [
         "The data has already left the service and been stored",
         "The id is stored until the rule runs, and copied wherever logs go",
-        "The contract accepts it, and other uses need it; Farz must still protect what it receives",
+        "The contract accepts it, and other uses need it; the triage model must still protect what it receives",
         ""
       ],
       "lo": [
@@ -705,7 +705,7 @@
       "options": [
         "The model: switch to a faster algorithm",
         "The policy lookup: cache it, call it less, or set a budget",
-        "The network between the caller and Farz",
+        "The network between the caller and the triage model",
         "The logging configuration"
       ],
       "correct": [
@@ -759,7 +759,7 @@
     {
       "id": "q-dashboard-code",
       "type": "single",
-      "prompt": "Why does Rifd keep its Farz dashboard as a JSON file in the repository rather than building it by hand in the tool?",
+      "prompt": "Why does the insurer keep its triage dashboard as a JSON file in the repository rather than building it by hand in the tool?",
       "options": [
         "It is reviewed, versioned and recreated with the service, and its queries can be tested against the metrics the service exposes",
         "The dashboard loads faster",
@@ -846,7 +846,7 @@
     {
       "id": "q-sizing-headroom",
       "type": "single",
-      "prompt": "One replica keeps the 95th percentile within the objective up to 150 requests a second. The target is 200, Rifd plans 30% headroom and one spare replica. How many replicas?",
+      "prompt": "One replica keeps the 95th percentile within the objective up to 150 requests a second. The target is 200, the insurer plans 30% headroom and one spare replica. How many replicas?",
       "options": [
         "2",
         "4",
@@ -904,7 +904,7 @@
     {
       "id": "q-cpu-gpu",
       "type": "single",
-      "prompt": "Farz predicts in about one millisecond on a processor. A colleague proposes one graphics-processor replica to cut latency. What does the evidence say?",
+      "prompt": "The triage model predicts in about one millisecond on a processor. A colleague proposes one graphics-processor replica to cut latency. What does the evidence say?",
       "options": [
         "Do it: graphics processors are faster for every model",
         "Split the traffic between both",
@@ -933,7 +933,7 @@
     {
       "id": "q-canary-compare",
       "type": "single",
-      "prompt": "A canary of farz 1.1.0 has served 160 requests with no errors and a slightly lower p95. Rifd's criteria say to judge only after 200 requests. What do you do?",
+      "prompt": "A canary of the triage model 1.1.0 has served 160 requests with no errors and a slightly lower p95. The insurer's criteria say to judge only after 200 requests. What do you do?",
       "options": [
         "Promote now, the numbers look good",
         "Keep the canary at 10% until it has served at least 200 requests, then apply the criteria",
@@ -962,7 +962,7 @@
     {
       "id": "q-rollback-who",
       "type": "single",
-      "prompt": "During a canary of farz 1.2.0 the investigate share rises from 19% to 41%. Who decides the rollback at Rifd, and who executes it?",
+      "prompt": "During a canary of the triage model 1.2.0 the investigate share rises from 19% to 41%. Who decides the rollback at the insurer, and who executes it?",
       "options": [
         "The data scientist decides and executes",
         "The cluster decides automatically",
@@ -991,7 +991,7 @@
     {
       "id": "q-shadow",
       "type": "single",
-      "prompt": "A new Farz version changes how claims are triaged. The head of claims operations wants evidence on real traffic before any claim is triaged by it. Which release strategy fits?",
+      "prompt": "A new version of the triage model changes how claims are triaged. The head of claims operations wants evidence on real traffic before any claim is triaged by it. Which release strategy fits?",
       "options": [
         "A shadow release: copy every request to the new version and keep only the current version's answer",
         "A rolling update",
@@ -1078,7 +1078,7 @@
     {
       "id": "q-delayed-labels",
       "type": "single",
-      "prompt": "Labels for a claim arrive about two weeks after it is filed. In week 4, what can Rifd conclude about concept drift for weeks 3 and 4?",
+      "prompt": "Labels for a claim arrive about two weeks after it is filed. In week 4, what can the insurer conclude about concept drift for weeks 3 and 4?",
       "options": [
         "That there is none, because accuracy in weeks 1 and 2 was stable",
         "That there is concept drift, because the inputs moved",
@@ -1137,7 +1137,7 @@
     {
       "id": "q-store-hash-mismatch",
       "type": "single",
-      "prompt": "A model service refuses to start after the team moved its artifact store to new storage. The registry record and the loader's log read as follows.\nRegistry record: name farz; version 1.2.0; path store/farz/1.2.0; sha256 7be0…a41.\nLoader: file found at store/farz/1.2.0/model.skops; size 1.9 MB.\nLoader: computed sha256 c35d…0f2; refused to load; readiness stays 503.\nMigration note: 1,240 files copied; 3 copies retried after a timeout; the old store is kept for 30 days.\nWhat should the team do?",
+      "prompt": "A model service refuses to start after the team moved its artifact store to new storage. The registry record and the loader's log read as follows.\nRegistry record: name triage; version 1.2.0; path store/triage/1.2.0; sha256 7be0…a41.\nLoader: file found at store/triage/1.2.0/model.skops; size 1.9 MB.\nLoader: computed sha256 c35d…0f2; refused to load; readiness stays 503.\nMigration note: 1,240 files copied; 3 copies retried after a timeout; the old store is kept for 30 days.\nWhat should the team do?",
       "options": [
         "Update the record's sha256 to the computed value, so that the service can start again",
         "Copy version 1.2.0 again from the old store, and check that its hash matches the record",
@@ -1228,7 +1228,7 @@
     {
       "id": "q-rebuilt-after-evaluation",
       "type": "single",
-      "prompt": "A cooperative insurer releases its triage model as a container image. On Monday the pipeline built rifd/claims:1.3.0 with digest sha256:51ab…, and the evaluation passed 16 of 16 contract tests and 10 of 10 reference predictions. The head of claims operations approved the release for Thursday. On Wednesday night a base-image update arrived, and the pipeline rebuilt the same tag: it now names digest sha256:e07c…. The container file and the lock file did not change. The Thursday manifest names rifd/claims:1.3.0. The release window is 20 minutes and the evaluation takes 25 minutes. The security team says the base-image update fixes a high finding in a library the service never imports. What should the on-call engineer do?",
+      "prompt": "A cooperative insurer releases its triage model as a container image. On Monday the pipeline built insurer/claims:1.3.0 with digest sha256:51ab…, and the evaluation passed 16 of 16 contract tests and 10 of 10 reference predictions. The head of claims operations approved the release for Thursday. On Wednesday night a base-image update arrived, and the pipeline rebuilt the same tag: it now names digest sha256:e07c…. The container file and the lock file did not change. The Thursday manifest names insurer/claims:1.3.0. The release window is 20 minutes and the evaluation takes 25 minutes. The security team says the base-image update fixes a high finding in a library the service never imports. What should the on-call engineer do?",
       "options": [
         "Deploy the tag as planned, since the container file and the lock file did not change",
         "Deploy the new digest at once, because it carries a security fix and its build succeeded",
