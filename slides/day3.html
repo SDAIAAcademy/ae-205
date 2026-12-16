@@ -10,11 +10,11 @@
 
 <section class="slide" id="three-questions" data-lo="LO5">
   <div class="kicker">What to measure</div>
-  <h2>Rate, errors and duration describe what every caller felt</h2>
+  <h2>What did every caller feel?</h2>
   <div class="cols cols-3">
     <div class="card c-teal"><h4>Rate</h4><p class="small mb0">Requests a second, by route. The claims system's traffic, as the triage model saw it.</p></div>
     <div class="card c-coral frag"><h4>Errors</h4><p class="small mb0">The share of requests that failed, by status. A 5xx is the triage model's fault; a 4xx is the caller's.</p></div>
-    <div class="card c-navy frag"><h4>Duration</h4><p class="small mb0">How long requests took, as a distribution, not an average: the 95th <dfn data-term="percentile|percentiles|p50|p95|p99">percentile</dfn> is the time 95% of requests beat.</p></div>
+    <div class="card c-navy frag"><h4>Duration</h4><p class="small mb0">How long requests took, as a distribution, not an average: the 95th <dfn data-term="percentile|percentiles|p50|p95|p99">percentile</dfn> (p95) is the time 95% of requests finish within.</p></div>
   </div>
   <div class="callout tip mt frag"><b>A model adds a fourth.</b> What it predicted: the share of each label, by version.</div>
   <aside class="notes"><p>Start on rate and ask what else a caller would notice. Press 1: errors. Press 2: duration, and the percentile; p50, p95 and p99 are the 50th, 95th and 99th. Ask what an ordinary web service would not measure. Press 3: the model's own signal. This is the RED method (rate, errors, duration), a reduction of Google's four golden signals, which add saturation. Saturation follows later in this session. The fourth metric is the one an ordinary web service does not have: a model can answer fast, with status 200, and be wrong for everyone.</p></aside>
@@ -189,7 +189,7 @@
     <li class="frag">Sampled by a hash of the claim id, for example 1 claim in 10, and kept for a stated time</li>
     <li class="frag">The claim id joins a record to its label when the label arrives</li>
   </ul>
-  <aside class="notes"><p>Read the record and ask what is missing compared with the request. Presses 1 to 3: where it is written, how it is sampled, how labels join it later. The request log answers "was the service healthy?"; the capture answers "what did the model see and decide?". It is the same minimisation rule as the logs: the features after <code>model_view()</code>, the version and the image digest, the label and the probability, and nothing the model did not need. Sampling by a hash, like the canary router, keeps a claim either always in or always out. At the triage model's peak of 200 a second, 1 in 10 is 20 records a second: size the store and its retention from the daily total, not from the peak. Managed serving platforms offer the same feature, often called data capture. The capture holds Restricted data under the rules of the cooperative insurer (the case organisation), so it lives on the in-Kingdom side of Day 2's placement table.</p></aside>
+  <aside class="notes"><p>Read the record and ask how many of the peak's 200 claims a second it should keep. Presses 1 to 3: where it is written, how it is sampled, how labels join it later. The request log answers "was the service healthy?"; the capture answers "what did the model see and decide?". It is the same minimisation rule as the logs: the features after <code>model_view()</code>, the version and the image digest, the label and the probability, and nothing the model did not need. Sampling by a hash, like the canary router, keeps a claim either always in or always out. At the triage model's peak of 200 a second, 1 in 10 is 20 records a second: size the store and its retention from the daily total, not from the peak. Managed serving platforms offer the same feature, often called data capture. The capture holds Restricted data under the rules of the cooperative insurer (the case organisation), so it lives on the in-Kingdom side of Day 2's placement table.</p></aside>
 </section>
 
 <section class="slide" id="capture-uses" data-lo="LO5 LO7">
@@ -323,7 +323,7 @@
     <div class="step c-coral frag" data-frag="b"><b>Above it</b>the achieved rate stops following the target</div>
   </div>
   <div class="callout tip mt frag"><b>Read three columns.</b> The 95th percentile, the error ratio, and whether the achieved rate kept up with the target.</div>
-  <aside class="notes"><p>Start below the knee and ask what happens as the rate climbs. Press 1: at the knee. Press 2: above it. Press 3: what to read in the results. In the course's final run one worker held the objective at 120 a second (95th percentile 129 ms) and broke it at 160 (262 ms); an earlier quiet run put the knee near 160. Later runs on the same laptop, shared with other heavy jobs, held the objective only at 40 a second, and the achieved rate stopped near 85: show participants that a load test measures the machine too, and that capacity must be measured on the hardware that will serve.</p></aside>
+  <aside class="notes"><p>Start below the knee; ask at which of the lab's three rates (80, 150, 220 a second) the room expects the bend. Press 1: at the knee. Press 2: above it. Press 3: what to read in the results. In the course's final run one worker held the objective at 120 a second (95th percentile 129 ms) and broke it at 160 (262 ms); an earlier quiet run put the knee near 160. Later runs on the same laptop, shared with other heavy jobs, held the objective only at 40 a second, and the achieved rate stopped near 85: show participants that a load test measures the machine too, and that capacity must be measured on the hardware that will serve.</p></aside>
 </section>
 
 <section class="slide" id="check-load" data-lo="LO6">
@@ -370,7 +370,7 @@
     <div class="callout note small frag"><b><dfn>Headroom</dfn> 30%.</b> The share of capacity left unused: a replica measured at 160 a second is planned at 112.</div>
     <div class="callout note small frag"><b>One spare.</b> A rolling update or a lost node takes one replica away without breaking the objective.</div>
   </div>
-  <aside class="notes"><p>Read the function and ask what the two extra arguments are for. Press 1: headroom, so bursts and a noisy neighbour stay inside the objective. Press 2: the spare. Worked example with the quiet-run capacity: ceil(200 / 112) = 2, plus one spare: 3 replicas of one worker. Headroom and spares are the insurer's choices in the case study, written in the lab, not universal numbers. Ask: what would you change if the peak lasted only ten minutes a month?</p></aside>
+  <aside class="notes"><p>Read the function and ask what headroom the room would choose for a peak, and why. Press 1: headroom, so bursts and a noisy neighbour stay inside the objective. Press 2: the spare. Worked example with the quiet-run capacity: ceil(200 / 112) = 2, plus one spare: 3 replicas of one worker. Headroom and spares are the insurer's choices in the case study, written in the lab, not universal numbers. Ask: what would you change if the peak lasted only ten minutes a month?</p></aside>
 </section>
 
 <section class="slide" id="saturation-or-model" data-lo="LO5 LO6">

@@ -102,7 +102,7 @@ spec:
   <ul class="bullets small mt">
     <li class="frag">The same claim always reaches the same version: a retry never gets a second opinion</li>
     <li class="frag"><code>POST /admin/weight</code> changes the share at once and records when and why</li>
-    <li class="frag">On a cluster: two Deployments behind one Service in the ratio you want, or a weighted route of a gateway or service mesh</li>
+    <li class="frag">On a cluster: two Deployments behind one Service in the ratio you want, or a weighted route of a gateway</li>
   </ul>
   <aside class="notes"><p>Lab 4.1's router. Read the function and ask why a hash and not a random number. Press 1: the answer. Press 2: changing the share. Press 3: the same on a cluster. A random split would send a retried claim to either version, so one claim could be triaged twice with different labels. Gateways such as the Kubernetes Gateway API's weighted routes, Istio or Argo Rollouts do this split in production; the course's router keeps it visible in thirty lines.</p></aside>
 </section>
@@ -176,7 +176,7 @@ spec:
     <div class="step c-navy frag" data-frag="b"><b>4 · Diagnose</b>after traffic is safe</div>
   </div>
   <div class="callout tip mt frag"><b>Roll back first, diagnose second.</b> Every minute spent finding the cause is a minute of claims triaged by a faulty version.</div>
-  <aside class="notes"><p>Start when a criterion fires and ask: what happens first? Press 1: the rollback, from the runbook. Press 2: tell, then diagnose. Press 3: the rule. Session 4 writes the runbook. SDAIA's AI Ethics Principles ask that responsibility for an AI system's outcomes is assigned to people; a runbook that names the head of claims operations does that for this decision. The order on the slide is the order of lab 4.2, where the check measures the seconds between the start of the release and share 0.</p></aside>
+  <aside class="notes"><p>Start when a criterion fires; the slide before said the on-call engineer rolls back first. Press 1: the rollback, from the runbook. Ask what must happen after the rollback, and in which order. Press 2: tell, then diagnose. Press 3: the rule. Session 4 writes the runbook. SDAIA's AI Ethics Principles ask that responsibility for an AI system's outcomes is assigned to people; a runbook that names the head of claims operations does that for this decision. The order on the slide is the order of lab 4.2, where the check measures the seconds between the start of the release and share 0.</p></aside>
 </section>
 
 <section class="slide" id="faulty-release" data-lo="LO7">
@@ -191,17 +191,6 @@ spec:
   <aside class="notes"><p>Lab 4.2. Ask: errors and latency were normal; which criterion could fire? Press 1: the canary's investigate share. Press 2: how fast the rollback came. Press 3: what a dashboard of errors and latency showed. From the course's final run of lab 4.2: the watch fired at 210 canary requests, on the label criteria only (no errors, 95th percentile 142 ms); the standard share also fell from 43% to 24%. Errors and latency alone would have kept 1.2.0 in service. On an earlier run with the laptop overloaded, the latency criterion fired too.</p></aside>
 </section>
 
-<section class="slide" id="find-the-cause" data-lo="LO7 LO2">
-  <div class="kicker">Diagnose second</div>
-  <h2>What changed between 1.1.0 and 1.2.0?</h2>
-  <div class="cols cols-2">
-    <pre class="code s" data-file="models/triage-1.1.0/metadata.json"><code class="language-json">"decision": {"investigate_threshold": 0.3}</code></pre>
-    <pre class="code s frag" data-file="models/triage-1.2.0/metadata.json"><code class="language-json">"decision": {"investigate_threshold": 0.05}</code></pre>
-  </div>
-  <p class="small mt frag">The model file is fine; the decision rule beside it is not. Day 1 put the rule into the artefact so that it travels with the model, so a release can change behaviour without changing the model file.</p>
-  <aside class="notes"><p>Read 1.1.0's rule and ask what 1.2.0's might be, given 38% investigate. Press 1: the threshold. Press 2: the lesson. The planted fault. Ask how it could have been caught before the release: a test that compares the label shares of a new artefact with the current one on a fixed set of claims, or a review of the metadata diff. Both belong in the capstone's pipeline.</p></aside>
-</section>
-
 <section class="slide" id="rollback-by-digest" data-lo="LO7 LO4">
   <div class="kicker">What a rollback deploys</div>
   <h2>A rollback brings back the recorded version; it never rebuilds it</h2>
@@ -213,6 +202,17 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
     <li class="frag">Rebuilding "the old version" from its tag gives a new image that nobody has evaluated</li>
   </ul>
   <aside class="notes"><p>Read the release log: the rollback the room just saw. Presses 1 to 3: a rollback during a canary, after a full rollout, and the mistake. This joins three ideas of the week: the model version from the registry (Day 1), the image digest and the manifests kept as code (Day 2), and the release log of this session. Because the previous manifest names a digest, rolling back is applying a file that already passed its checks; with <code>kubectl rollout undo</code> the cluster can also return to the previous pod template, but the repository must then be brought back too, or the next apply undoes the rollback. When the cause is unknown, rolling back is the first move; depth on when fixing forward is the better choice is in AE-204.</p></aside>
+</section>
+
+<section class="slide" id="find-the-cause" data-lo="LO7 LO2">
+  <div class="kicker">Diagnose second</div>
+  <h2>What changed between 1.1.0 and 1.2.0?</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="models/triage-1.1.0/metadata.json"><code class="language-json">"decision": {"investigate_threshold": 0.3}</code></pre>
+    <pre class="code s frag" data-file="models/triage-1.2.0/metadata.json"><code class="language-json">"decision": {"investigate_threshold": 0.05}</code></pre>
+  </div>
+  <p class="small mt frag">The model file is fine; the decision rule beside it is not. Day 1 put the rule into the artefact so that it travels with the model, so a release can change behaviour without changing the model file.</p>
+  <aside class="notes"><p>Read 1.1.0's rule and ask what 1.2.0's might be, given 38% investigate. Press 1: the threshold. Press 2: the lesson. The planted fault. Ask how it could have been caught before the release: a test that compares the label shares of a new artefact with the current one on a fixed set of claims, or a review of the metadata diff. Both belong in the capstone's pipeline.</p></aside>
 </section>
 
 <section class="slide" id="evidence" data-lo="LO7">
@@ -261,7 +261,7 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
     <div class="card c-coral flat frag"><h4><dfn data-term="concept drift">Concept drift</dfn></h4><p class="small mb0">The link between inputs and the right label moves: the same claim should now be triaged differently. Visible only when the labels arrive.</p></div>
   </div>
   <div class="callout note mt frag"><b>At the cooperative insurer (the case organisation), labels arrive about two weeks after a claim.</b> In week 4, weeks 1 and 2 are labelled; weeks 3 and 4 are not.</div>
-  <aside class="notes"><p>Start on the inputs. Ask: can the claims stay the same and the model still go wrong? Press 1: concept drift. Press 2: when the insurer can see each. Data drift does not always hurt a model, and concept drift can happen with no data drift at all. Ask the room for an example of each in insurance: a new app channel (data), and a new fraud pattern with the same claim profile (concept).</p></aside>
+  <aside class="notes"><p>Start on the inputs. Press 1: concept drift. Press 2: when the insurer can see each. Data drift does not always hurt a model, and concept drift can happen with no data drift at all. Ask the room for an example of each in insurance: a new app channel (data), and a new fraud pattern with the same claim profile (concept).</p></aside>
 </section>
 
 <section class="slide" id="psi" data-lo="LO7">
@@ -293,14 +293,14 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
 <section class="slide" id="ks-decoy" data-lo="LO7">
   <div class="kicker">Significant or large?</div>
   <h2>Does a significant move matter?</h2>
-  <div class="callout recap small"><b>Recap.</b> A Kolmogorov–Smirnov (KS) test's <dfn data-term="p-value|p-values">p-value</dfn> is how likely a move this large would be by chance alone.</div>
+  <div class="callout recap small"><b>Recap.</b> A Kolmogorov–Smirnov (KS) test's <dfn data-term="p-value|p-values">p-value</dfn> is how likely a move at least this large would be by chance alone; a small one is called significant.</div>
   <table class="t small mt-s">
     <tr><th>Week 3</th><th>KS p-value</th><th>PSI</th><th>Verdict</th></tr>
     <tr><td>policy tenure</td><td>0.041</td><td>0.013</td><td class="frag" data-frag="v">moved about a month: negligible</td></tr>
     <tr class="hl"><td>channel</td><td>(category)</td><td>0.277</td><td class="frag" data-frag="v">shifted</td></tr>
     <tr><td>amount, all lines</td><td>9e-32</td><td>0.075</td><td class="frag" data-frag="v">stable when pooled</td></tr>
   </table>
-  <p class="small mt frag">With 3,000 claims a week, a tiny move can be significant; PSI says whether it matters. Report it, then say it does not.</p>
+  <p class="small mt frag">With 3,000 claims a week, a tiny move can be significant; PSI says whether it matters. Report it, and say that it does not matter.</p>
   <aside class="notes"><p>The recap line is all the room needs on the KS test; this course uses it, it does not teach it. Ask the room to give each row a verdict from its two numbers. Press 1: the verdicts. Press 2: the rule. Real numbers of the course's run. By week 4 the tenure p-value was 0.48: the decoy is at the edge of what 3,000 claims can detect. The amount's p-value is tiny and its pooled PSI small: the next slide shows why both are true.</p></aside>
 </section>
 
@@ -334,8 +334,8 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
 </section>
 
 <section class="slide" id="what-labels-say" data-lo="LO7">
-  <div class="kicker">What the insurer can conclude</div>
-  <h2>At the insurer, data drift showed at once; concept drift waits for the labels</h2>
+  <div class="kicker">Four weeks of evidence</div>
+  <h2>What can the insurer say about weeks 3 and 4?</h2>
   <table class="t small">
     <tr><th>Week</th><th>Investigate share of the triage model 1.0.0</th><th>Agreement with delayed labels</th></tr>
     <tr><td>1</td><td>20%</td><td>73.0%</td></tr>
@@ -344,7 +344,7 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
     <tr class="hl frag"><td>4</td><td>26%</td><td>not yet known</td></tr>
   </table>
   <div class="callout tip mt frag"><b>Say what each kind of evidence shows.</b> Input drift is certain now; whether the triage model is wrong in weeks 3 and 4 is unknown until their labels arrive.</div>
-  <aside class="notes"><p>Read weeks 1 and 2. Presses 1 and 2: weeks 3 and 4; ask what the insurer can say about them. Press 3: the honest report. From the course's replay of the four weeks through the triage model 1.0.0. The rise in investigations follows the inputs (larger motor amounts) and may be right: bigger claims may deserve a look. That is the honest report: data drift is certain, concept drift and the effect on accuracy are unknown for two more weeks. Depth on labels that arrive late, and on when to retrain, is in AE-305.</p></aside>
+  <aside class="notes"><p>Read weeks 1 and 2. Presses 1 and 2: weeks 3 and 4; ask the heading's question. Press 3: the honest report: data drift showed at once, concept drift waits for the labels. From the course's replay of the four weeks through the triage model 1.0.0. The rise in investigations follows the inputs (larger motor amounts) and may be right: bigger claims may deserve a look. That is the honest report: data drift is certain, concept drift and the effect on accuracy are unknown for two more weeks. Depth on labels that arrive late, and on when to retrain, is in AE-305.</p></aside>
 </section>
 
 <section class="slide" id="check-drift" data-lo="LO7">

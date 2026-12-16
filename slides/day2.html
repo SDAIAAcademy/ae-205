@@ -36,7 +36,7 @@ COPY src ./src
 RUN uv sync --frozen --no-dev</code></pre>
   </div>
   <div class="callout tip mt frag"><b>Order by how often things change.</b> The lock changes rarely, the code often: copy the lock first and the dependencies stay cached.</div>
-  <aside class="notes"><p>Start on the naive file and ask what one code edit rebuilds. Press 1: the reordered build stage. Press 2: the rule. On the left, any edit to any file in the folder invalidates <code>COPY . .</code>, so every build reinstalls every dependency. On the right, a code change rebuilds only the last two lines. The <code>--no-install-project</code> pattern is from uv's Docker guide. Ask the room to predict what a change to <code>uv.lock</code> rebuilds on the right: everything from the second line.</p></aside>
+  <aside class="notes"><p>Start on the naive file and ask: in which order would you copy the files so that a code edit keeps the dependencies cached? Press 1: the reordered build stage. Press 2: the rule. On the left, any edit to any file in the folder invalidates <code>COPY . .</code>, so every build reinstalls every dependency. On the right, a code change rebuilds only the last two lines. The <code>--no-install-project</code> pattern is from uv's Docker guide. Read the rule back with a change to <code>uv.lock</code>: on the right, everything from the second line rebuilds.</p></aside>
 </section>
 
 <section class="slide" id="multi-stage" data-lo="LO4">
@@ -50,14 +50,14 @@ RUN uv sync --frozen --no-dev</code></pre>
     <div class="step c-coral frag" data-frag="c"><b>Stage 2 · runtime</b>a fresh slim base, user 10001, no uv, no caches</div>
   </div>
   <div class="callout tip mt frag" data-frag="d"><b>Takeaway.</b> That is a <dfn data-term="multi-stage build|multi-stage builds|multi-stage">multi-stage build</dfn>: what only the build needed stays in stage 1 and never ships.</div>
-  <aside class="notes"><p>Press once per step, then once for the name. Before the last press ask: what is left out of the image that ships? The runtime stage starts from the same base so that the virtual environment's interpreter path still works. <code>--frozen</code> installs exactly what the lock says without solving again or checking it against <code>pyproject.toml</code> (<code>--locked</code> would also fail when the lock is out of date); <code>--no-dev</code> leaves out pytest, Locust and pip-audit.</p></aside>
+  <aside class="notes"><p>Press once per step, then once for the name. Before press 2 ask: what should be left out of the image that ships? The runtime stage starts from the same base so that the virtual environment's interpreter path still works. <code>--frozen</code> installs exactly what the lock says without solving again or checking it against <code>pyproject.toml</code> (<code>--locked</code> would also fail when the lock is out of date); <code>--no-dev</code> leaves out pytest, Locust and pip-audit.</p></aside>
 </section>
 
 <section class="slide" id="base-and-user" data-lo="LO4">
   <div class="kicker">Two small lines</div>
   <h2>A slim base and a non-root user cost nothing and remove a lot</h2>
   <div class="cols cols-2">
-    <div class="card c-teal flat"><h4>python:3.12-slim</h4><p class="small mb0">The minimum Python needs. The full image adds compilers the service never uses, each with known flaws.</p></div>
+    <div class="card c-teal flat"><h4>python:3.12-slim</h4><p class="small mb0">The minimum Python needs. The full image adds compilers the service never uses, and their known flaws.</p></div>
     <div class="card c-coral flat frag"><h4>USER 10001</h4><p class="small mb0">A process that escapes the service has no root rights. The manifest enforces it with <code>runAsNonRoot</code>.</p></div>
   </div>
   <div class="callout warn mt frag"><b>What goes wrong.</b> A tag like <code>python:3</code> or <code>latest</code> moves under you; the next slides pin the exact content.</div>
@@ -156,7 +156,7 @@ TAG     DIGEST
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
 <section class="slide" id="what-a-scanner-reads" data-lo="LO4">
-  <div class="kicker">Vulnerability scanning</div>
+  <div class="kicker">Known flaws</div>
   <h2>A <dfn data-term="scanner|scanners|vulnerability scanner|vulnerability scanners">scanner</dfn> matches what is installed against lists of known flaws</h2>
   <div class="cols cols-2">
     <div class="card c-teal flat"><h4>It reads</h4><ul class="bullets small mb0"><li>the system packages of the base image</li><li>the language packages, from a lock file</li></ul></div>
@@ -211,7 +211,7 @@ h11  0.14.0  PYSEC-2026-348 0.16.0       GHSA-vqfr-h8mv-ghfj, CVE-2025-43859</co
     </ul>
   </div>
   <div class="callout tip mt frag"><b>Supply it at run time:</b> a variable, a mounted file or a cluster Secret.</div>
-  <aside class="notes"><p>Read the ENV line and ask who can read the key. Presses 1 to 3: how it is read, why deleting it fails, what to do first. Press 4: where it should come from. Rotating keys is FN-102's topic; the bracket is all the room needs. The key in the lab is a fake made for the labs. The lab's check also searches every text file of the project for it, because the code had it too, in <code>settings.py</code>. Ask: who could pull the supplied image last quarter? Everyone with access to the registry, and every laptop that ever pulled it.</p></aside>
+  <aside class="notes"><p>Read the ENV line and ask how someone who pulls the image could read the key. Presses 1 to 3: how it is read, why deleting it fails, what to do first. Press 4: where it should come from. Rotating keys is FN-102's topic; the bracket is all the room needs. The key in the lab is a fake made for the labs. The lab's check also searches every text file of the project for it, because the code had it too, in <code>settings.py</code>. Ask: who could pull the supplied image last quarter? Everyone with access to the registry, and every laptop that ever pulled it.</p></aside>
 </section>
 
 <section class="slide" id="config-from-env" data-lo="LO4">
@@ -247,7 +247,7 @@ lookup_key: str = field(default_factory=lambda: _secret("CLAIMS_LOOKUP_KEY"))</c
 </section>
 
 <section class="slide" id="setting-not-applied" data-lo="LO4">
-  <div class="kicker">Read at start</div>
+  <div class="kicker">Setting not applied</div>
   <h2>The file says 0.80; the fraud-review service still holds at 0.65</h2>
   <pre class="code s" data-file="terminal"><code class="language-bash">$ git log -1 --format='%ar  %s' -- review.env
 40 minutes ago  Raise REVIEW_HOLD_SCORE to 0.80
@@ -335,7 +335,7 @@ monitoring/         dashboard and alert rules</code></pre>
 
 <section class="slide" id="requests-limits" data-lo="LO4">
   <div class="kicker">Requests and limits</div>
-  <h2>Requests place the pod; limits stop it from taking the whole machine</h2>
+  <h2>Resource requests place the pod; limits stop it from taking the whole machine</h2>
   <div class="cols cols-2">
     <pre class="code s" data-file="k8s/triage.yaml"><code class="language-yaml">resources:
   requests: {cpu: 250m, memory: 256Mi}
@@ -382,15 +382,15 @@ monitoring/         dashboard and alert rules</code></pre>
   <h2>Two settings decide how much capacity a rollout takes away</h2>
   <table class="t small">
     <tr><th>4 replicas, each planned at 60 a second</th><th class="num">Ready at the worst moment</th><th class="num">Extra pods</th><th class="num">Capacity during the rollout</th></tr>
-    <tr class="frag" data-frag="a"><td>maxUnavailable 25%, maxSurge 25% (the defaults)</td><td class="num">3</td><td class="num">1</td><td class="num">180 a second</td></tr>
-    <tr class="frag" data-frag="a"><td>maxUnavailable 1, maxSurge 0</td><td class="num">3</td><td class="num">0</td><td class="num">180 a second</td></tr>
-    <tr class="hl frag" data-frag="b"><td>maxUnavailable 0, maxSurge 1 (the triage model)</td><td class="num">4</td><td class="num">1</td><td class="num">240 a second</td></tr>
+    <tr><td>maxUnavailable 25%, maxSurge 25% (the defaults)</td><td class="num frag" data-frag="a">3</td><td class="num frag" data-frag="a">1</td><td class="num frag" data-frag="a">180 a second</td></tr>
+    <tr><td>maxUnavailable 1, maxSurge 0</td><td class="num frag" data-frag="a">3</td><td class="num frag" data-frag="a">0</td><td class="num frag" data-frag="a">180 a second</td></tr>
+    <tr class="hl"><td>maxUnavailable 0, maxSurge 1 (the triage model)</td><td class="num frag" data-frag="b">4</td><td class="num frag" data-frag="b">1</td><td class="num frag" data-frag="b">240 a second</td></tr>
   </table>
   <ul class="bullets small mt">
     <li>maxUnavailable: pods that may be missing; maxSurge: extra pods that may start</li>
     <li class="frag">At a 200-a-second peak, the first two rows fall short in every release</li>
   </ul>
-  <aside class="notes"><p>Read the two settings in the list first. Press 1: the default and its mirror; ask how many pods are ready at the worst moment. Press 2: the triage model's choice. Press 3: what it means at peak. Percentages: maxUnavailable rounds down, maxSurge rounds up. From the Kubernetes Deployment documentation: both fields take a number or a percentage, both default to 25%, maxUnavailable rounds down and maxSurge rounds up, and they cannot both be 0. With 4 replicas, 25% is exactly 1 for both. maxSurge costs room: the node must fit one more pod's requests during the release, or the new pod waits as Pending and the rollout stalls. Ask: the triage model runs 2 replicas in the lab with maxUnavailable 0 and maxSurge 1; how many pods exist at the busiest moment of a rollout? Three. Sources: Kubernetes, Deployments.</p></aside>
+  <aside class="notes"><p>Read the two settings in the list, then the three rows of settings; ask how many pods are ready at the worst moment for the first two. Press 1: their results. Ask the same for the triage model's row. Press 2: its results. Press 3: what it means at peak. Percentages: maxUnavailable rounds down, maxSurge rounds up. From the Kubernetes Deployment documentation: both fields take a number or a percentage, both default to 25%, maxUnavailable rounds down and maxSurge rounds up, and they cannot both be 0. With 4 replicas, 25% is exactly 1 for both. maxSurge costs room: the node must fit one more pod's requests during the release, or the new pod waits as Pending and the rollout stalls. Ask: the triage model runs 2 replicas in the lab with maxUnavailable 0 and maxSurge 1; how many pods exist at the busiest moment of a rollout? Three. Sources: Kubernetes, Deployments.</p></aside>
 </section>
 
 <section class="slide" id="restart-policy" data-lo="LO4">
@@ -488,7 +488,7 @@ monitoring/         dashboard and alert rules</code></pre>
  "model": {"name": "similar", "version": "1.0.0"}}</code></pre>
   </div>
   <div class="callout tip mt frag"><b>Minimise at the source.</b> The index keeps claim id, line and incident type only: it cannot leak what it does not hold.</div>
-  <aside class="notes"><p>Read the request and the answer, and ask what is missing from the answer. Press: why. The example scores are illustrative; the tests check the shape and that no personal field appears. Same rules as the triage model: unknown fields refused, <code>k</code> between 1 and 20, typed errors. Ask: an adjuster wants the description of each neighbour. Where should that come from? The claims system, with its own access control, by claim id.</p></aside>
+  <aside class="notes"><p>Read the request and the answer. Press: why the answer holds no personal field. The example scores are illustrative; the tests check the shape and that no personal field appears. Same rules as the triage model: unknown fields refused, <code>k</code> between 1 and 20, typed errors. Ask: an adjuster wants the description of each neighbour. Where should that come from? The claims system, with its own access control, by claim id.</p></aside>
 </section>
 
 <section class="slide" id="share-or-split" data-lo="LO3 LO4">
@@ -506,7 +506,7 @@ monitoring/         dashboard and alert rules</code></pre>
 
 <section class="slide" id="image-per-model" data-lo="LO3 LO4">
   <div class="kicker">One image or two?</div>
-  <h2>When two models need different library versions, each gets its own image</h2>
+  <h2>Can one image hold two models saved with different scikit-learn versions?</h2>
   <div class="cols cols-2">
     <div class="card c-navy flat"><h4>Triage model 1.0.0</h4><p class="small mb0">Saved with today's scikit-learn, and pinned to it.</p></div>
     <div class="card c-coral flat"><h4>Similar-claims model 1.1.0 (planned)</h4><p class="small mb0">Trained with a newer scikit-learn. One environment holds one version of a package.</p></div>
@@ -516,7 +516,7 @@ monitoring/         dashboard and alert rules</code></pre>
     <li class="frag">One image per model: each built from its own lock, scanned and released alone</li>
     <li class="frag">Until the libraries differ, one image is simpler</li>
   </ul>
-  <aside class="notes"><p>Read the two cards and ask: can one image hold both? Presses 1 to 3: why not, what to do, and when one image is still right. The scikit-learn documentation on model persistence says there is no supported way to load a model trained with a different version, that a load across versions may give different results or crash, and recommends the same dependencies in training and production; a load across versions raises <code>InconsistentVersionWarning</code>. The same holds for other libraries such as numpy and scipy. So the moment the similar-claims model's lock moves, putting both models in one image forces one of them onto a version it was not saved with. Two images also give each model its own scan report, its own digest and its own release. Ask: what would the insurer have to do to keep a single image? Retrain the triage model with the new library and evaluate it again as a new version: a real option, but a release of its own. Sources: scikit-learn, Model persistence.</p></aside>
+  <aside class="notes"><p>Read the two cards and ask the heading's question. Presses 1 to 3: why not, what to do, and when one image is still right. The scikit-learn documentation on model persistence says there is no supported way to load a model trained with a different version, that a load across versions may give different results or crash, and recommends the same dependencies in training and production; a load across versions raises <code>InconsistentVersionWarning</code>. The same holds for other libraries such as numpy and scipy. So the moment the similar-claims model's lock moves, putting both models in one image forces one of them onto a version it was not saved with. Two images also give each model its own scan report, its own digest and its own release. Ask: what would the insurer have to do to keep a single image? Retrain the triage model with the new library and evaluate it again as a new version: a real option, but a release of its own. Sources: scikit-learn, Model persistence.</p></aside>
 </section>
 
 <section class="slide" id="check-similar" data-lo="LO3">

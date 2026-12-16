@@ -40,7 +40,7 @@
     <li class="frag">An API's <b>contract</b> fixes what callers send and receive; status codes say success (2xx), caller error (4xx) or service fault (5xx).</li>
     <li class="frag">To <dfn data-term="roll back|rollback|rollbacks|rolled back|rolls back|rolling back">roll back</dfn> is to put the previous version back in service when a new one misbehaves.</li>
   </ul>
-  <aside class="notes"><p>Two minutes, a refresher and no teaching. Before each press ask someone to say the next idea in their own words, then show the line. Where they are used: lock files and pins this session, when the model's libraries are written down; hashes from this session on, to prove a file is the one that was tested; the contract and its status codes from session 3; rolling back from session 2, and as a whole session on Day 4. If several people cannot say a line back, the line is still all the course needs; depth on lock files is in FN-102, on contracts, status codes and rolling back in AE-204.</p></aside>
+  <aside class="notes"><p>Two minutes, a refresher and no teaching. Before each press, name the next idea (lock file, hash, contract, roll back) and ask someone to say it in their own words; then show the line. Where they are used: lock files and pins this session, when the model's libraries are written down; hashes from this session on, to prove a file is the one that was tested; the contract and its status codes from session 3; rolling back from session 2, and as a whole session on Day 4. If several people cannot say a line back, the line is still all the course needs; depth on lock files is in FN-102, and on contracts and status codes in AE-204. Rolling back is this course's own Day 4 topic.</p></aside>
 </section>
 
 <section class="slide" id="path-to-prediction" data-lo="LO1">
@@ -84,7 +84,7 @@
     <tr class="frag" data-frag="o"><td>ONNX</td><td>reads a graph of operators</td><td>yes</td><td>serving outside Python</td></tr>
     <tr class="frag" data-frag="o"><td>framework formats</td><td>weights plus a known architecture</td><td>within the framework</td><td>deep learning models</td></tr>
   </table>
-  <aside class="notes"><p>Start on the pickle row and ask: what does loading a pickle actually do? It runs code. The Python documentation warns that unpickling can run arbitrary code: never load a pickle from a source you do not trust. Press 1: skops, which saves scikit-learn objects in a format that loads only types you approve; the triage model uses it from lab 1.1 on. Press 2: the two formats for serving outside Python and for deep learning, for reference. Sources: Python pickle documentation; skops secure persistence.</p></aside>
+  <aside class="notes"><p>Start on the pickle row: loading a pickle runs code, which is what the heading means by a program. The Python documentation warns that unpickling can run arbitrary code: never load a pickle from a source you do not trust. Press 1: skops, which saves scikit-learn objects in a format that loads only types you approve; the triage model uses it from lab 1.1 on. Press 2: the two formats for serving outside Python and for deep learning, for reference. Sources: Python pickle documentation; skops secure persistence.</p></aside>
 </section>
 
 <section class="slide" id="pickle-is-code" data-lo="LO2">
@@ -97,13 +97,13 @@ sklearn.pipeline
 sklearn.preprocessing._data</code></pre>
   <div class="cols cols-2 mt">
     <div class="callout tip small frag"><b>Load a pickle once,</b> from a trusted source, and save it in a safer format.</div>
-    <div class="callout note small frag"><b>skops names what it does not trust.</b> Model 1.1.0 holds one such type; the loader accepts it by name.</div>
+    <div class="callout note small frag"><b>skops names each type it does not trust;</b> the loader accepts reviewed types by name.</div>
   </div>
-  <aside class="notes"><p>Lab 1.1, step 2. Real output of the course's run (the list is shortened to the scikit-learn modules). Ask: are these four names safe to load? They are harmless; a malicious file would name <code>os.system</code> instead. The point is the habit, not this file. Press 1: the rule, load once and convert. Press 2: what skops does with a type it has not been told to trust. The type skops does not trust by default for gradient boosting is its tree predictor; <code>claims_service.artefact</code> keeps a list of reviewed types and refuses any other.</p></aside>
+  <aside class="notes"><p>Lab 1.1, step 2. Real output of the course's run (the list is shortened to the scikit-learn modules). Ask: are these four names safe to load? They are harmless; a malicious file would name <code>os.system</code> instead. The point is the habit, not this file. Press 1: the rule, load once and convert. Press 2: what skops does with a type it has not been told to trust. The second model version of session 2, 1.1.0, is gradient boosting: the type skops does not trust by default there is its tree predictor; <code>claims_service.artefact</code> keeps a list of reviewed types and refuses any other.</p></aside>
 </section>
 
 <section class="slide" id="hidden-decision-rule" data-lo="LO2">
-  <div class="kicker">What the pickle missed</div>
+  <div class="kicker">Pickle against notebook</div>
   <h2>The pickle alone, against the notebook's ten predictions</h2>
   <div class="cols cols-12 mid">
     <div class="stat center frag"><div class="big">8 / 10</div><div class="lbl">predictions matched by the pickle alone</div></div>
@@ -251,7 +251,7 @@ register triage with a new version</code></pre>
   <div class="kicker">Names that move</div>
   <h2>An <dfn data-term="alias|aliases">alias</dfn> is a name that moves between versions; a version does not move</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>triage@champion → 1.0.0</h4><p class="small mb0">Moving it changes what every reader loads, with no deployment.</p></div>
+    <div class="card c-teal"><h4>triage@champion → 1.0.0</h4><p class="small mb0">Champion: the version in service. Moving it changes what every reader loads, with no deployment.</p></div>
     <div class="card c-coral frag"><h4>triage 1.0.0</h4><p class="small mb0">Always the same file. A rollback changes one line of the <dfn data-term="manifest|manifests">manifest</dfn>, the file that says what runs.</p></div>
   </div>
   <div class="callout tip mt frag"><b>The insurer's rule.</b> Production names a version; test environments and the weekly re-scoring may follow <code>champion</code>.</div>
@@ -318,7 +318,7 @@ register triage with a new version</code></pre>
     <tr><th>Pattern</th><th>The caller</th><th>At the insurer</th><th>What matters</th></tr>
     <tr class="hl"><td><dfn data-term="online serving|online">Online</dfn></td><td>waits for the answer</td><td>label each claim as it is filed</td><td>latency, availability</td></tr>
     <tr class="frag"><td><dfn data-term="batch serving|batch">Batch</dfn></td><td>reads the results later</td><td>re-score open claims every night</td><td>throughput, cost, completeness</td></tr>
-    <tr class="frag"><td><dfn data-term="streaming serving|streaming">Streaming</dfn></td><td>an event arrives, a result is published</td><td>score each claim update as an event</td><td>ordering, back-pressure, duplicates</td></tr>
+    <tr class="frag"><td><dfn data-term="streaming serving|streaming">Streaming</dfn></td><td>an event arrives, a result is published</td><td>score each claim update as an event</td><td>ordering, backlog, duplicates</td></tr>
     <tr class="frag"><td><dfn data-term="asynchronous serving|asynchronous|async">Asynchronous</dfn></td><td>submits a job, collects the result later</td><td>compare 5,000 claims with past claims</td><td>a job id, a queue, a result store</td></tr>
   </table>
   <aside class="notes"><p>Start on the online row: the triage model is online, because the claims system calls it while a person waits. Presses 1 to 3: batch, streaming, asynchronous; before each, name the pattern and ask what the caller does while the work runs. The same artefact can serve all four; the service around it differs. Asynchronous sits between online and batch: one caller asks for one piece of work that takes minutes, at a time of its choosing, and must not hold a connection open while it runs. Ask the room for one use case of each in their own work.</p></aside>
@@ -326,7 +326,7 @@ register triage with a new version</code></pre>
 
 <section class="slide" id="async-endpoint" data-lo="LO3">
   <div class="kicker">Long jobs</div>
-  <h2>A long job is deployed as four parts, each sized on its own</h2>
+  <h2>A job that outlives the gateway's 60-second limit is deployed as four parts</h2>
   <div class="callout recap small frag"><b>Recap.</b> A long job gets a <b>job id</b> at once; a durable <b>queue</b> holds it until a process is free.</div>
   <div class="flow mt">
     <div class="step c-navy frag" data-frag="a"><b>1 · Front end</b><code>POST /v1/similar-jobs</code> answers 202 with a job id</div>
@@ -337,7 +337,7 @@ register triage with a new version</code></pre>
     <div class="arrow frag" data-frag="b">→</div>
     <div class="step c-coral frag" data-frag="b"><b>4 · Result store</b>claim ids only, kept for a stated time</div>
   </div>
-  <aside class="notes"><p>Start with the problem: a portfolio comparison takes about four minutes, and a request held open that long meets the 60-second gateway timeout first. Ask what the caller should get instead. Press 1: the recap of job ids and queues (depth is in AE-204). Press 2: the front end and the queue. Press 3: the workers and the result store. The similar-claims model's portfolio comparison is the example: an adjuster asks for the five nearest past claims of each of 5,000 open claims, about four minutes of work. Held open as one request, it fails at the first proxy with a shorter timeout, and a retry starts the work again. With a job id the work is done once, the result is kept in a store for a stated time, and the caller polls the status address or is called back. The result store holds claim ids only, under the same personal data rules as the service. Managed platforms offer the same shape, often called asynchronous inference. The recap line is all the room needs on job ids and queues; depth, with dead letters, is in AE-204. This slide adds only the deployment: the front end is small and always ready, the workers are their own deployment with the model's memory limit and probes, and their number follows the queue depth rather than the processor load.</p></aside>
+  <aside class="notes"><p>Start with the heading's problem: a portfolio comparison takes about four minutes, and a request held open that long meets the 60-second gateway timeout first. Ask what the caller should get instead. Each of the four parts is sized on its own. Press 1: the recap of job ids and queues (depth is in AE-204). Press 2: the front end and the queue. Press 3: the workers and the result store. The similar-claims model's portfolio comparison is the example: an adjuster asks for the five nearest past claims of each of 5,000 open claims, about four minutes of work. Held open as one request, it fails at the first proxy with a shorter timeout, and a retry starts the work again. With a job id the work is done once, the result is kept in a store for a stated time, and the caller polls the status address or is called back. The result store holds claim ids only, under the same personal data rules as the service. Managed platforms offer the same shape, often called asynchronous inference. The recap line is all the room needs on job ids and queues; depth, with dead letters, is in AE-204. This slide adds only the deployment: the front end is small and always ready, the workers are their own deployment with the model's memory limit and probes, and their number follows the queue depth rather than the processor load.</p></aside>
 </section>
 
 <section class="slide" id="contract-first" data-lo="LO3">
@@ -441,7 +441,7 @@ register triage with a new version</code></pre>
       <li class="frag" data-frag="b">a body that is not JSON; a request id on every response</li>
       <li class="frag" data-frag="b">a model that fails to load: 503, <code>model-unavailable</code></li>
     </ul>
-    <div class="stat center frag" data-frag="c"><div class="big">0 → 16</div><div class="lbl">passing, start to finish, in the course's run</div></div>
+    <div class="stat center frag" data-frag="c"><div class="big">0 → 16</div><div class="lbl">passing, start to finish</div></div>
   </div>
   <aside class="notes"><p>Lab 1.3. Ask first: which cases would you test? Press 1: the claims, good and bad. Press 2: the format and the failure cases. Press 3: the count in the course's run. Real counts. The start state fails all 16 because its route is <code>/triage</code>, which answers 404 to the tests; after the path is versioned, the schema and error tests fail one by one until the handlers are written. These tests are the evidence of LO3.</p></aside>
 </section>
@@ -474,7 +474,7 @@ register triage with a new version</code></pre>
   <div class="kicker">Two checks</div>
   <h2>"Is it alive?" and "should it get traffic?" are two questions</h2>
   <div class="cols cols-2">
-    <div class="card c-teal"><h4>/livez</h4><p class="small mb0">Can the process answer at all? That is its <dfn>liveness</dfn>. If not, restart it. It never checks the model.</p></div>
+    <div class="card c-teal"><h4>/livez</h4><p class="small mb0">Can the process answer at all? That is its <dfn>liveness</dfn>. If not, restart it. It never checks the model or a dependency.</p></div>
     <div class="card c-cyan frag"><h4>/readyz</h4><p class="small mb0">Is the model loaded and checked? That is its <dfn>readiness</dfn>. If not, send no traffic here; do not restart.</p></div>
   </div>
   <div class="callout warn mt frag"><b>What goes wrong.</b> One <code>/health</code> that says OK: traffic reaches a copy with no model, and every claim fails.</div>
@@ -487,12 +487,12 @@ register triage with a new version</code></pre>
   <p class="small">A <dfn data-term="cluster|clusters">cluster</dfn>, machines running copies of the service (each copy a <dfn data-term="pod|pods">pod</dfn>), acts on both checks:</p>
   <table class="t small">
     <tr><th>Situation</th><th>/livez</th><th>/readyz</th><th>The cluster</th></tr>
-    <tr class="frag" data-frag="a"><td>Starting, model loading</td><td>200</td><td>503</td><td>waits; no traffic yet</td></tr>
-    <tr class="hl frag" data-frag="a"><td>Model file missing or altered</td><td>200</td><td>503</td><td>keeps it out of service; you read why</td></tr>
-    <tr class="frag"><td>Process stuck</td><td>no answer</td><td>no answer</td><td>restarts it</td></tr>
-    <tr class="frag"><td>Liveness that checks the model, file missing</td><td>503</td><td>503</td><td>restarts it, forever: a restart loop</td></tr>
+    <tr><td>Starting, model loading</td><td>200</td><td>503</td><td class="frag" data-frag="a">waits; no traffic yet</td></tr>
+    <tr class="hl"><td>Model file missing or altered</td><td>200</td><td>503</td><td class="frag" data-frag="a">keeps it out of service; you read why</td></tr>
+    <tr><td>Process stuck</td><td>no answer</td><td>no answer</td><td class="frag">restarts it</td></tr>
+    <tr><td>Liveness that checks the model, file missing</td><td>503</td><td>503</td><td class="frag">restarts it, forever: a restart loop</td></tr>
   </table>
-  <aside class="notes"><p>The cluster is what reads the two checks; Day 2 builds one. Press 1: the two cases where readiness alone fails; ask what the cluster should do. Press 2: a stuck process. Before press 3 ask: what if the liveness check also looked at the model? Press 3: the trap. A pod restarted forever hides the reason in a crash count; a pod that is alive and not ready says "no artefact at models/triage-1.0.0" at <code>/readyz</code>, where the on-call engineer can read it.</p></aside>
+  <aside class="notes"><p>The cluster is what reads the two checks; Day 2 builds one. Read the four situations and their two answers; before each press ask what the cluster should do. Press 1: the two cases where readiness alone fails. Press 2: a stuck process. Press 3: a liveness check that also looks at the model, the trap. A pod restarted forever hides the reason in a crash count; a pod that is alive and not ready says "no artefact at models/triage-1.0.0" at <code>/readyz</code>, where the on-call engineer can read it.</p></aside>
 </section>
 
 <section class="slide" id="lazy-loading" data-lo="LO3">
@@ -509,7 +509,7 @@ register triage with a new version</code></pre>
       <li class="frag">Only then does <code>/readyz</code> say ready</li>
     </ul>
   </div>
-  <aside class="notes"><p>Start on the two numbers and ask: who pays them if the model loads on the first request? Presses 1 to 3: load at start and warm up, check the warm-up, then report ready. Real numbers from the course's run of Lab 1.4 on a laptop; yours will differ. A later prediction takes about one millisecond: the first is slower because libraries set themselves up on first use. For a bigger model the load takes seconds, and the first caller would time out.</p></aside>
+  <aside class="notes"><p>Start on the two numbers; ask what the service should do before it takes any traffic. Presses 1 to 3: load at start and warm up, check the warm-up, then report ready. Real numbers from the course's run of Lab 1.4 on a laptop; yours will differ. A later prediction takes about one millisecond: the first is slower because libraries set themselves up on first use. For a bigger model the load takes seconds, and the first caller would time out.</p></aside>
 </section>
 
 <section class="slide" id="lifespan-load" data-lo="LO3">
@@ -535,10 +535,10 @@ async def lifespan(app: FastAPI):
   <div class="kicker">A missing file</div>
   <h2>The service, started with its model file missing</h2>
   <div class="trace s">
-    <div class="ev call frag"><b>GET /livez</b><span><code>200 {"status": "alive"}</code></span></div>
-    <div class="ev error frag"><b>GET /readyz</b><span><code>503 urn:claims:problem:model-unavailable · no artefact at models/missing</code></span></div>
-    <div class="ev error frag" data-frag="c"><b>POST /v1/triage</b><span><code>503 urn:claims:problem:model-unavailable</code></span></div>
-    <div class="ev final frag" data-frag="c"><b>tests</b><span><code>tests/test_health.py: 5 passed</code></span></div>
+    <div class="ev call"><b>GET /livez</b><span class="frag"><code>200 {"status": "alive"}</code></span></div>
+    <div class="ev error"><b>GET /readyz</b><span class="frag"><code>503 urn:claims:problem:model-unavailable · no artefact at models/missing</code></span></div>
+    <div class="ev error"><b>POST /v1/triage</b><span class="frag" data-frag="c"><code>503 urn:claims:problem:model-unavailable</code></span></div>
+    <div class="ev final"><b>tests</b><span class="frag" data-frag="c"><code>tests/test_health.py: 5 passed</code></span></div>
   </div>
   <aside class="notes"><p>Lab 1.4, step 4. Before each press ask what the service should answer. Press 1: /livez, alive. Press 2: /readyz, not ready, with the reason. Press 3: a prediction is refused with the same type, and the five health tests pass. Real output of the course's run. A fifth test appends bytes to a copy of <code>model.skops</code>: the sha256 no longer matches, and the service is alive and not ready with "does not match the sha256". That is the registry's hash doing its work at run time.</p></aside>
 </section>
