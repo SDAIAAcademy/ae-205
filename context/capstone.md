@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.3.1"
+version: "2027.4.0"
 deck: "capstone"
 day: 5
 language: "en"

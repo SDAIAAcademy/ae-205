@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.3.1"
+version: "2027.4.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -43,13 +43,15 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - State the latency SLI and SLO, and read saturation from utilisation and queue depth
 - Define a dashboard as code with latency, errors and predictions
 
-#### [day3#three-questions] Rate, errors and duration describe what every caller felt
+Course map: Day 3 of 4, session 1 of 4
+
+#### [day3#three-questions] What did every caller feel?
 
 *What to measure*
 
 - **Rate.** Requests a second, by route. The claims system's traffic, as the triage model saw it.
 - **Errors.** The share of requests that failed, by status. A 5xx is the triage model's fault; a 4xx is the caller's.
-- **Duration.** How long requests took, as a distribution: percentiles, not an average.
+- **Duration.** How long requests took, as a distribution, not an average: the 95th percentile (p95) is the time 95% of requests finish within.
 
 > **A model adds a fourth.** What it predicted: the share of each label, by version.
 
@@ -66,7 +68,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 #### [day3#labels-cardinality] Every distinct set of label values is a new time series
 
-*Labels*
+*Labels on a metric*
 
 ```python
 # file: src/claims_service/metrics.py
@@ -76,7 +78,7 @@ self.predictions = Counter(
     ["model", "version", "label"])
 ```
 
-- 2 versions × 3 labels: **6 series**
+- Labels on a metric split its count: 2 versions × 3 triage labels: **6 series**
 - Add `claim_id`: a series per claim, and the monitoring system stores every one
 - A label value is also data that leaves the service: never a member field
 
@@ -117,11 +119,11 @@ sum(rate(claims_request_duration_seconds_bucket{route="/v1/triage",le="0.15"}[5m
 - **47%** standard
 - **16%** investigate
 
-The panel `sum by (version, label) (rate(claims_predictions_total[1m]))` shows these shares live, per version. A canary whose shares differ by more than 10 points breaks one of the rollback criteria on Day 4.
+The panel `sum by (version, label) (rate(claims_predictions_total[1m]))` shows these shares live, per version. On Day 4, a new version whose shares differ by more than 10 points breaks a rollback criterion.
 
 #### [day3#saturation] Saturation says how full the service is: utilisation and the queue
 
-*The fourth signal*
+*How full it is*
 
 - **Utilisation.** The share of its processor or memory that a replica uses, against what it may use. Near 100%, each extra request waits for a turn.
 - **Queue depth.** Requests accepted but not yet being worked on. When it keeps growing, requests arrive faster than the replicas can serve them.
@@ -175,9 +177,11 @@ Expose request rate, error rate and latency histograms and graph the 50th, 95th 
 - Specify what a capture log keeps, samples and leaves out
 - Follow one slow request through its spans to the slow step
 
+Course map: Day 3 of 4, session 2 of 4
+
 #### [day3#structured-logs] One JSON line per event, with the fields you will search on
 
-*Structured logs*
+*Logs a query can read*
 
 ```json
 // file: runs/service.log
@@ -187,12 +191,12 @@ Expose request rate, error rate and latency histograms and graph the 50th, 95th 
  "event": "request", "request_id": "bf97fe2e0dc94165", "level": "info", "timestamp": "2026-11-15T06:40:42Z"}
 ```
 
+- Fields, not sentences: a structured log lets a query find every investigate label of version 1.0.0
 - The **request id** joins every line of one request, and the claims system's own log
-- Fields, not sentences: a query finds every investigate label of version 1.0.0
 
-#### [day3#what-leaked] Half the start state's log lines held a national id or a mobile number
+#### [day3#what-leaked] The start state's log, after 200 claims
 
-*Lab 3.2 · step 1*
+*What the logs held*
 
 **200 / 401** log lines with personal numbers after 200 claims
 
@@ -216,7 +220,7 @@ logs.get().info("triage", claim=claim.model_dump(),
 
 #### [day3#capture-log] A capture log keeps what the model saw and said, sampled and without personal data
 
-*Capture at the endpoint*
+*Keeping the inputs*
 
 ```json
 // file: capture record (illustration)
@@ -230,20 +234,20 @@ logs.get().info("triage", claim=claim.model_dump(),
 - Sampled by a hash of the claim id, for example 1 claim in 10, and kept for a stated time
 - The claim id joins a record to its label when the label arrives
 
-#### [day3#capture-uses] Drift checks, label joins and the next training set all start from the capture
+#### [day3#capture-uses] Input checks, label joins and the next training set all start from the capture
 
 *What the capture is for*
 
 1. **Endpoint** one record per sampled claim
 2. **Capture store** in the Kingdom, kept 90 days
-3. **Drift check** Day 4: inputs this week against training
+3. **Input check** Day 4: inputs this week against training
 4. **Labels joined** weeks later, by claim id
 
-> **What goes wrong.** Without a capture, a drift check runs on what someone believes the traffic was. A request log holds status and time, not features.
+> **What goes wrong.** Without a capture, Day 4's input check runs on what someone believes the traffic was. A request log holds status and time, not features.
 
 #### [day3#spans] A trace is one request; each span is one step inside it
 
-*Traces*
+*One request, step by step*
 
 | Span | Parent |
 | --- | --- |
@@ -257,12 +261,12 @@ logs.get().info("triage", claim=claim.model_dump(),
 - OpenTelemetry writes them; the lab saves them to a file instead of a collector
 - The same code sends them over OTLP in production
 
-#### [day3#slow-request] The slowest request spent its time waiting for the policy system
+#### [day3#slow-request] Inside the slowest request
 
-*Lab 3.2 · step 3*
+*Where the time went*
 
-- **policy_lookup.** A 120 ms call to the policy system, made only for health claims outside the network: **7.0%** of 401 requests in the course's run.
 - **predict.** About 2 ms. Making the model faster would change nothing the caller feels.
+- **policy_lookup.** A 120 ms call to the policy system, made only for health claims outside the network: **7.0%** of 401 requests in the course's run.
 
 > **7% is more than 5%.** When more than one request in twenty takes the slow path, the 95th percentile falls inside it.
 
@@ -301,6 +305,8 @@ Add structured logs with a request id, redact personal fields and follow one slo
 - Run it at three rates and read percentiles, errors and throughput
 - Locate the rate at which the 95th percentile breaks the objective
 
+Course map: Day 3 of 4, session 3 of 4
+
 #### [day3#the-objective] The latency objective: 95% of claims answered within 150 ms at 200 a second
 
 *The objective*
@@ -309,20 +315,20 @@ Add structured logs with a request id, redact personal fields and follow one slo
 - **200 / s** the peak after a sandstorm or a flood
 - **1%** most errors allowed
 
-Written in `../data/objective.json` by the owner of the service, before anyone measured anything. As an SLO: at least 95% of requests within 150 ms.
+Written in `../data/objective.json` by the owner of the service, before anyone measured anything. A load test checks it by sending that traffic on purpose.
 
-#### [day3#open-closed] Real callers do not wait for each other: test with an open load
+#### [day3#open-closed] Do real callers wait for each other's answers?
 
 *Two kinds of load*
 
-- **Closed.** N users, each sends the next request after the last answer. When the triage model slows, the test sends less, and the queue a real caller meets never forms.
-- **Open.** Requests leave on a schedule, 200 a second, whatever the answers do. A slowdown shows as a queue and a higher percentile.
+- **Closed.** A closed load: N users, each sends the next request after the last answer. When the triage model slows, the test sends less, and the queue a real caller meets never forms.
+- **Open.** An open load: requests leave on a schedule, 200 a second, whatever the answers do. A slowdown shows as a queue and a higher percentile.
 
 > **What goes wrong.** A closed test reports good percentiles exactly when the service is overloaded.
 
 #### [day3#realistic-requests] One claim a hundred times a second is not the triage model's traffic
 
-*Lab 3.3 · step 2*
+*Realistic traffic*
 
 |  | loadtest/one_claim.csv | ../data/replay/week1.csv |
 | --- | --- | --- |
@@ -344,7 +350,7 @@ uv run python tools/loadtest.py --rates 80 150 220 --seconds 20 --warmup 3 \
 - 20 s at 150 a second is 3,000 requests: 150 of them are in the slowest 5%
 - Choose rates so that one holds the objective and one breaks it
 
-#### [day3#the-knee] Latency stays flat, then rises sharply: that bend is the capacity
+#### [day3#the-knee] Latency stays flat, then rises sharply: that bend, the knee, is the capacity
 
 *Reading the result*
 
@@ -389,12 +395,14 @@ Run a load test at three request rates and find where latency breaks the objecti
 - Screen configurations by the objective, then choose workers and replicas with headroom and a spare
 - Compute the cost per 1,000 predictions of a configuration
 
+Course map: Day 3 of 4, session 4 of 4
+
 #### [day3#workers-replicas] Workers share a container; replicas are containers of their own
 
 *Two ways to add capacity*
 
-- **Workers.** `uvicorn --workers 2`: two Python processes in one container. Each holds its own copy of the model; together they use more than one processor.
-- **Replicas.** `replicas: 3`: three pods, which the cluster can place on different nodes and replace one at a time.
+- **Workers.** `uvicorn --workers 2`: two Python processes in one container, each taking requests. Each holds its own copy of the model; together they use more than one processor.
+- **Replicas.** `replicas: 3`: three pods, which the cluster can place on different machines and replace one at a time.
 
 > **One process per processor is the usual start.** Python runs one thread of Python code at a time per process, so a CPU-bound service scales with processes.
 
@@ -408,7 +416,7 @@ def replicas_needed(target_rps, capacity_rps, headroom, spare=1):
     return math.ceil(target_rps / (capacity_rps * (1 - headroom))) + spare
 ```
 
-> **Headroom 30%.** A replica measured at 160 a second is planned at 112: bursts and a noisy neighbour stay inside the objective.
+> **Headroom 30%.** The share of capacity left unused: a replica measured at 160 a second is planned at 112.
 
 > **One spare.** A rolling update or a lost node takes one replica away without breaking the objective.
 
@@ -432,9 +440,9 @@ def replicas_needed(target_rps, capacity_rps, headroom, spare=1):
 
 | The insurer's price sheet | SAR an hour |
 | --- | --- |
-| 1 vCPU | 0.19 |
+| 1 virtual processor (vCPU) | 0.19 |
 | 1 GiB of memory | 0.025 |
-| 1 GPU | 7.40 |
+| 1 graphics processor (GPU) | 7.40 |
 
 Three replicas of one worker (1 vCPU, 0.25 GiB each): 3 × 0.19625 = **SAR 0.589 an hour**.
 
@@ -447,13 +455,13 @@ Three replicas of one worker (1 vCPU, 0.25 GiB each): 3 × 0.19625 = **SAR 0.589
 | At 200 a second | p95 | SAR an hour | SAR per 1,000 | Verdict |
 | --- | --- | --- | --- | --- |
 | A · 2 replicas, 1 worker | 410 ms | 0.393 | 0.00055 | misses: out |
-| B · 3 replicas, 1 worker | 131 ms | 0.589 | 0.00082 | chosen |
+| B · 3 replicas, 1 worker | 131 ms | 0.589 | 0.00082 | **chosen** |
 | C · 2 replicas, 2 workers | 128 ms | 0.785 | 0.00109 | meets, costs more |
 | D · 1 GPU replica | 125 ms | 7.40 | 0.0103 | meets, costs most |
 
 > **The objective is a filter, not a weight.** A cheap configuration that misses it is not a saving; it is a broken promise.
 
-#### [day3#cpu-or-gpu] For the triage model, a graphics processor would cost over twelve times more and help nothing
+#### [day3#cpu-or-gpu] Would a graphics processor help the triage model?
 
 *Processor or graphics processor?*
 
@@ -500,6 +508,6 @@ Tune workers and replicas to meet the latency objective and compute cost per 1,0
 
 *Next*
 
-- A 10% canary of the triage model 1.1.0, compared like with like
+- The triage model 1.1.0 on 10% of live traffic, compared like with like
 - A faulty 1.2.0, rolled back within five minutes on written criteria
-- Drift in four weeks of claims, two alert rules and a runbook
+- Four weeks of changing claims, two alert rules and the on-call notes

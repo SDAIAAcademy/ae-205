@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.3.1"
+version: "2027.4.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -41,6 +41,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Choose a release strategy for a change and its risk
 - Send a fixed share of traffic to a new version
 - Compare two versions on errors, latency and predictions
+
+Course map: Day 4 of 4, session 1 of 4
 
 #### [day4#strategies] Four ways to put a new version in front of callers
 
@@ -110,7 +112,7 @@ spec:
 
 #### [day4#router] A hash of the claim id decides which version answers
 
-*Lab 4.1 · the router*
+*Splitting the traffic*
 
 ```python
 # file: tools/router.py
@@ -121,7 +123,7 @@ def to_canary(claim_id: str) -> bool:
 
 - The same claim always reaches the same version: a retry never gets a second opinion
 - `POST /admin/weight` changes the share at once and records when and why
-- On a cluster: two Deployments behind one Service in the ratio you want, or a weighted route of a gateway or service mesh
+- On a cluster: two Deployments behind one Service in the ratio you want, or a weighted route of a gateway
 
 #### [day4#like-with-like] Compare the two versions on the same hour of the same traffic
 
@@ -169,6 +171,8 @@ Send 10% of traffic to a new version and compare its metrics with the current on
 - Roll back within a time limit and record the evidence
 - Name the person accountable for the decision
 
+Course map: Day 4 of 4, session 2 of 4
+
 #### [day4#written-criteria] Write the criteria before the release, while nobody is attached to it
 
 *Rollback criteria*
@@ -186,11 +190,21 @@ Judge only after **200** canary requests. Roll back when any one holds:
 *Accountability*
 
 1. **1 · A criterion fires** the watch prints which one
-2. **2 · Roll back** the on-call engineer sets the share to 0
+2. **2 · Roll back** the on-call engineer sets the share to 0, as the runbook, the written on-call steps, says
 3. **3 · Tell** Head of claims operations, with the evidence files
 4. **4 · Diagnose** after traffic is safe
 
 > **Roll back first, diagnose second.** Every minute spent finding the cause is a minute of claims triaged by a faulty version.
+
+#### [day4#faulty-release] The triage model 1.2.0 on a 10% canary
+
+*A faulty release*
+
+- **18%** investigate share of 1.1.0
+- **38%** investigate share of the 1.2.0 canary
+- **40 s** from the release to share 0
+
+> **What goes wrong.** A dashboard of errors and latency stays green the whole time.
 
 #### [day4#rollback-by-digest] A rollback brings back the recorded version; it never rebuilds it
 
@@ -206,17 +220,7 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
 - After a full rollout, it is the previous manifest from the repository: the old digest, applied again
 - Rebuilding "the old version" from its tag gives a new image that nobody has evaluated
 
-#### [day4#faulty-release] The triage model 1.2.0 answers fast, without errors, and sends too many claims to investigate
-
-*Lab 4.2*
-
-- **18%** investigate share of 1.1.0
-- **38%** investigate share of the 1.2.0 canary
-- **40 s** from the release to share 0
-
-> **What goes wrong.** A dashboard of errors and latency stays green the whole time.
-
-#### [day4#find-the-cause] The model file is fine; the decision rule beside it is not
+#### [day4#find-the-cause] What changed between 1.1.0 and 1.2.0?
 
 *Diagnose second*
 
@@ -230,7 +234,7 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
 "decision": {"investigate_threshold": 0.05}
 ```
 
-Day 1 put the decision rule into the artefact so that it travels with the model. That also means a release can change behaviour without changing a single weight.
+The model file is fine; the decision rule beside it is not. Day 1 put the rule into the artefact so that it travels with the model, so a release can change behaviour without changing the model file.
 
 #### [day4#evidence] A release log entry is the evidence an auditor will ask for
 
@@ -280,18 +284,20 @@ Trigger the rollback criteria with a seeded faulty version and roll back within 
 - Name the shifted features and rule out a noisy one
 - Tell data drift from concept drift and say which evidence each one needs
 
+Course map: Day 4 of 4, session 3 of 4
+
 #### [day4#two-drifts] The inputs can change, or what they mean can change
 
-*Drift*
+*When the world changes*
 
 - **Data drift.** The distribution of the inputs moves: more claims through the app, larger motor amounts. Visible the day it happens.
 - **Concept drift.** The link between inputs and the right label moves: the same claim should now be triaged differently. Visible only when the labels arrive.
 
 > **At the cooperative insurer (the case organisation), labels arrive about two weeks after a claim.** In week 4, weeks 1 and 2 are labelled; weeks 3 and 4 are not.
 
-#### [day4#psi] PSI adds up how much each bin's share moved, weighted by how far
+#### [day4#psi] The population stability index (PSI) adds up how much each bin's share moved
 
-*Population stability index*
+*Measuring a shift*
 
 ```python
 # file: tools/drift.py
@@ -314,9 +320,11 @@ def psi_from_shares(expected, actual):
 
 > **The reference belongs to the model version.** A retrained model brings its own training data, so the report names the version whose reference it used.
 
-#### [day4#ks-decoy] A p-value says a move is not chance; PSI says whether it matters
+#### [day4#ks-decoy] Does a significant move matter?
 
-*Significant is not large*
+*Significant or large?*
+
+> **Recap.** A Kolmogorov–Smirnov (KS) test's p-value is how likely a move at least this large would be by chance alone; a small one is called significant.
 
 | Week 3 | KS p-value | PSI | Verdict |
 | --- | --- | --- | --- |
@@ -324,11 +332,11 @@ def psi_from_shares(expected, actual):
 | channel | (category) | 0.277 | shifted |
 | amount, all lines | 9e-32 | 0.075 | stable when pooled |
 
-With 3,000 claims a week, a tiny move can be significant. Report it, then say it does not matter.
+With 3,000 claims a week, a tiny move can be significant; PSI says whether it matters. Report it, and say that it does not matter.
 
-#### [day4#by-segment] Pooled over all lines the amount looks stable; motor amounts shifted
+#### [day4#by-segment] The claim amount's PSI in week 4, pooled and by line
 
-*Lab 4.3 · by line of business*
+*By line of business*
 
 - **0.064** amount PSI, all lines, week 4
 - **0.290** motor claims only
@@ -350,9 +358,9 @@ With 3,000 claims a week, a tiny move can be significant. Report it, then say it
 - Every input is stable, but the right answer changed: a new pattern of staged motor accidents looks like ordinary claims
 - A drift check on inputs cannot see it. Only the agreement with labels, week by week, shows it
 
-#### [day4#what-labels-say] At the insurer, data drift showed at once; concept drift waits for the labels
+#### [day4#what-labels-say] What can the insurer say about weeks 3 and 4?
 
-*What the insurer can conclude*
+*Four weeks of evidence*
 
 | Week | Investigate share of the triage model 1.0.0 | Agreement with delayed labels |
 | --- | --- | --- |
@@ -398,6 +406,8 @@ Replay four weeks of claims, compute a drift statistic per feature and name the 
 - Test both rules against a recorded error spike
 - Write a one-page runbook with the accountable person
 
+Course map: Day 4 of 4, session 4 of 4
+
 #### [day4#symptom-alerts] Alert on what callers feel, not on everything that can be measured
 
 *Alerts*
@@ -429,7 +439,7 @@ Replay four weeks of claims, compute a drift statistic per feature and name the 
 
 #### [day4#test-on-recording] Test alerts on a recording, before they wake anyone
 
-*Lab 4.4 · testing the rules*
+*Testing the rules*
 
 | Rules | Blip at minute 6 | Errors, minutes 12 to 18 | Latency from minute 22 |
 | --- | --- | --- | --- |

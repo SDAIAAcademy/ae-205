@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.3.1"
+version: "2027.4.0"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -49,6 +49,10 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **Session 3 · A prediction API with a contract**: Online, batch, streaming and asynchronous prediction, a contract written first, validation, typed errors and a version in the path
 - **Session 4 · Health, readiness and warm-up**: Liveness and readiness as two questions, loading and warming the model at start, and what a service does when its model file is missing
 
+#### [day1#course-map] The course at a glance
+
+*Deploying AI Services: Containers, Serving and Monitoring*
+
 #### [day1#meet-insurer] A cooperative insurer's claims team wants two notebook models in service
 
 *The case study*
@@ -56,11 +60,11 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - **The triage model.** Every new motor, health or property claim gets fast track, standard or investigate.
 - **The similar-claims model.** An adjuster describes a claim and gets the five most similar past claims.
 
-- **Head of claims operations**: owns the latency objective and decides rollbacks
-- **Data scientist**: trained both models in a notebook
-- **On-call platform engineer**: runs the cluster
+- **Head of claims operations**: sets the speed target; decides when to undo a release
+- **Data scientist**: trained both models
+- **On-call platform engineer**: keeps the service running
 - **Data protection officer**: signs where personal data may go
-- **You**: the engineer who puts the models in service
+- **You**: put the models in service
 
 ### Session 1: From notebook to artefact
 
@@ -72,48 +76,59 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Convert a notebook pickle into an artefact with a signature, pins and its decision rule
 - Prove an artefact by reloading it in a clean environment against reference predictions
 
+Course map: Day 1 of 4, session 1 of 4
+
+#### [day1#course-assumes] Four ideas this course builds on
+
+*Refresher*
+
+- A lock file records the exact version of every package a project installs; fixing one exact version is **pinning**.
+- A **hash** such as sha256 is a file's short fingerprint: change one byte and it changes.
+- An API's **contract** fixes what callers send and receive; status codes say success (2xx), caller error (4xx) or service fault (5xx).
+- To roll back is to put the previous version back in service when a new one misbehaves.
+
 #### [day1#path-to-prediction] Six things stand between a trained model and a served prediction
 
 *The path*
 
-1. **Artefact** the model, its signature, its pins
-2. **Registry** versions you can name
-3. **Image** code, libraries, artefact
-4. **Runtime** a cluster runs the image
+1. **Artefact** the model, its inputs and outputs, its versions
+2. **Registry** every version, by name, with its evidence
+3. **Image** code, libraries and model, packed together
+4. **Runtime** machines that run copies and restart them
 5. **Endpoint** a versioned API
-6. **Monitor** metrics, logs, traces
+6. **Monitor** measures every answer
 
-This course builds each box for the triage model: artefact and endpoint today, image and runtime tomorrow, the monitor on Days 3 and 4.
+Today: artefact, registry and endpoint. Day 2: image and runtime. Days 3 and 4: the monitor.
 
 #### [day1#the-handover] A notebook hand-over is a pickle, a script and a number
 
 *What you are given*
 
 - **The data scientist hands over.**
-  - `triage_notebook.pkl`, the fitted pipeline
+  - `triage_notebook.pkl`, the fitted model
   - `train_triage.py`, the notebook as a script
-  - macro F1 0.728 on 10,000 held-out claims
+  - a score of 0.728 on 10,000 held-out claims
 - **Nobody wrote down.**
   - which library versions load it
-  - which inputs it expects, with which types
+  - which inputs and types it expects
   - what the claims team does with the probabilities
 
 > **What goes wrong.** The model "works on my machine" because the machine is the missing documentation.
 
 #### [day1#serialisation-formats] A model file is either data or a program
 
-*Serialisation formats*
+*Model file formats*
 
-| Format | What loading does | Portable across languages | Use it for |
+| Format | What loading does | Other languages | Use it for |
 | --- | --- | --- | --- |
 | pickle, joblib | imports and calls whatever the file names | no | files you made yourself, once |
-| skops | rebuilds only types on a trusted list | no (Python, scikit-learn) | scikit-learn models you share |
+| skops | rebuilds only types on a trusted list | no | scikit-learn models you share |
 | ONNX | reads a graph of operators | yes | serving outside Python |
 | framework formats | weights plus a known architecture | within the framework | deep learning models |
 
 #### [day1#pickle-is-code] Read what a pickle imports before you load it
 
-*Lab 1.1 · step 2*
+*Before loading*
 
 ```bash
 # file: terminal
@@ -124,24 +139,15 @@ sklearn.pipeline
 sklearn.preprocessing._data
 ```
 
-> **Load the pickle once,** where it was made or from a trusted source, and save it in a safer format.
+> **Load a pickle once,** from a trusted source, and save it in a safer format.
 
-> **skops says what it does not trust.** Triage model 1.1.0, gradient boosting, holds one type that is not on the default list; the course's loader accepts it by name.
+> **skops names each type it does not trust;** the loader accepts reviewed types by name.
 
-#### [day1#artefact-folder] Four files, each the answer to a question someone will ask
+#### [day1#hidden-decision-rule] The pickle alone, against the notebook's ten predictions
 
-*An artefact*
+*Pickle against notebook*
 
-- **model.skops.** What computes the probabilities? Saved so that loading runs no code.
-- **signature.json.** What goes in and comes out? Ten input fields with types, three labels out.
-- **metadata.json.** Which version, which data, which decision rule, which sha256, which ten reference predictions?
-- **requirements.txt.** Which exact library versions load it? Six lines with `==`.
-
-#### [day1#hidden-decision-rule] The pickle alone reproduced 8 of the notebook's 10 predictions
-
-*Lab 1.1 · the planted problem*
-
-**8 / 10** reference predictions matched before the rule was exported
+**8 / 10** predictions matched by the pickle alone
 
 ```python
 # file: notebook/train_triage.py · cell 14
@@ -153,14 +159,25 @@ def label_from(proba):
     return max(proba, key=proba.get)
 ```
 
-CLM-041177: investigate 0.42, standard 0.57. The notebook says investigate; the pickle says standard.
+CLM-041177: investigate 0.42, standard 0.57: the notebook says investigate, the pickle standard.
+
+The rule that turns probabilities into a label is the decision rule: part of the model.
+
+#### [day1#artefact-folder] Four files, each the answer to a question someone will ask
+
+*What the artefact holds*
+
+- **model.skops.** What computes the probabilities? Saved so that loading runs no code.
+- **signature.json.** What goes in and comes out? Ten input fields with types, three labels out.
+- **metadata.json.** Which version, which data, which decision rule, which sha256, which ten reference predictions?
+- **requirements.txt.** Which exact library versions load it? Six lines with `==`.
 
 #### [day1#pins-not-lock] The project's lock file and the artefact's pins answer different questions
 
-*Recap from FN-102, one step further*
+*Two lists of versions*
 
-- **uv.lock (FN-102).** Every package of the project, for every platform: rebuilds the environment that develops and serves the service.
-- **requirements.txt of the artefact.** The six libraries that load this model file, at the versions that wrote it: `scikit-learn==1.9.1`, `numpy==2.5.4`, `skops==0.16.0` and three more.
+- **uv.lock.** Every package of the project, for every platform: rebuilds its whole environment.
+- **requirements.txt of the artefact.** The six libraries that load this file, at the versions that wrote it: `scikit-learn==1.9.1`, `numpy==2.5.4`, `skops==0.16.0` and three more.
 
 > **Proof, not belief.** An environment with only the pins must reproduce the ten reference predictions.
 
@@ -172,9 +189,12 @@ CLM-041177: investigate 0.42, standard 0.57. The notebook says investigate; the 
 # file: terminal
 $ uv run --isolated --no-project --with-requirements artefacts/triage-1.0.0/requirements.txt \
     python tools/check_reload.py artefacts/triage-1.0.0
+```
+
+```text
+# file: output
 triage 1.0.0 loaded with pinned versions; 10 of 10 reference predictions match
   ok CLM-047849  expected investigate  got investigate
-  ok CLM-049970  expected fast_track   got fast_track
   ...
 ```
 
@@ -214,48 +234,55 @@ Export the claims-triage model with its signature and pinned dependencies and re
 - Explain why a registered version, and its file in the artifact store, never change
 - Load a model by version and by alias and say when to use each
 
+Course map: Day 1 of 4, session 2 of 4
+
 #### [day1#why-registry] A registry answers "which model gave this answer?" in one lookup
 
 *Why a registry*
 
 - An adjuster disputes a triage: which version scored that claim, trained on which data?
-- A canary misbehaves: what changed between the two versions?
+- A new version misbehaves: what changed since the last one?
 - An auditor asks for the model that ran in March: can you load it today?
 
-> **What goes wrong.** A folder called `final_v2_really` on a shared drive answers none of these.
+> **What goes wrong.** A shared folder called `final_v2_really` answers none of these.
 
 #### [day1#versions-never-change] A registered version never changes
 
-*Lab 1.2 · step 3*
+*One name, one file*
 
 ```bash
 # file: terminal
 $ uv run python -m claims_service.registry register --name triage --version 1.0.0 --from models/triage-1.1.0
+```
+
+```text
+# file: output
 refused: triage 1.0.0 is already registered and versions never change:
 register triage with a new version
 ```
 
-A release log, a canary comparison and an incident note all say "triage 1.0.0". If the name could point at another file, none of them could be checked.
+Release logs and incident notes say "triage 1.0.0". If that name could change files, none could be checked.
 
-#### [day1#what-a-version-carries] A version carries its evidence and its lineage
+#### [day1#what-a-version-carries] A version carries its evidence and where it came from
 
-*Metrics and tags*
+*Evidence*
 
-| Field | Triage model 1.0.0 in the course's run | Answers |
+> **Recap.** Recall: the share of a label's real cases found. Macro F1: the F1 score, balancing recall and false alarms, averaged over labels.
+
+| Field | Triage 1.0.0 | Answers |
 | --- | --- | --- |
-| sha256 of the model file | `ee8e2221b179…` | is this the file that was registered? |
+| sha256 of the model file | `ee8e2221b179…` | is this the registered file? |
 | metrics | macro F1 0.728, investigate recall 0.746 | how good was it when registered? |
 | tag data_sha256 | hash of `claims.csv` | which data trained it? |
-| tag trained_by | claims data scientist | whom do I ask? |
 | tag source | `notebook/train_triage.py` | which code made it? |
 
-#### [day1#artifact-store] The registry records each version; an artifact store keeps its files
+#### [day1#artifact-store] The registry records each version; where do its files live?
 
 *Where the files live*
 
-- An **artifact store** keeps model files, one folder per version: an object store bucket in production
+- In an artifact store: one folder per version; in production, an object store bucket
 - The registry record holds the file's place in the store and its sha256
-- Git is for code: a 1.9 MB model per retraining makes every clone carry all old models
+- Not in Git: a 1.9 MB model per retraining makes every clone carry all old models
 
 ```json
 // file: registry/registry.json (excerpt)
@@ -268,7 +295,7 @@ A release log, a canary comparison and an incident note all say "triage 1.0.0". 
 
 > **Check on every load.** The loader refuses a file whose hash differs from the record.
 
-#### [day1#two-versions] 1.1.0 is better than 1.0.0, but only just
+#### [day1#two-versions] 1.0.0 and 1.1.0 on the same held-out claims
 
 *The two supplied versions*
 
@@ -279,38 +306,38 @@ A release log, a canary comparison and an incident note all say "triage 1.0.0". 
 | 1.0.0 investigate recall | 0.746 |
 | 1.1.0 investigate recall | 0.747 |
 
-> **Decide on live evidence.** A gap this small on one held-out set does not justify a release by itself; Day 4's canary does.
+> **Better, but only just.** A gap this small on one held-out set does not justify a release; Day 4's live test does.
 
-#### [day1#aliases] An alias moves; a version does not
+#### [day1#aliases] An alias is a name that moves between versions; a version does not move
 
-*Aliases*
+*Names that move*
 
-- **triage@champion → 1.0.0.** Moving the alias changes what every reader of the alias loads, with no deployment.
-- **triage 1.0.0.** Always the same file. A rollback is a change of one line in the manifest, and the manifest says what runs.
+- **triage@champion → 1.0.0.** Champion: the version in service. Moving it changes what every reader loads, with no deployment.
+- **triage 1.0.0.** Always the same file. A rollback changes one line of the manifest, the file that says what runs.
 
-> **The insurer's rule.** Production names a version; staging and the weekly batch may follow `champion`.
+> **The insurer's rule.** Production names a version; test environments and the weekly re-scoring may follow `champion`.
 
 #### [day1#registry-tools] Folder registry, MLflow and git tags share one model
 
 *The same ideas, other tools*
 
-| Idea | claims_service.registry (the labs) | MLflow | Git repository of artefacts |
+| Idea | The labs | MLflow | Git repository of artefacts |
 | --- | --- | --- | --- |
 | A model | `--name triage` | registered model | a folder |
 | A version | `--version 1.0.0` | model version | an annotated tag |
 | Evidence | metrics, tags | run metrics, tags | files in the commit |
-| A pointer that moves | alias | alias | a branch or a file of aliases |
+| A pointer that moves | alias | alias | a branch or an aliases file |
 
 #### [day1#lineage] From one prediction back to the data, in four hops
 
-*Lineage*
+*Back to the data*
 
 1. **A response** `"model": {"version": "1.0.0"}`
 2. **The registry** triage 1.0.0, sha256
 3. **The tags** data_sha256, source
 4. **The data** `claims.csv`, 40,000 rows
 
-Session 3 puts the version in every response, so the first hop is always there.
+That chain is the prediction's lineage. Every response names its version, so the first hop is always there.
 
 #### [day1#check-registry] Retrained on one more month
 
@@ -348,27 +375,29 @@ Register two supplied model versions with metrics and tags and load one by versi
 - Validate a request against a written contract before the model sees it
 - Return typed errors that a caller can act on
 
-#### [day1#serving-patterns] Online, batch, streaming or asynchronous: the caller decides
+Course map: Day 1 of 4, session 3 of 4
+
+#### [day1#serving-patterns] How the caller gets its answer decides how a model is served
 
 *Serving patterns*
 
 | Pattern | The caller | At the insurer | What matters |
 | --- | --- | --- | --- |
-| Online | waits for the answer | The triage model labels a claim as it is filed | latency, availability |
+| Online | waits for the answer | label each claim as it is filed | latency, availability |
 | Batch | reads the results later | re-score open claims every night | throughput, cost, completeness |
-| Streaming | an event arrives, a result is published | score each claim update as an event | ordering, back-pressure, duplicates |
+| Streaming | an event arrives, a result is published | score each claim update as an event | ordering, backlog, duplicates |
 | Asynchronous | submits a job, collects the result later | compare 5,000 claims with past claims | a job id, a queue, a result store |
 
-#### [day1#async-endpoint] A job that takes minutes is deployed as four parts, each sized on its own
+#### [day1#async-endpoint] A job that outlives the gateway's 60-second limit is deployed as four parts
 
-*Long jobs: AE-204's job id, deployed*
+*Long jobs*
+
+> **Recap.** A long job gets a **job id** at once; a durable **queue** holds it until a process is free.
 
 1. **1 · Front end** `POST /v1/similar-jobs` answers 202 with a job id
 2. **2 · Queue** durable; its depth is the backlog
-3. **3 · Workers** a deployment of their own, scaled on queue depth
+3. **3 · Workers** processes that take jobs, scaled on queue depth
 4. **4 · Result store** claim ids only, kept for a stated time
-
-- A request held open 4 minutes meets a 60-second gateway timeout first
 
 #### [day1#contract-first] Write the contract before the code, and test the code against it
 
@@ -383,9 +412,9 @@ Register two supplied model versions with metrics and tags and load one by versi
                                 never logged            |
 ```
 
-- Agreed with the claims system's team, who build against it in parallel
+- Agreed with the claims system's team, who build against it
 - Every rule becomes a test in `tests/test_contract.py`
-- A change that breaks a caller is a new major version of the path
+- A change that breaks a caller needs a new path version
 
 #### [day1#validate-before-model] Every field is checked before the model sees it
 
@@ -408,7 +437,7 @@ class Claim(BaseModel):
 
 #### [day1#typed-errors] A caller switches on the error's type, never on its text
 
-*Recall from AE-204: status semantics*
+*Error types*
 
 | type | status | The caller |
 | --- | --- | --- |
@@ -440,8 +469,8 @@ class Claim(BaseModel):
 
 *Versions in two places*
 
-- **/v1/triage.** Changes only when the contract breaks a caller. `/v2/` runs beside `/v1/` until every caller has moved.
-- **"model": {"version": "1.1.0"}.** Changes with every release, contract unchanged. The first hop of lineage, and the field Day 4's canary comparison groups by.
+- **/v1/triage.** Changes only when the contract breaks a caller. `/v2/` runs beside `/v1/` until every caller moves.
+- **"model": {"version": "1.1.0"}.** Changes with every release. The first hop of lineage, and the field Day 4 compares versions by.
 
 #### [day1#personal-fields-dropped] The member's details are validated, then dropped before the model
 
@@ -452,19 +481,19 @@ class Claim(BaseModel):
 3. **model_view()** the claim without member and text
 4. **Triage model** ten fields
 
-> **Data minimisation in code.** What the model never receives, no model log or trace can leak.
+> **Recap.** **Data minimisation** keeps only the personal data a purpose needs: what the model never receives, no log can leak.
 
-#### [day1#contract-tests] Sixteen contract tests, from all failing to all passing
+#### [day1#contract-tests] What sixteen contract tests check
 
-*Lab 1.3*
+*Testing the contract*
 
-**0 → 16** contract tests passing in the course's run
-
-- valid motor and health claims, and the model version in the answer
+- valid motor and health claims, with the model version
 - missing field, wrong type, out of range, unknown line, unknown field
 - a motor claim without its vehicle age; a malformed national id
 - a body that is not JSON; a request id on every response
 - a model that fails to load: 503, `model-unavailable`
+
+**0 → 16** passing, start to finish
 
 #### [day1#check-contract] A claim with an extra field
 
@@ -502,49 +531,56 @@ Build a versioned prediction endpoint that validates inputs and returns typed er
 - Load and warm a model before the service accepts traffic
 - Show the behaviour of each check when the model file fails to load
 
+Course map: Day 1 of 4, session 4 of 4
+
 #### [day1#two-questions] "Is it alive?" and "should it get traffic?" are two questions
 
-*Health and readiness*
+*Two checks*
 
-- **/livez · liveness.** Can the process answer at all? If not, restart it. Never looks at the model or a dependency.
-- **/readyz · readiness.** Is the model loaded, verified and warm? If not, send no traffic here; do not restart.
+- **/livez.** Can the process answer at all? That is its liveness. If not, restart it. It never checks the model or a dependency.
+- **/readyz.** Is the model loaded and checked? That is its readiness. If not, send no traffic here; do not restart.
 
-> **What goes wrong.** One `/health` that says OK: traffic reaches a pod with no model, and every claim fails.
+> **What goes wrong.** One `/health` that says OK: traffic reaches a copy with no model, and every claim fails.
 
-#### [day1#what-the-cluster-does] A wrong check turns a bad file into a restart loop
+#### [day1#what-the-cluster-does] What happens when a check fails
 
 *What each failure means*
+
+A cluster, machines running copies of the service (each copy a pod), acts on both checks:
 
 | Situation | /livez | /readyz | The cluster |
 | --- | --- | --- | --- |
 | Starting, model loading | 200 | 503 | waits; no traffic yet |
 | Model file missing or altered | 200 | 503 | keeps it out of service; you read why |
 | Process stuck | no answer | no answer | restarts it |
-| Liveness that checks the model, file missing | 503 | 503 | restarts it, forever |
+| Liveness that checks the model, file missing | 503 | 503 | restarts it, forever: a restart loop |
 
 #### [day1#lazy-loading] Loading on the first request makes one caller pay for everyone
 
-*Model loading and warm-up*
+*Loading the model*
 
-- **64 ms** to load and verify the triage model 1.0.0
-- **97 ms** for its first prediction, the warm-up
+- **64 ms** to load and verify triage 1.0.0
+- **97 ms** for its first prediction
 
-- Load at start, verify the sha256, then make one warm-up prediction
+- Load at start and verify the sha256; then one prediction before any traffic, a warm-up
 - The warm-up is checked against the artefact's reference label
 - Only then does `/readyz` say ready
 
 #### [day1#lifespan-load] Load and warm in the lifespan, before the first request
 
-*Lab 1.4 · step 2*
+*Loading at start*
 
 ```python
-# file: src/claims_service/app.py
+# file: src/claims_service/app.py · 1
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logs.configure(s.log_file)
     load_triage(app)        # load, verify sha256, warm up; never raises
     yield
+```
 
+```python
+# file: src/claims_service/app.py · 2
 def load_triage(app):
     try:
         model = artefact.load(s.model_dir)
@@ -555,23 +591,23 @@ def load_triage(app):
         app.state.load_error = str(e)   # alive, not ready, and says why
 ```
 
-#### [day1#missing-model] With the model file missing, the service is alive and says why it is not ready
+#### [day1#missing-model] The service, started with its model file missing
 
-*Lab 1.4 · step 4*
+*A missing file*
 
 - GET /livez: `200 {"status": "alive"}`
 - GET /readyz: `503 urn:claims:problem:model-unavailable · no artefact at models/missing`
 - POST /v1/triage: `503 urn:claims:problem:model-unavailable`
 - tests: `tests/test_health.py: 5 passed`
 
-#### [day1#time-to-ready] Most of the time to ready is importing libraries, not loading the model
+#### [day1#time-to-ready] Where the time to ready goes
 
-*Looking ahead to Day 2*
+*Time to ready*
 
-- In the course's runs, the triage model took 11 to 22 seconds to get ready on a laptop
+- On a laptop, the triage model took 11 to 22 seconds to get ready
 - Of that, loading the model took under a tenth of a second
 - The rest was Python importing libraries
-- A cluster that gives up after five seconds restarts a healthy pod: Day 2 adds a **startup probe**
+- A cluster that gives up after five seconds would restart a healthy pod
 
 #### [day1#check-health] Which check fails?
 
@@ -604,16 +640,16 @@ Add health and readiness checks and show how they differ when the model file is 
 *Day 1 · wrap-up*
 
 - **The rule is part of the model.** An artefact holds the file, signature, decision rule and pins, and proves itself on reference predictions.
-- **Versions never change.** Every answer names its version; the registry turns the version into data, code and evidence.
+- **Versions never change.** Every answer names its version; the registry links it to data, code and evidence.
 - **The contract is tested.** Validation, typed errors, and two checks that say alive and ready separately.
 
-#### [day1#next] Day 2: containers and a cluster
+#### [day1#next] Day 2: images on a cluster
 
 *Next*
 
-- Start your container runtime (Docker or Podman) and check that `docker run hello-world` works
-- Install kind, k3d or minikube and `kubectl`; the setup notes are in `labs/README.md`
-- Lab 2.1's container file is written without AI help: read the pre-work on layers again
+- Start Docker or Podman and check that `docker run hello-world` works
+- Install kind, k3d or minikube and `kubectl`; setup notes: `labs/README.md`
+- Lab 2.1's Dockerfile is written without AI help
 
 ## Day 2: Containers and a cluster
 
@@ -647,13 +683,15 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Measure image size and build time and explain the difference
 - Deploy by the digest that passed evaluation, not by a tag
 
-#### [day2#what-an-image-is] An image is a stack of read-only layers and a few settings
+Course map: Day 2 of 4, session 1 of 4
 
-*An image*
+#### [day2#what-an-image-is] A Dockerfile builds an image line by line
 
-- Each `RUN`, `COPY` and `ADD` line adds a **layer**: the files it changed
+*Inside an image*
+
+- Each `RUN`, `COPY` and `ADD` line adds a read-only layer: the files it changed
 - `ENV`, `USER`, `CMD` and `EXPOSE` change only the **configuration**, readable by anyone who pulls it
-- A container is the image plus a thin writable layer that dies with it
+- A running image is a container: the image plus a thin writable layer that dies with it
 
 - **In the case study.** One image, `insurer/claims:1.0.0`, serves both models; `CLAIMS_SERVICE` picks one.
 
@@ -677,26 +715,26 @@ COPY src ./src
 RUN uv sync --frozen --no-dev
 ```
 
-> **Order by how often things change.** The lock changes rarely, the code often: copy the lock first and the dependency layer stays cached.
+> **Order by how often things change.** The lock changes rarely, the code often: copy the lock first and the dependencies stay cached.
 
 #### [day2#multi-stage] Build in one stage, ship only the result from a second
 
-*Multi-stage builds*
+*Two stages*
 
 1. **Stage 1 · build** slim base, uv, the lock, `uv sync --frozen --no-dev`
 2. **COPY --from=build** `.venv`, `src`; then `models/`
 3. **Stage 2 · runtime** a fresh slim base, user 10001, no uv, no caches
 
-> **Takeaway.** What only the build needed stays in stage 1 and never ships.
+> **Takeaway.** That is a multi-stage build: what only the build needed stays in stage 1 and never ships.
 
 #### [day2#base-and-user] A slim base and a non-root user cost nothing and remove a lot
 
 *Two small lines*
 
-- **python:3.12-slim.** The minimum Python needs. The full image adds compilers the service never uses, and a scanner reports them.
+- **python:3.12-slim.** The minimum Python needs. The full image adds compilers the service never uses, and their known flaws.
 - **USER 10001.** A process that escapes the service has no root rights. The manifest enforces it with `runAsNonRoot`.
 
-> **What goes wrong.** A tag like `python:3` or `latest` moves under you; the next slides pin by digest.
+> **What goes wrong.** A tag like `python:3` or `latest` moves under you; the next slides pin the exact content.
 
 #### [day2#dockerignore] What the build never sees cannot leak into the image
 
@@ -719,7 +757,7 @@ secrets
 
 #### [day2#measure-image] Three numbers compare two container files
 
-*Lab 2.1 · what to record*
+*Comparing two builds*
 
 |  | Dockerfile.naive | Dockerfile (multi-stage) |
 | --- | --- | --- |
@@ -743,7 +781,7 @@ TAG     DIGEST
 
 - The digest is a sha256 of the image: change one byte in any layer and it changes
 - A new build pushed under an old tag moves the tag
-- `image: insurer/claims@sha256:4c1d…` runs exactly that content on every node
+- `image: insurer/claims@sha256:4c1d…` runs exactly that content on every machine
 
 #### [day2#ship-what-passed] Deploy the digest that passed evaluation, not a tag rebuilt since
 
@@ -792,22 +830,24 @@ Write a multi-stage container file and compare its size and build time with a na
 - Move a secret out of an image into configuration the runtime supplies
 - Compare the configuration of two environments to explain a difference in behaviour
 
+Course map: Day 2 of 4, session 2 of 4
+
 #### [day2#what-a-scanner-reads] A scanner matches what is installed against lists of known flaws
 
-*Vulnerability scanning*
+*Known flaws*
 
 - **It reads.**
   - the system packages of the base image
   - the language packages, from a lock file
 - **It compares with.**
-  - advisory databases such as OSV
-  - each advisory names affected and fixed versions
+  - published notices of flaws, each an advisory, naming affected and fixed versions
+  - databases of them, such as OSV
 
-> **A scan is a date.** The same image scanned next month can report more: new advisories are published every day.
+> **A scan is a date.** Next month the same image can report more: advisories are published daily.
 
-#### [day2#read-a-report] The supplied lock carries an h11 with a critical advisory
+#### [day2#read-a-report] What a scan of the supplied lock reports
 
-*Lab 2.2 · step 1*
+*Reading a report*
 
 ```bash
 # file: terminal
@@ -819,8 +859,8 @@ h11  0.14.0  PYSEC-2026-348 0.16.0       GHSA-vqfr-h8mv-ghfj, CVE-2025-43859
 h11  0.14.0  PYSEC-2026-348 0.16.0       GHSA-vqfr-h8mv-ghfj, CVE-2025-43859
 ```
 
-- **h11** parses HTTP/1.1 for uvicorn: it reads every request the triage model receives
-- One advisory, listed twice, rated **critical**: lenient parsing of chunked bodies allows **request smuggling** behind a proxy
+- **h11** parses every HTTP request the triage model receives
+- One advisory, listed twice, rated **critical**: lenient parsing lets one request hide another behind a proxy, **request smuggling**
 
 #### [day2#fix-first] Fix the most severe finding that has a fix, then scan again
 
@@ -845,7 +885,7 @@ ENV CLAIMS_LOOKUP_KEY=claims-lookup-key-for-the-labs-only \
 
 - `docker history --no-trunc` and `docker inspect` print it
 - Deleting it in a later layer hides it, does not remove it
-- Every pushed copy keeps it: **rotate** the key, then fix the file
+- Every pushed copy keeps it: **rotate** the key (issue a new one, revoke the old), then fix the file
 
 > **Supply it at run time:** a variable, a mounted file or a cluster Secret.
 
@@ -874,16 +914,16 @@ lookup_key: str = field(default_factory=lambda: _secret("CLAIMS_LOOKUP_KEY"))
 | Triage model 1.1.0 | Staging | Production |
 | --- | --- | --- |
 | Image | `insurer/claims@sha256:4c1d…` | `insurer/claims@sha256:4c1d…` |
-| `CLAIMS_LOOKUP_MS` | 5: a stub | 120: the policy system |
-| Replicas | 1 | 3 |
+| `CLAIMS_LOOKUP_MS` | 5: a stub | the policy system's real wait |
+| Copies running | 1 | 3 |
 | Lookup key | a test key | production's Secret |
 
-- Same image: staging's stub hides production's 120 ms wait
+- Same image: staging's stub hides production's real wait
 - Each difference is a place where staging cannot speak for production
 
 #### [day2#setting-not-applied] The file says 0.80; the fraud-review service still holds at 0.65
 
-*Recall from AE-204: read at start*
+*Setting not applied*
 
 ```bash
 # file: terminal
@@ -896,8 +936,10 @@ $ docker compose exec review printenv REVIEW_HOLD_SCORE
 ```
 
 - The hour after: **22.6%** of 1,840 claims held; at 0.80 it would be **5.7%**
-- The container is older than the edit: the value was **bound at start**
-- Fix: recreate the container, then confirm `printenv` and the held share
+
+> **Recap.** A variable set when a container is created keeps its value until the container is recreated: this one predates the edit.
+
+- Fix: recreate the container; confirm `printenv` and the held share
 
 #### [day2#check-scan] Which finding do you fix first?
 
@@ -936,18 +978,20 @@ Scan a supplied image, fix one critical finding and move secrets out of the imag
 - Choose rolling-update and restart settings that keep capacity during a release or a crash
 - Decide where each service may run from its data classification
 
+Course map: Day 2 of 4, session 3 of 4
+
 #### [day2#cluster-objects] You describe what should run; the cluster keeps it running
 
 *A cluster in four objects*
 
-- **Deployment.** How many copies of which image; it replaces pods that die.
-- **Pod.** One running copy, with its probes and limits.
+- **Deployment.** How many identical pods, its replicas, of which image; it replaces pods that die.
+- **Pod.** One running copy, with its limits and its probes: checks the cluster calls.
 - **Service.** One stable address in front of the ready pods.
 - **ConfigMap and Secret.** Settings and keys, as variables or files.
 
-#### [day2#manifests-as-code] The cluster and everything on it are files in the repository
+#### [day2#manifests-as-code] Infrastructure as code: the cluster and everything on it are files in the repository
 
-*Infrastructure as code*
+*Files, not clicks*
 
 ```text
 # file: the project
@@ -958,7 +1002,7 @@ k8s/similar.yaml    Deployment and Service
 monitoring/         dashboard and alert rules
 ```
 
-- A change is a reviewed commit; a pipeline applies it with `kubectl apply -f k8s/`
+- A change is a reviewed commit, applied with `kubectl apply -f k8s/`
 - The same files rebuild everything after a loss
 - Cloud networks, clusters and buckets: OpenTofu or Terraform do the same
 
@@ -970,13 +1014,13 @@ monitoring/         dashboard and alert rules
 
 | Probe | The triage model asks | When it fails, the cluster |
 | --- | --- | --- |
-| startupProbe | `/readyz` every 2 s, up to 30 times | restarts the container after a minute; holds the other probes until it passes |
 | readinessProbe | `/readyz` every 5 s | takes the pod out of the Service; does not restart it |
 | livenessProbe | `/livez` every 10 s | restarts the container |
+| startupProbe | `/readyz` every 2 s, up to 30 times | restarts the container after a minute; holds the other probes until it passes |
 
 > **A slow start is not a dead process.** The startup probe gives the model time to load without loosening the liveness probe.
 
-#### [day2#requests-limits] Requests place the pod; limits stop it from taking the node
+#### [day2#requests-limits] Resource requests place the pod; limits stop it from taking the whole machine
 
 *Requests and limits*
 
@@ -987,7 +1031,7 @@ resources:
   limits:   {cpu: "1", memory: 512Mi}
 ```
 
-- A pod goes to a node with room for its **requests**
+- A pod goes to a machine (a node) with room for its **requests**
 - Over its **CPU limit**, a container is slowed down
 - Over its **memory limit**, it is killed (`OOMKilled`) and restarted
 
@@ -995,7 +1039,7 @@ resources:
 
 #### [day2#pod-events] A pod that does not start says why in its events
 
-*Lab 2.3 · step 2*
+*Reading pod events*
 
 | Status or event | Usual cause | Look at |
 | --- | --- | --- |
@@ -1025,8 +1069,7 @@ resources:
 | maxUnavailable 0, maxSurge 1 (the triage model) | 4 | 1 | 240 a second |
 
 - maxUnavailable: pods that may be missing; maxSurge: extra pods that may start
-- Percentages: maxUnavailable rounds down, maxSurge rounds up
-- At a 200-a-second peak, the first two rows leave less than the plan in every release
+- At a 200-a-second peak, the first two rows fall short in every release
 
 #### [day2#restart-policy] A crashed container restarts after a growing wait; a spare replica covers the gap
 
@@ -1040,13 +1083,14 @@ resources:
 
 - Each restart waits longer: 10 s, 20 s, 40 s, up to 5 minutes: CrashLoopBackOff
 - A restarting triage pod serves nothing for about 20 s
-- One spare replica keeps the objective while one pod is down
+- One spare replica keeps the speed target while one pod is down
 
 #### [day2#placement] The data each service holds decides where it may run
 
-*Recall from FN-106: where it may run*
+*Where it may run*
 
-- FN-106's four levels of the **Data Classification Policy**: Top Secret, Secret, Restricted, Public
+> **Recap.** The national **Data Classification Policy** gives data a classification level: Top Secret, Secret, Restricted or Public.
+
 - Claims with personal and health details: the insurer classifies them **Restricted** and keeps them in the Kingdom
 - A copy abroad is a **transfer** under the Personal Data Protection Law
 
@@ -1088,9 +1132,13 @@ Deploy the supplied service image to a single-node cluster with probes and resou
 - Measure memory and time to ready for two models
 - Decide whether two models share an image and a deployment
 
-#### [day2#meet-similar] The similar-claims model turns a description into 96 numbers and finds the nearest claims
+Course map: Day 2 of 4, session 4 of 4
+
+#### [day2#meet-similar] The similar-claims model finds the past claims nearest to a description
 
 *The second model*
+
+> **Recap.** An **encoder** turns a text into a vector, a list of numbers, so that similar texts get nearby vectors.
 
 1. **Description** "Windscreen cracked by a stone on the highway"
 2. **Encoder** character n-grams, then 96 dimensions, unit length
@@ -1105,7 +1153,7 @@ Deploy the supplied service image to a single-node cluster with probes and resou
 - **586 ms** Similar-claims load, against 60 ms for triage
 - **+40 MiB** memory at ready, 223 against 184 MiB
 
-Searching every vector is fine at this size; past a few million, an approximate index trades some recall for speed.
+Searching every vector is fine at this size; past a few million, an approximate index misses a few true neighbours to gain speed.
 
 #### [day2#similar-contract] /v1/similar returns claims, not people
 
@@ -1138,11 +1186,11 @@ Searching every vector is fine at this size; past a few million, an approximate 
 | Scales with | new claims | adjusters' searches |
 | Released when | the triage model changes | the encoder or the index changes |
 
-#### [day2#image-per-model] When two models need different library versions, each gets its own image
+#### [day2#image-per-model] Can one image hold two models saved with different scikit-learn versions?
 
 *One image or two?*
 
-- **Triage model 1.0.0.** Saved with the scikit-learn in today's lock, and pinned to it.
+- **Triage model 1.0.0.** Saved with today's scikit-learn, and pinned to it.
 - **Similar-claims model 1.1.0 (planned).** Trained with a newer scikit-learn. One environment holds one version of a package.
 
 - scikit-learn does not support loading a model in another version than the one that saved it
@@ -1186,8 +1234,8 @@ Add the similar-claims endpoint and compare its memory use and start-up time wit
 
 *Next*
 
-- Metrics with percentiles, logs with no personal data, and a trace of one slow request
-- A load test at three rates against the latency objective: 95th percentile under 150 ms at 200 requests a second
+- Measure the service: response times, logs with no personal data, one slow request followed through
+- Push it at three request rates against the insurer's speed target
 - Workers, replicas and the cost of 1,000 predictions
 
 ## Day 3: Observe and size
@@ -1222,13 +1270,15 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - State the latency SLI and SLO, and read saturation from utilisation and queue depth
 - Define a dashboard as code with latency, errors and predictions
 
-#### [day3#three-questions] Rate, errors and duration describe what every caller felt
+Course map: Day 3 of 4, session 1 of 4
+
+#### [day3#three-questions] What did every caller feel?
 
 *What to measure*
 
 - **Rate.** Requests a second, by route. The claims system's traffic, as the triage model saw it.
 - **Errors.** The share of requests that failed, by status. A 5xx is the triage model's fault; a 4xx is the caller's.
-- **Duration.** How long requests took, as a distribution: percentiles, not an average.
+- **Duration.** How long requests took, as a distribution, not an average: the 95th percentile (p95) is the time 95% of requests finish within.
 
 > **A model adds a fourth.** What it predicted: the share of each label, by version.
 
@@ -1245,7 +1295,7 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 #### [day3#labels-cardinality] Every distinct set of label values is a new time series
 
-*Labels*
+*Labels on a metric*
 
 ```python
 # file: src/claims_service/metrics.py
@@ -1255,7 +1305,7 @@ self.predictions = Counter(
     ["model", "version", "label"])
 ```
 
-- 2 versions × 3 labels: **6 series**
+- Labels on a metric split its count: 2 versions × 3 triage labels: **6 series**
 - Add `claim_id`: a series per claim, and the monitoring system stores every one
 - A label value is also data that leaves the service: never a member field
 
@@ -1296,11 +1346,11 @@ sum(rate(claims_request_duration_seconds_bucket{route="/v1/triage",le="0.15"}[5m
 - **47%** standard
 - **16%** investigate
 
-The panel `sum by (version, label) (rate(claims_predictions_total[1m]))` shows these shares live, per version. A canary whose shares differ by more than 10 points breaks one of the rollback criteria on Day 4.
+The panel `sum by (version, label) (rate(claims_predictions_total[1m]))` shows these shares live, per version. On Day 4, a new version whose shares differ by more than 10 points breaks a rollback criterion.
 
 #### [day3#saturation] Saturation says how full the service is: utilisation and the queue
 
-*The fourth signal*
+*How full it is*
 
 - **Utilisation.** The share of its processor or memory that a replica uses, against what it may use. Near 100%, each extra request waits for a turn.
 - **Queue depth.** Requests accepted but not yet being worked on. When it keeps growing, requests arrive faster than the replicas can serve them.
@@ -1354,9 +1404,11 @@ Expose request rate, error rate and latency histograms and graph the 50th, 95th 
 - Specify what a capture log keeps, samples and leaves out
 - Follow one slow request through its spans to the slow step
 
+Course map: Day 3 of 4, session 2 of 4
+
 #### [day3#structured-logs] One JSON line per event, with the fields you will search on
 
-*Structured logs*
+*Logs a query can read*
 
 ```json
 // file: runs/service.log
@@ -1366,12 +1418,12 @@ Expose request rate, error rate and latency histograms and graph the 50th, 95th 
  "event": "request", "request_id": "bf97fe2e0dc94165", "level": "info", "timestamp": "2026-11-15T06:40:42Z"}
 ```
 
+- Fields, not sentences: a structured log lets a query find every investigate label of version 1.0.0
 - The **request id** joins every line of one request, and the claims system's own log
-- Fields, not sentences: a query finds every investigate label of version 1.0.0
 
-#### [day3#what-leaked] Half the start state's log lines held a national id or a mobile number
+#### [day3#what-leaked] The start state's log, after 200 claims
 
-*Lab 3.2 · step 1*
+*What the logs held*
 
 **200 / 401** log lines with personal numbers after 200 claims
 
@@ -1395,7 +1447,7 @@ logs.get().info("triage", claim=claim.model_dump(),
 
 #### [day3#capture-log] A capture log keeps what the model saw and said, sampled and without personal data
 
-*Capture at the endpoint*
+*Keeping the inputs*
 
 ```json
 // file: capture record (illustration)
@@ -1409,20 +1461,20 @@ logs.get().info("triage", claim=claim.model_dump(),
 - Sampled by a hash of the claim id, for example 1 claim in 10, and kept for a stated time
 - The claim id joins a record to its label when the label arrives
 
-#### [day3#capture-uses] Drift checks, label joins and the next training set all start from the capture
+#### [day3#capture-uses] Input checks, label joins and the next training set all start from the capture
 
 *What the capture is for*
 
 1. **Endpoint** one record per sampled claim
 2. **Capture store** in the Kingdom, kept 90 days
-3. **Drift check** Day 4: inputs this week against training
+3. **Input check** Day 4: inputs this week against training
 4. **Labels joined** weeks later, by claim id
 
-> **What goes wrong.** Without a capture, a drift check runs on what someone believes the traffic was. A request log holds status and time, not features.
+> **What goes wrong.** Without a capture, Day 4's input check runs on what someone believes the traffic was. A request log holds status and time, not features.
 
 #### [day3#spans] A trace is one request; each span is one step inside it
 
-*Traces*
+*One request, step by step*
 
 | Span | Parent |
 | --- | --- |
@@ -1436,12 +1488,12 @@ logs.get().info("triage", claim=claim.model_dump(),
 - OpenTelemetry writes them; the lab saves them to a file instead of a collector
 - The same code sends them over OTLP in production
 
-#### [day3#slow-request] The slowest request spent its time waiting for the policy system
+#### [day3#slow-request] Inside the slowest request
 
-*Lab 3.2 · step 3*
+*Where the time went*
 
-- **policy_lookup.** A 120 ms call to the policy system, made only for health claims outside the network: **7.0%** of 401 requests in the course's run.
 - **predict.** About 2 ms. Making the model faster would change nothing the caller feels.
+- **policy_lookup.** A 120 ms call to the policy system, made only for health claims outside the network: **7.0%** of 401 requests in the course's run.
 
 > **7% is more than 5%.** When more than one request in twenty takes the slow path, the 95th percentile falls inside it.
 
@@ -1480,6 +1532,8 @@ Add structured logs with a request id, redact personal fields and follow one slo
 - Run it at three rates and read percentiles, errors and throughput
 - Locate the rate at which the 95th percentile breaks the objective
 
+Course map: Day 3 of 4, session 3 of 4
+
 #### [day3#the-objective] The latency objective: 95% of claims answered within 150 ms at 200 a second
 
 *The objective*
@@ -1488,20 +1542,20 @@ Add structured logs with a request id, redact personal fields and follow one slo
 - **200 / s** the peak after a sandstorm or a flood
 - **1%** most errors allowed
 
-Written in `../data/objective.json` by the owner of the service, before anyone measured anything. As an SLO: at least 95% of requests within 150 ms.
+Written in `../data/objective.json` by the owner of the service, before anyone measured anything. A load test checks it by sending that traffic on purpose.
 
-#### [day3#open-closed] Real callers do not wait for each other: test with an open load
+#### [day3#open-closed] Do real callers wait for each other's answers?
 
 *Two kinds of load*
 
-- **Closed.** N users, each sends the next request after the last answer. When the triage model slows, the test sends less, and the queue a real caller meets never forms.
-- **Open.** Requests leave on a schedule, 200 a second, whatever the answers do. A slowdown shows as a queue and a higher percentile.
+- **Closed.** A closed load: N users, each sends the next request after the last answer. When the triage model slows, the test sends less, and the queue a real caller meets never forms.
+- **Open.** An open load: requests leave on a schedule, 200 a second, whatever the answers do. A slowdown shows as a queue and a higher percentile.
 
 > **What goes wrong.** A closed test reports good percentiles exactly when the service is overloaded.
 
 #### [day3#realistic-requests] One claim a hundred times a second is not the triage model's traffic
 
-*Lab 3.3 · step 2*
+*Realistic traffic*
 
 |  | loadtest/one_claim.csv | ../data/replay/week1.csv |
 | --- | --- | --- |
@@ -1523,7 +1577,7 @@ uv run python tools/loadtest.py --rates 80 150 220 --seconds 20 --warmup 3 \
 - 20 s at 150 a second is 3,000 requests: 150 of them are in the slowest 5%
 - Choose rates so that one holds the objective and one breaks it
 
-#### [day3#the-knee] Latency stays flat, then rises sharply: that bend is the capacity
+#### [day3#the-knee] Latency stays flat, then rises sharply: that bend, the knee, is the capacity
 
 *Reading the result*
 
@@ -1568,12 +1622,14 @@ Run a load test at three request rates and find where latency breaks the objecti
 - Screen configurations by the objective, then choose workers and replicas with headroom and a spare
 - Compute the cost per 1,000 predictions of a configuration
 
+Course map: Day 3 of 4, session 4 of 4
+
 #### [day3#workers-replicas] Workers share a container; replicas are containers of their own
 
 *Two ways to add capacity*
 
-- **Workers.** `uvicorn --workers 2`: two Python processes in one container. Each holds its own copy of the model; together they use more than one processor.
-- **Replicas.** `replicas: 3`: three pods, which the cluster can place on different nodes and replace one at a time.
+- **Workers.** `uvicorn --workers 2`: two Python processes in one container, each taking requests. Each holds its own copy of the model; together they use more than one processor.
+- **Replicas.** `replicas: 3`: three pods, which the cluster can place on different machines and replace one at a time.
 
 > **One process per processor is the usual start.** Python runs one thread of Python code at a time per process, so a CPU-bound service scales with processes.
 
@@ -1587,7 +1643,7 @@ def replicas_needed(target_rps, capacity_rps, headroom, spare=1):
     return math.ceil(target_rps / (capacity_rps * (1 - headroom))) + spare
 ```
 
-> **Headroom 30%.** A replica measured at 160 a second is planned at 112: bursts and a noisy neighbour stay inside the objective.
+> **Headroom 30%.** The share of capacity left unused: a replica measured at 160 a second is planned at 112.
 
 > **One spare.** A rolling update or a lost node takes one replica away without breaking the objective.
 
@@ -1611,9 +1667,9 @@ def replicas_needed(target_rps, capacity_rps, headroom, spare=1):
 
 | The insurer's price sheet | SAR an hour |
 | --- | --- |
-| 1 vCPU | 0.19 |
+| 1 virtual processor (vCPU) | 0.19 |
 | 1 GiB of memory | 0.025 |
-| 1 GPU | 7.40 |
+| 1 graphics processor (GPU) | 7.40 |
 
 Three replicas of one worker (1 vCPU, 0.25 GiB each): 3 × 0.19625 = **SAR 0.589 an hour**.
 
@@ -1626,13 +1682,13 @@ Three replicas of one worker (1 vCPU, 0.25 GiB each): 3 × 0.19625 = **SAR 0.589
 | At 200 a second | p95 | SAR an hour | SAR per 1,000 | Verdict |
 | --- | --- | --- | --- | --- |
 | A · 2 replicas, 1 worker | 410 ms | 0.393 | 0.00055 | misses: out |
-| B · 3 replicas, 1 worker | 131 ms | 0.589 | 0.00082 | chosen |
+| B · 3 replicas, 1 worker | 131 ms | 0.589 | 0.00082 | **chosen** |
 | C · 2 replicas, 2 workers | 128 ms | 0.785 | 0.00109 | meets, costs more |
 | D · 1 GPU replica | 125 ms | 7.40 | 0.0103 | meets, costs most |
 
 > **The objective is a filter, not a weight.** A cheap configuration that misses it is not a saving; it is a broken promise.
 
-#### [day3#cpu-or-gpu] For the triage model, a graphics processor would cost over twelve times more and help nothing
+#### [day3#cpu-or-gpu] Would a graphics processor help the triage model?
 
 *Processor or graphics processor?*
 
@@ -1679,9 +1735,9 @@ Tune workers and replicas to meet the latency objective and compute cost per 1,0
 
 *Next*
 
-- A 10% canary of the triage model 1.1.0, compared like with like
+- The triage model 1.1.0 on 10% of live traffic, compared like with like
 - A faulty 1.2.0, rolled back within five minutes on written criteria
-- Drift in four weeks of claims, two alert rules and a runbook
+- Four weeks of changing claims, two alert rules and the on-call notes
 
 ## Day 4: Release and watch
 
@@ -1713,6 +1769,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Choose a release strategy for a change and its risk
 - Send a fixed share of traffic to a new version
 - Compare two versions on errors, latency and predictions
+
+Course map: Day 4 of 4, session 1 of 4
 
 #### [day4#strategies] Four ways to put a new version in front of callers
 
@@ -1782,7 +1840,7 @@ spec:
 
 #### [day4#router] A hash of the claim id decides which version answers
 
-*Lab 4.1 · the router*
+*Splitting the traffic*
 
 ```python
 # file: tools/router.py
@@ -1793,7 +1851,7 @@ def to_canary(claim_id: str) -> bool:
 
 - The same claim always reaches the same version: a retry never gets a second opinion
 - `POST /admin/weight` changes the share at once and records when and why
-- On a cluster: two Deployments behind one Service in the ratio you want, or a weighted route of a gateway or service mesh
+- On a cluster: two Deployments behind one Service in the ratio you want, or a weighted route of a gateway
 
 #### [day4#like-with-like] Compare the two versions on the same hour of the same traffic
 
@@ -1841,6 +1899,8 @@ Send 10% of traffic to a new version and compare its metrics with the current on
 - Roll back within a time limit and record the evidence
 - Name the person accountable for the decision
 
+Course map: Day 4 of 4, session 2 of 4
+
 #### [day4#written-criteria] Write the criteria before the release, while nobody is attached to it
 
 *Rollback criteria*
@@ -1858,11 +1918,21 @@ Judge only after **200** canary requests. Roll back when any one holds:
 *Accountability*
 
 1. **1 · A criterion fires** the watch prints which one
-2. **2 · Roll back** the on-call engineer sets the share to 0
+2. **2 · Roll back** the on-call engineer sets the share to 0, as the runbook, the written on-call steps, says
 3. **3 · Tell** Head of claims operations, with the evidence files
 4. **4 · Diagnose** after traffic is safe
 
 > **Roll back first, diagnose second.** Every minute spent finding the cause is a minute of claims triaged by a faulty version.
+
+#### [day4#faulty-release] The triage model 1.2.0 on a 10% canary
+
+*A faulty release*
+
+- **18%** investigate share of 1.1.0
+- **38%** investigate share of the 1.2.0 canary
+- **40 s** from the release to share 0
+
+> **What goes wrong.** A dashboard of errors and latency stays green the whole time.
 
 #### [day4#rollback-by-digest] A rollback brings back the recorded version; it never rebuilds it
 
@@ -1878,17 +1948,7 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
 - After a full rollout, it is the previous manifest from the repository: the old digest, applied again
 - Rebuilding "the old version" from its tag gives a new image that nobody has evaluated
 
-#### [day4#faulty-release] The triage model 1.2.0 answers fast, without errors, and sends too many claims to investigate
-
-*Lab 4.2*
-
-- **18%** investigate share of 1.1.0
-- **38%** investigate share of the 1.2.0 canary
-- **40 s** from the release to share 0
-
-> **What goes wrong.** A dashboard of errors and latency stays green the whole time.
-
-#### [day4#find-the-cause] The model file is fine; the decision rule beside it is not
+#### [day4#find-the-cause] What changed between 1.1.0 and 1.2.0?
 
 *Diagnose second*
 
@@ -1902,7 +1962,7 @@ rollback 14  canary share 0 after 40 s; triage 1.1.0 keeps serving, image sha256
 "decision": {"investigate_threshold": 0.05}
 ```
 
-Day 1 put the decision rule into the artefact so that it travels with the model. That also means a release can change behaviour without changing a single weight.
+The model file is fine; the decision rule beside it is not. Day 1 put the rule into the artefact so that it travels with the model, so a release can change behaviour without changing the model file.
 
 #### [day4#evidence] A release log entry is the evidence an auditor will ask for
 
@@ -1952,18 +2012,20 @@ Trigger the rollback criteria with a seeded faulty version and roll back within 
 - Name the shifted features and rule out a noisy one
 - Tell data drift from concept drift and say which evidence each one needs
 
+Course map: Day 4 of 4, session 3 of 4
+
 #### [day4#two-drifts] The inputs can change, or what they mean can change
 
-*Drift*
+*When the world changes*
 
 - **Data drift.** The distribution of the inputs moves: more claims through the app, larger motor amounts. Visible the day it happens.
 - **Concept drift.** The link between inputs and the right label moves: the same claim should now be triaged differently. Visible only when the labels arrive.
 
 > **At the cooperative insurer (the case organisation), labels arrive about two weeks after a claim.** In week 4, weeks 1 and 2 are labelled; weeks 3 and 4 are not.
 
-#### [day4#psi] PSI adds up how much each bin's share moved, weighted by how far
+#### [day4#psi] The population stability index (PSI) adds up how much each bin's share moved
 
-*Population stability index*
+*Measuring a shift*
 
 ```python
 # file: tools/drift.py
@@ -1986,9 +2048,11 @@ def psi_from_shares(expected, actual):
 
 > **The reference belongs to the model version.** A retrained model brings its own training data, so the report names the version whose reference it used.
 
-#### [day4#ks-decoy] A p-value says a move is not chance; PSI says whether it matters
+#### [day4#ks-decoy] Does a significant move matter?
 
-*Significant is not large*
+*Significant or large?*
+
+> **Recap.** A Kolmogorov–Smirnov (KS) test's p-value is how likely a move at least this large would be by chance alone; a small one is called significant.
 
 | Week 3 | KS p-value | PSI | Verdict |
 | --- | --- | --- | --- |
@@ -1996,11 +2060,11 @@ def psi_from_shares(expected, actual):
 | channel | (category) | 0.277 | shifted |
 | amount, all lines | 9e-32 | 0.075 | stable when pooled |
 
-With 3,000 claims a week, a tiny move can be significant. Report it, then say it does not matter.
+With 3,000 claims a week, a tiny move can be significant; PSI says whether it matters. Report it, and say that it does not matter.
 
-#### [day4#by-segment] Pooled over all lines the amount looks stable; motor amounts shifted
+#### [day4#by-segment] The claim amount's PSI in week 4, pooled and by line
 
-*Lab 4.3 · by line of business*
+*By line of business*
 
 - **0.064** amount PSI, all lines, week 4
 - **0.290** motor claims only
@@ -2022,9 +2086,9 @@ With 3,000 claims a week, a tiny move can be significant. Report it, then say it
 - Every input is stable, but the right answer changed: a new pattern of staged motor accidents looks like ordinary claims
 - A drift check on inputs cannot see it. Only the agreement with labels, week by week, shows it
 
-#### [day4#what-labels-say] At the insurer, data drift showed at once; concept drift waits for the labels
+#### [day4#what-labels-say] What can the insurer say about weeks 3 and 4?
 
-*What the insurer can conclude*
+*Four weeks of evidence*
 
 | Week | Investigate share of the triage model 1.0.0 | Agreement with delayed labels |
 | --- | --- | --- |
@@ -2070,6 +2134,8 @@ Replay four weeks of claims, compute a drift statistic per feature and name the 
 - Test both rules against a recorded error spike
 - Write a one-page runbook with the accountable person
 
+Course map: Day 4 of 4, session 4 of 4
+
 #### [day4#symptom-alerts] Alert on what callers feel, not on everything that can be measured
 
 *Alerts*
@@ -2101,7 +2167,7 @@ Replay four weeks of claims, compute a drift statistic per feature and name the 
 
 #### [day4#test-on-recording] Test alerts on a recording, before they wake anyone
 
-*Lab 4.4 · testing the rules*
+*Testing the rules*
 
 | Rules | Blip at minute 6 | Errors, minutes 12 to 18 | Latency from minute 22 |
 | --- | --- | --- | --- |

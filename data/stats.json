@@ -1,28 +1,28 @@
 {
   "v": 1,
-  "engine": "1.0.6",
+  "engine": "1.1.1",
   "build": {
-    "at": "2026-12-15T13:40:36Z",
-    "version": "2027.3.1",
-    "commit": "9fc7002"
+    "at": "2026-12-16T00:19:53Z",
+    "version": "2027.4.0",
+    "commit": "e716933"
   },
   "lang": "en",
   "dir": "ltr",
   "totals": {
     "decks": 5,
-    "slides": 189,
-    "words": 13120,
-    "notes": 165,
-    "notes_ratio": 0.87,
+    "slides": 191,
+    "words": 13185,
+    "notes": 169,
+    "notes_ratio": 0.88,
     "activities": 16,
     "styles": 9,
     "slide_minutes": null,
     "components": {
       "cards": 81,
       "pills": 0,
-      "callouts": 68,
+      "callouts": 74,
       "tables": 27,
-      "code": 36,
+      "code": 39,
       "tokens": 0,
       "flows": 15,
       "stats": 24,
@@ -42,7 +42,7 @@
       "columns": 81,
       "images": 0,
       "drawings": 16,
-      "fragments": 11
+      "fragments": 395
     },
     "minutes": 800
   },
@@ -52,9 +52,9 @@
       "kind": "day",
       "label": "Day 1",
       "title": "Package and serve",
-      "slides": 48,
-      "words": 3271,
-      "notes": 43,
+      "slides": 50,
+      "words": 3291,
+      "notes": 45,
       "notes_ratio": 0.9,
       "activities": 4,
       "styles": 4,
@@ -62,9 +62,9 @@
       "components": {
         "cards": 19,
         "pills": 0,
-        "callouts": 15,
+        "callouts": 17,
         "tables": 6,
-        "code": 9,
+        "code": 12,
         "tokens": 0,
         "flows": 4,
         "stats": 4,
@@ -84,7 +84,7 @@
         "columns": 18,
         "images": 0,
         "drawings": 4,
-        "fragments": 1
+        "fragments": 114
       },
       "minutes": 200,
       "sessions": [
@@ -92,10 +92,10 @@
           "n": 1,
           "label": "Session 1",
           "title": "From notebook to artefact",
-          "slides": 11,
-          "words": 775,
-          "notes": 10,
-          "notes_ratio": 0.91,
+          "slides": 12,
+          "words": 828,
+          "notes": 11,
+          "notes_ratio": 0.92,
           "activities": 1,
           "styles": 0,
           "slide_minutes": null,
@@ -104,7 +104,7 @@
             "pills": 0,
             "callouts": 5,
             "tables": 1,
-            "code": 3,
+            "code": 4,
             "tokens": 0,
             "flows": 1,
             "stats": 1,
@@ -124,7 +124,7 @@
             "columns": 6,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 34
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -134,7 +134,7 @@
           "label": "Session 2",
           "title": "A registry for model versions",
           "slides": 11,
-          "words": 746,
+          "words": 747,
           "notes": 10,
           "notes_ratio": 0.91,
           "activities": 1,
@@ -143,9 +143,9 @@
           "components": {
             "cards": 2,
             "pills": 0,
-            "callouts": 5,
+            "callouts": 6,
             "tables": 2,
-            "code": 2,
+            "code": 3,
             "tokens": 0,
             "flows": 1,
             "stats": 0,
@@ -165,7 +165,7 @@
             "columns": 3,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 25
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -175,7 +175,7 @@
           "label": "Session 3",
           "title": "A prediction API with a contract",
           "slides": 12,
-          "words": 818,
+          "words": 803,
           "notes": 11,
           "notes_ratio": 0.92,
           "activities": 1,
@@ -184,7 +184,7 @@
           "components": {
             "cards": 2,
             "pills": 0,
-            "callouts": 3,
+            "callouts": 4,
             "tables": 2,
             "code": 3,
             "tokens": 0,
@@ -206,7 +206,7 @@
             "columns": 4,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 32
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -216,7 +216,7 @@
           "label": "Session 4",
           "title": "Health, readiness and warm-up",
           "slides": 11,
-          "words": 675,
+          "words": 646,
           "notes": 10,
           "notes_ratio": 0.91,
           "activities": 1,
@@ -227,7 +227,7 @@
             "pills": 0,
             "callouts": 2,
             "tables": 1,
-            "code": 1,
+            "code": 2,
             "tokens": 0,
             "flows": 0,
             "stats": 2,
@@ -247,7 +247,7 @@
             "columns": 4,
             "images": 0,
             "drawings": 1,
-            "fragments": 1
+            "fragments": 22
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -260,7 +260,7 @@
       "label": "Day 2",
       "title": "Containers and a cluster",
       "slides": 45,
-      "words": 3259,
+      "words": 3279,
       "notes": 40,
       "notes_ratio": 0.89,
       "activities": 4,
@@ -269,7 +269,7 @@
       "components": {
         "cards": 15,
         "pills": 0,
-        "callouts": 17,
+        "callouts": 20,
         "tables": 7,
         "code": 12,
         "tokens": 0,
@@ -291,7 +291,7 @@
         "columns": 19,
         "images": 0,
         "drawings": 4,
-        "fragments": 10
+        "fragments": 112
       },
       "minutes": 200,
       "sessions": [
@@ -300,7 +300,7 @@
           "label": "Session 1",
           "title": "Small, reproducible, pinned images",
           "slides": 11,
-          "words": 766,
+          "words": 768,
           "notes": 10,
           "notes_ratio": 0.91,
           "activities": 1,
@@ -331,7 +331,7 @@
             "columns": 6,
             "images": 0,
             "drawings": 1,
-            "fragments": 5
+            "fragments": 29
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -341,7 +341,7 @@
           "label": "Session 2",
           "title": "Scanning and environment configuration",
           "slides": 10,
-          "words": 744,
+          "words": 753,
           "notes": 9,
           "notes_ratio": 0.9,
           "activities": 1,
@@ -350,7 +350,7 @@
           "components": {
             "cards": 2,
             "pills": 0,
-            "callouts": 5,
+            "callouts": 6,
             "tables": 1,
             "code": 4,
             "tokens": 0,
@@ -372,7 +372,7 @@
             "columns": 3,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 24
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -382,7 +382,7 @@
           "label": "Session 3",
           "title": "A local cluster from manifests as code",
           "slides": 12,
-          "words": 948,
+          "words": 950,
           "notes": 11,
           "notes_ratio": 0.92,
           "activities": 1,
@@ -391,7 +391,7 @@
           "components": {
             "cards": 5,
             "pills": 0,
-            "callouts": 5,
+            "callouts": 6,
             "tables": 4,
             "code": 2,
             "tokens": 0,
@@ -413,7 +413,7 @@
             "columns": 5,
             "images": 0,
             "drawings": 1,
-            "fragments": 5
+            "fragments": 39
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -423,7 +423,7 @@
           "label": "Session 4",
           "title": "A second model with its own image",
           "slides": 10,
-          "words": 644,
+          "words": 651,
           "notes": 9,
           "notes_ratio": 0.9,
           "activities": 1,
@@ -432,7 +432,7 @@
           "components": {
             "cards": 5,
             "pills": 0,
-            "callouts": 2,
+            "callouts": 3,
             "tables": 1,
             "code": 2,
             "tokens": 0,
@@ -454,7 +454,7 @@
             "columns": 5,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 20
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -467,7 +467,7 @@
       "label": "Day 3",
       "title": "Observe and size",
       "slides": 42,
-      "words": 3070,
+      "words": 3080,
       "notes": 37,
       "notes_ratio": 0.88,
       "activities": 4,
@@ -498,7 +498,7 @@
         "columns": 21,
         "images": 0,
         "drawings": 4,
-        "fragments": 0
+        "fragments": 73
       },
       "minutes": 200,
       "sessions": [
@@ -507,7 +507,7 @@
           "label": "Session 1",
           "title": "Metrics, SLIs and saturation",
           "slides": 11,
-          "words": 812,
+          "words": 830,
           "notes": 10,
           "notes_ratio": 0.91,
           "activities": 1,
@@ -538,7 +538,7 @@
             "columns": 8,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 15
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -548,7 +548,7 @@
           "label": "Session 2",
           "title": "Logs, capture and traces",
           "slides": 10,
-          "words": 763,
+          "words": 758,
           "notes": 9,
           "notes_ratio": 0.9,
           "activities": 1,
@@ -579,7 +579,7 @@
             "columns": 4,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 22
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -620,7 +620,7 @@
             "columns": 3,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 13
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -630,7 +630,7 @@
           "label": "Session 4",
           "title": "Sizing and cost",
           "slides": 11,
-          "words": 775,
+          "words": 772,
           "notes": 10,
           "notes_ratio": 0.91,
           "activities": 1,
@@ -661,7 +661,7 @@
             "columns": 6,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 23
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -674,7 +674,7 @@
       "label": "Day 4",
       "title": "Release and watch",
       "slides": 42,
-      "words": 3067,
+      "words": 3082,
       "notes": 37,
       "notes_ratio": 0.88,
       "activities": 4,
@@ -683,7 +683,7 @@
       "components": {
         "cards": 21,
         "pills": 0,
-        "callouts": 13,
+        "callouts": 14,
         "tables": 7,
         "code": 7,
         "tokens": 0,
@@ -705,7 +705,7 @@
         "columns": 19,
         "images": 0,
         "drawings": 4,
-        "fragments": 0
+        "fragments": 83
       },
       "minutes": 200,
       "sessions": [
@@ -714,7 +714,7 @@
           "label": "Session 1",
           "title": "Rolling, canary and shadow releases",
           "slides": 10,
-          "words": 793,
+          "words": 788,
           "notes": 9,
           "notes_ratio": 0.9,
           "activities": 1,
@@ -745,7 +745,7 @@
             "columns": 4,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 29
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -755,7 +755,7 @@
           "label": "Session 2",
           "title": "Rollback on evidence",
           "slides": 9,
-          "words": 628,
+          "words": 633,
           "notes": 8,
           "notes_ratio": 0.89,
           "activities": 1,
@@ -786,7 +786,7 @@
             "columns": 4,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 17
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -796,7 +796,7 @@
           "label": "Session 3",
           "title": "Data drift and concept drift",
           "slides": 10,
-          "words": 717,
+          "words": 735,
           "notes": 9,
           "notes_ratio": 0.9,
           "activities": 1,
@@ -805,7 +805,7 @@
           "components": {
             "cards": 4,
             "pills": 0,
-            "callouts": 5,
+            "callouts": 6,
             "tables": 3,
             "code": 1,
             "tokens": 0,
@@ -827,7 +827,7 @@
             "columns": 5,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 19
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -837,7 +837,7 @@
           "label": "Session 4",
           "title": "Alerts and a runbook",
           "slides": 11,
-          "words": 770,
+          "words": 767,
           "notes": 10,
           "notes_ratio": 0.91,
           "activities": 1,
@@ -868,7 +868,7 @@
             "columns": 6,
             "images": 0,
             "drawings": 1,
-            "fragments": 0
+            "fragments": 18
           },
           "minutes": 50,
           "lab_minutes": 25
@@ -882,8 +882,8 @@
       "title": "Capstone: a monitored service and its defence",
       "slides": 12,
       "words": 453,
-      "notes": 8,
-      "notes_ratio": 0.67,
+      "notes": 10,
+      "notes_ratio": 0.83,
       "activities": 0,
       "styles": 5,
       "slide_minutes": null,
@@ -912,7 +912,7 @@
         "columns": 4,
         "images": 0,
         "drawings": 0,
-        "fragments": 0
+        "fragments": 13
       },
       "minutes": null,
       "sessions": []
@@ -955,8 +955,8 @@
         "day1#the-handover",
         "day1#serialisation-formats",
         "day1#pickle-is-code",
-        "day1#artefact-folder",
         "day1#hidden-decision-rule",
+        "day1#artefact-folder",
         "day1#pins-not-lock",
         "day1#clean-reload",
         "day1#check-artefact",
@@ -1258,8 +1258,8 @@
         "day4#check-strategy",
         "day4#written-criteria",
         "day4#who-decides",
-        "day4#rollback-by-digest",
         "day4#faulty-release",
+        "day4#rollback-by-digest",
         "day4#find-the-cause",
         "day4#evidence",
         "day4#check-rollback",
