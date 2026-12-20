@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.4.2"
+version: "2027.5.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-205/index.html"
@@ -19,7 +19,7 @@ Participants take two trained models from a notebook to a monitored service. For
 
 **Who it is for:** Practitioners. Graduates and early-career developers who have completed the FN courses or passed the placement test, and software engineers moving into AI work.
 
-**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
+**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task
 
 ## The case study
 
@@ -152,7 +152,7 @@ A model of the participant's choice taken to a monitored service, submitted as a
 
 ## Outcomes
 
-- **LO1** Explain the path from a trained model to a served prediction, naming the artefact, image, registry, runtime, endpoint and monitor at each step, given a deployment diagram with the components unlabelled (Awareness) Evidence: a labelled diagram with a one-sentence role for each component, scored against the reference
+- **LO1** Explain the path from a trained model to a served prediction, naming the artefact, image, registry, runtime, endpoint and monitor at each step, given a deployment diagram with the components unlabelled (Awareness) Evidence: the completed labs on the six components: artefact (1.1), registry (1.2), endpoint (1.3), image (2.1), runtime (2.3) and monitor (3.1), and the practice questions on their order and roles
 - **LO2** Prepare a model artefact with pinned dependencies, a version, an input and output signature and a reproducible build, given a trained model and its training script (Applied) Evidence: a registered model version that a fresh environment loads and that reproduces ten reference predictions
 - **LO3** Implement a versioned prediction API with input validation, typed errors and separate health and readiness checks, and choose online, batch, streaming or asynchronous serving for a use case, given the registered model and an API contract (Applied) Evidence: a passing contract test suite, including malformed inputs and a model file that fails to load
 - **LO4** Configure a container image for the service, pin it by digest, scan it for vulnerabilities and run it from manifests kept as code, with resource limits, probes, restart and rolling-update settings, on a single-node cluster, given the service code and a base image (Applied) Evidence: an image under a stated size, a scan report with no critical findings and a deployment that passes its readiness check
@@ -265,4 +265,4 @@ A model of the participant's choice taken to a monitored service, submitted as a
 
 SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring
 
-Course version 2027.4.2 · engine 1.1.2 · built 2026-12-20 · commit 8d6e085
+Course version 2027.5.0 · engine 1.1.2 · built 2026-12-20 · commit 75dbab3

@@ -1,6 +1,6 @@
 # Deploying AI Services: Containers, Serving and Monitoring
 
-> Take a trained model from a notebook to a versioned, containerised, monitored service, size it against a latency objective, and release and roll it back on evidence. SDAIA Academy course AE-205, version 2027.4.2, in English.
+> Take a trained model from a notebook to a versioned, containerised, monitored service, size it against a latency objective, and release and roll it back on evidence. SDAIA Academy course AE-205, version 2027.5.0, in English.
 
 Each slide is a heading such as "#### [day1#slide-id] Title": cite slides by that id, and each citation is a link (slides/day1.html#slide-id). These files are what a trainee sees: no speaker notes and no answer keys.
 
