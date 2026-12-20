@@ -1,5 +1,12 @@
 # Changes
 
+## 2027.4.1 (2026-12-20)
+
+Trainer notes only: slides, labs, data, solutions, the capstone brief, checkpoint keys and the practice bank are unchanged.
+
+- Nine slides asked the room for an answer it could already read in the session's outcomes, the heading or the slide before: the path to a prediction, the artifact store, the asynchronous endpoint and loading the model (Day 1), which finding first (Day 2), what to measure and what the capture is for (Day 3), the shadow copy and the faulty release (Day 4). Each now asks a question whose answer is not yet on the screen.
+- Day 3, choosing a configuration: configuration A costs a third less than B (SAR 0.393 against 0.589 an hour), not half.
+
 ## 2027.4.0 (2026-12-16)
 
 Pacing pass to the teaching standard of 15 Dec 2026. Slides only: labs, data, solutions, the capstone brief, checkpoint keys and the practice bank are unchanged.

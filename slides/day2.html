@@ -195,7 +195,7 @@ h11  0.14.0  PYSEC-2026-348 0.16.0       GHSA-vqfr-h8mv-ghfj, CVE-2025-43859</co
     <div class="step c-navy frag" data-frag="c"><b>4 · Record</b>findings with no fix, with a date to look again</div>
   </div>
   <div class="callout warn mt frag"><b>What goes wrong.</b> Suppressing a finding in the scanner makes the report clean and leaves the flaw running.</div>
-  <aside class="notes"><p>Presses 1 to 3: one step each; before each, ask what comes next. Press 4: the shortcut that hides the flaw. In the lab: <code>h11&gt;=0.16</code> in <code>pyproject.toml</code>, then <code>uv lock --upgrade-package h11</code>, which moved the lock to 0.16.0 in the course's run, and pip-audit then found no known vulnerability. The contract tests from Day 1 still pass: that is the proof the upgrade broke nothing.</p></aside>
+  <aside class="notes"><p>Presses 1 to 3: one step each. The heading already gives the fix and the new scan, so before press 2 ask what besides a clean scan shows that the fix broke nothing, and before press 3 ask what to do with a finding that has no fix. Press 4: the shortcut that hides the flaw. In the lab: <code>h11&gt;=0.16</code> in <code>pyproject.toml</code>, then <code>uv lock --upgrade-package h11</code>, which moved the lock to 0.16.0 in the course's run, and pip-audit then found no known vulnerability. The contract tests from Day 1 still pass: that is the proof the upgrade broke nothing.</p></aside>
 </section>
 
 <section class="slide" id="secret-in-layers" data-lo="LO4">
