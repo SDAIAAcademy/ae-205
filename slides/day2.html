@@ -36,7 +36,7 @@ COPY src ./src
 RUN uv sync --frozen --no-dev</code></pre>
   </div>
   <div class="callout tip mt frag"><b>Order by how often things change.</b> The lock changes rarely, the code often: copy the lock first and the dependencies stay cached.</div>
-  <aside class="notes"><p>Start on the naive file and ask: in which order would you copy the files so that a code edit keeps the dependencies cached? Press 1: the reordered build stage. Press 2: the rule. On the left, any edit to any file in the folder invalidates <code>COPY . .</code>, so every build reinstalls every dependency. On the right, a code change rebuilds only the last two lines. The <code>--no-install-project</code> pattern is from uv's Docker guide. Read the rule back with a change to <code>uv.lock</code>: on the right, everything from the second line rebuilds.</p></aside>
+  <aside class="notes"><p>Start on the naive file and ask: in which order would you copy the files so that a code edit keeps the dependencies cached? Press 1: the reordered build stage. Press 2: the rule. On the left, any edit to any file in the folder invalidates <code>COPY . .</code>, so every build reinstalls every dependency. On the right, a code change rebuilds only the last two lines. The <code>--no-install-project</code> pattern is from uv's Docker guide. Read the rule back with a change to <code>uv.lock</code>: on the right, everything from the first line shown rebuilds.</p></aside>
 </section>
 
 <section class="slide" id="multi-stage" data-lo="LO4">
@@ -357,10 +357,10 @@ monitoring/         dashboard and alert rules</code></pre>
     <tr><th>Status or event</th><th>Usual cause</th><th>Look at</th></tr>
     <tr class="hl"><td>ErrImagePull, ImagePullBackOff</td><td>the node cannot fetch the image: wrong tag, or <code>latest</code> with <code>Always</code></td><td>the image name and the pull policy</td></tr>
     <tr><td>CrashLoopBackOff</td><td class="frag" data-frag="c">the process exits at start</td><td class="frag" data-frag="c"><code>kubectl logs --previous</code></td></tr>
-    <tr><td>Readiness probe failed</td><td class="frag" data-frag="p">running, not ready: the model did not load</td><td class="frag" data-frag="p">the body of <code>/readyz</code></td></tr>
+    <tr><td>Startup or readiness probe failed</td><td class="frag" data-frag="p">running, not ready: the model did not load</td><td class="frag" data-frag="p">the body of <code>/readyz</code></td></tr>
     <tr><td>OOMKilled</td><td class="frag" data-frag="o">memory above the limit</td><td class="frag" data-frag="o">the limit against a measurement</td></tr>
   </table>
-  <aside class="notes"><p>Lab 2.3, step 2. Start on the first row, the one the lab meets. Presses 1 to 3: the cause and where to look, one row each; before each, read the status and ask the room. The supplied manifest fails on the first row: <code>insurer/claims:latest</code> with <code>imagePullPolicy: Always</code> makes the node pull from Docker Hub, which does not have the insurer's image, although <code>kind load</code> put it on the node. <code>kubectl describe pod</code> shows the event at the bottom. Kubernetes also defaults to Always when the tag is <code>latest</code> or missing.</p></aside>
+  <aside class="notes"><p>Lab 2.3, step 2. Start on the first row, the one the lab meets. Presses 1 to 3: the cause and where to look, one row each; before each, read the status and ask the room. The supplied manifest fails on the first row: <code>insurer/claims:latest</code> with <code>imagePullPolicy: Always</code> makes the node pull from Docker Hub, which does not have the insurer's image, although <code>kind load</code> put it on the node. <code>kubectl describe pod</code> shows the event at the bottom. Kubernetes also defaults to Always when the tag is <code>latest</code> or missing. On the third row, the course's manifest asks <code>/readyz</code> in its startup probe too, so a pod whose model did not load shows "Startup probe failed" and is restarted after about a minute, again and again. Without a startup probe the event is "Readiness probe failed" and nothing restarts the pod.</p></aside>
 </section>
 
 <section class="slide" id="rolling-update" data-lo="LO4">
@@ -428,16 +428,16 @@ monitoring/         dashboard and alert rules</code></pre>
   <div class="kicker">Checkpoint</div>
   <h2>Why is this pod not ready?</h2>
   <div class="quiz" data-type="single" data-lo="LO4">
-    <p class="lead">A triage pod shows Running with 0/1 ready. Its events repeat "Readiness probe failed: HTTP probe failed with statuscode: 503". The pod has never restarted. What is the most likely cause?</p>
+    <p class="lead">A triage pod without a startup probe shows Running with 0/1 ready. Its events repeat "Readiness probe failed: HTTP probe failed with statuscode: 503". The pod has never restarted. What is the most likely cause?</p>
     <div class="opts">
       <div class="opt" data-ok>The model did not load, so /readyz answers model-unavailable</div>
       <div class="opt" data-why="An image problem stops the container before it runs; this pod is Running">The image tag cannot be pulled</div>
       <div class="opt" data-why="A memory kill restarts the container; this pod has never restarted">The memory limit is too low</div>
       <div class="opt" data-why="A failing liveness probe restarts the container; the restart count is zero">The liveness probe path is wrong</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> Running and never restarted rules out the image, memory and liveness; a 503 from the readiness check is the service saying it has no model.</div>
+    <div class="callout tip why"><b>Why.</b> Running and never restarted rules out the image, memory and liveness; the 503 means the service has no model.</div>
   </div>
-  <aside class="notes"><p>Answer: A. Then ask what to run next: <code>kubectl port-forward</code> and <code>curl /readyz</code>, whose body names the reason, for example a wrong <code>CLAIMS_MODEL_DIR</code>.</p></aside>
+  <aside class="notes"><p>Answer: A. Then ask what to run next: <code>kubectl port-forward</code> and <code>curl /readyz</code>, whose body names the reason, for example a wrong <code>CLAIMS_MODEL_DIR</code>. With the course's own manifest the startup probe would fail first and restart this pod after about a minute.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-3" data-auto="lab" data-lab="2.3">
@@ -528,11 +528,11 @@ monitoring/         dashboard and alert rules</code></pre>
       <div class="opt" data-why="One pod ties two release cycles and two scaling patterns together, and the libraries still conflict">One pod with both models: fewer things to run</div>
       <div class="opt" data-why="One Python environment holds one version of a package">One image with both scikit-learn versions installed</div>
       <div class="opt" data-ok>Two images from two locks, and two deployments with their own limits and probes</div>
-      <div class="opt" data-why="Retraining makes a new model to evaluate and release, and one pod still ties the two together">Retrain the triage model tonight with the newer library; keep one pod</div>
+      <div class="opt" data-why="scikit-learn does not support loading a model in another version, and one pod still ties the two together">Load the triage model under the newer library as it is; keep one pod</div>
     </div>
     <div class="callout tip why"><b>Why.</b> Conflicting libraries need separate images; different memory, start-up and traffic need separate deployments.</div>
   </div>
-  <aside class="notes"><p>Answer: C. If someone defends D, agree that retraining the triage model in the new environment is the other legitimate way to a single image, but it is a new version with its own evaluation and canary, and it still does not justify one pod for two models that scale differently.</p></aside>
+  <aside class="notes"><p>Answer: C. If someone proposes retraining the triage model in the new environment, agree that it is the other legitimate way to a single image, but it is a new version with its own evaluation and canary, and it still does not justify one pod for two models that scale differently.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-2-4" data-auto="lab" data-lab="2.4">

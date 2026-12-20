@@ -20,11 +20,11 @@ Participants take two trained models from a notebook to a monitored service. For
 |---|---|---|---|
 | LO1 | Explain the path from a trained model to a served prediction, naming the artefact, image, registry, runtime, endpoint and monitor at each step, given a deployment diagram with the components unlabelled | Awareness | a labelled diagram with a one-sentence role for each component, scored against the reference |
 | LO2 | Prepare a model artefact with pinned dependencies, a version, an input and output signature and a reproducible build, given a trained model and its training script | Applied | a registered model version that a fresh environment loads and that reproduces ten reference predictions |
-| LO3 | Implement a versioned prediction API with input validation, typed errors and separate health and readiness checks, given the registered model and an API contract | Applied | a passing contract test suite, including malformed inputs and a model file that fails to load |
-| LO4 | Configure a container image for the service, scan it for vulnerabilities and run it with resource limits on a single-node cluster, given the service code and a base image | Applied | an image under a stated size, a scan report with no critical findings and a deployment that passes its readiness check |
-| LO5 | Implement metrics, structured logs and traces for the service and a dashboard for latency percentiles, error rate and prediction distribution, given the running service and a load generator | Applied | a dashboard defined as code and an alert rule that fires on a seeded error spike |
-| LO6 | Measure latency and throughput under load and size workers and replicas to meet a latency objective at the lowest cost, given a target request rate and a 95th-percentile latency objective set by the insurer, on laptop CPUs | Applied | a load-test report with the chosen configuration and its cost per 1,000 predictions |
-| LO7 | Deliver a new model version by canary release, decide on promotion or rollback from monitored metrics and detect drift in replayed traffic, given two model versions, four weeks of replayed claims with injected drift and written rollback criteria | Performance | a release log with the decision and its evidence, a completed rollback and a drift report naming the shifted features |
+| LO3 | Implement a versioned prediction API with input validation, typed errors and separate health and readiness checks, and choose online, batch, streaming or asynchronous serving for a use case, given the registered model and an API contract | Applied | a passing contract test suite, including malformed inputs and a model file that fails to load |
+| LO4 | Configure a container image for the service, pin it by digest, scan it for vulnerabilities and run it from manifests kept as code, with resource limits, probes, restart and rolling-update settings, on a single-node cluster, given the service code and a base image | Applied | an image under a stated size, a scan report with no critical findings and a deployment that passes its readiness check |
+| LO5 | Implement metrics, structured logs and traces for the service, a dashboard for latency percentiles, error rate and prediction distribution, and state its latency SLI and SLO, its saturation signals and what a capture log keeps, given the running service and a load generator | Applied | a dashboard defined as code and an alert rule that fires on a seeded error spike |
+| LO6 | Measure latency and throughput under load, screen configurations by the latency objective and size workers and replicas with headroom and a spare at the lowest cost, given a target request rate and a 95th-percentile latency objective set by the insurer, on laptop CPUs | Applied | a load-test report with the chosen configuration and its cost per 1,000 predictions |
+| LO7 | Deliver a new model version by canary release, decide on promotion or rollback from monitored metrics and tell data drift from concept drift in replayed traffic, given two model versions, four weeks of replayed claims with injected drift and written rollback criteria | Performance | a release log with the decision and its evidence, a completed rollback and a drift report naming the shifted features |
 
 <!-- academy:units -->
 ## Units
@@ -81,6 +81,7 @@ A model of the participant's choice taken to a monitored service, submitted as a
 
 - FN-102 Command Line, Git and Reproducible Projects
 - AE-201 Machine Learning Foundations and Model Evaluation
+- AE-204 Software Engineering and Integration for AI Services
 - Runs commands in a Linux shell
 - Has trained a model and saved it to a file
 

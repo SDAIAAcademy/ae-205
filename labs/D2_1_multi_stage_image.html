@@ -51,7 +51,7 @@ docker run --rm -p 8000:8000 insurer/claims:1.0.0   # then: curl 127.0.0.1:8000/
 
   <details class="instructor">
     <summary>For the trainer</summary>
-    <p>The check reviews the file for two stages, pinned bases, an install from the lock without development tools, a <code>USER</code> line, no <code>COPY .</code> in the runtime stage and no secret in <code>ENV</code> or <code>ARG</code>; with a runtime it also asks that <code>insurer/claims:1.0.0</code> is under 500 MB. On the naive file it reports four findings: no install from the lock, development tools in the image, root, and <code>COPY .</code>.</p>
+    <p>The check reviews the file for two stages, pinned bases, an install from the lock without development tools, a <code>USER</code> line, no <code>COPY .</code> in the runtime stage and no secret in <code>ENV</code> or <code>ARG</code>; with a runtime it also asks that <code>insurer/claims:1.0.0</code> is under 500 MB. On the naive file it reports five findings: a single <code>FROM</code> line, no install from the lock, development tools in the image, root, and <code>COPY .</code>.</p>
     <p>The course's run had no container daemon, so the image sizes and build times were not measured for this page: have a trainer build both images on the room's machines before the course and put the numbers on the lab slide. Expect the naive image to be several times larger, mostly the full Debian base and the development dependencies. Answers: the <code>COPY pyproject.toml uv.lock</code> line before <code>COPY src</code>; build tools, caches, tests, the notebook and the dev group; a later <code>COPY .</code> would sweep the folder in. Solution: <code>labs/solutions/S2_1.py</code>.</p>
   </details>
 </article>

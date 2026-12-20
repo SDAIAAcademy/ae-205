@@ -1,5 +1,18 @@
 # Changes
 
+## 2027.4.2 (2026-12-20)
+
+Corrections after a fact audit. Lab code, data, solutions, the capstone brief, and the keys of the checkpoints and the practice bank are unchanged.
+
+- Day 1: triage 1.1.0 is about 50 times larger on disk than 1.0.0 (2.5 MB against 50 KB), not 38 times (1.9 MB); the model was trained on the first 40,000 rows of `claims.csv`, which holds 50,000; the notes say that the sha256 changes at every export.
+- A pod whose model did not load: the course's manifest also asks `/readyz` in its startup probe, so the pod shows "Startup probe failed" and is restarted after about a minute. The Day 1 and Day 2 notes, the pod-events table and the capstone notes now say so, and the Day 2 checkpoint names a pod without a startup probe.
+- Day 2, build cache: a change to `uv.lock` rebuilds everything from the first line shown, not the second. Lab 2.1: the check reports five findings on the naive file, not four.
+- `CLAIMS_LOOKUP_MS` is the simulated length of the policy lookup, not a timeout (lab 2.2, Day 4 first checks).
+- Day 3: the rates on the warm-up slide are those of the lab page; the solution uses 40, 100 and 220. Lab 3.1's metrics answer four questions, not three.
+- Day 4 and lab 4.3: in week 4 channel shifted in motor and property, with health at "watch"; it shifted in every line only in week 3. Motor is about half of all claims, not a minority.
+- Reworded so that only the key is right: option D of the Day 2 checkpoint on the similar-claims model, and the practice item on two scikit-learn versions. One reason in the practice item on liveness and `/readyz` no longer says that only liveness failures restart a pod.
+- README: AE-204 added to the prerequisites, and the outcomes match `course.json`.
+
 ## 2027.4.1 (2026-12-20)
 
 Trainer notes only: slides, labs, data, solutions, the capstone brief, checkpoint keys and the practice bank are unchanged.

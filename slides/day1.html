@@ -212,7 +212,7 @@ register triage with a new version</code></pre>
     <tr><td>tag data_sha256</td><td>hash of <code>claims.csv</code></td><td>which data trained it?</td></tr>
     <tr><td>tag source</td><td><code>notebook/train_triage.py</code></td><td>which code made it?</td></tr>
   </table>
-  <aside class="notes"><p>The recap line is all the room needs on the two metrics; depth is in AE-201. The table is a reference: read each row from its question in the last column back to the field. Real values from the course's registry after Lab 1.2. In a team, the source tag is a commit id rather than a file name. Say that metrics on a held-out set are a claim about the past; Day 4 measures the version on live traffic.</p></aside>
+  <aside class="notes"><p>The recap line is all the room needs on the two metrics; depth is in AE-201. The table is a reference: read each row from its question in the last column back to the field. Real values from the course's registry after Lab 1.2; the sha256 changes at every export, so the room's will differ. In a team, the source tag is a commit id rather than a file name. Say that metrics on a held-out set are a claim about the past; Day 4 measures the version on live traffic.</p></aside>
 </section>
 
 <section class="slide" id="artifact-store" data-lo="LO2">
@@ -222,7 +222,7 @@ register triage with a new version</code></pre>
     <ul class="bullets small">
       <li class="frag">In an <dfn data-term="artifact store|artifact stores">artifact store</dfn>: one folder per version; in production, an object store bucket</li>
       <li class="frag" data-frag="r">The registry record holds the file's place in the store and its sha256</li>
-      <li class="frag">Not in Git: a 1.9 MB model per retraining makes every clone carry all old models</li>
+      <li class="frag">Not in Git: a 2.5 MB model per retraining makes every clone carry all old models</li>
     </ul>
     <pre class="code s frag" data-frag="r" data-file="registry/registry.json (excerpt)"><code class="language-json">"1.1.0": {
   "path": "store/triage/1.1.0",
@@ -244,7 +244,7 @@ register triage with a new version</code></pre>
     <div class="row frag" data-frag="r"><span>1.1.0 investigate recall</span><div class="bar c-teal" style="--w:74.7%"></div><span class="val">0.747</span></div>
   </div>
   <div class="callout note mt frag"><b>Better, but only just.</b> A gap this small on one held-out set does not justify a release; Day 4's live test does.</div>
-  <aside class="notes"><p>Ask first: the data scientist says 1.1.0 is the better model; how much better would it need to be to release it? Press 1: macro F1 of both. Press 2: investigate recall of both. Press 3: the verdict. Real metrics of the course's run on the 10,000 held-out claims. 1.0.0 is logistic regression; 1.1.0 is gradient boosting, 38 times larger on disk (1.9 MB against 50 KB) and slower to predict. Ask what the head of claims operations gains from a 0.007 better F1, and what that gain costs.</p></aside>
+  <aside class="notes"><p>Ask first: the data scientist says 1.1.0 is the better model; how much better would it need to be to release it? Press 1: macro F1 of both. Press 2: investigate recall of both. Press 3: the verdict. Real metrics of the course's run on the 10,000 held-out claims. 1.0.0 is logistic regression; 1.1.0 is gradient boosting, about 50 times larger on disk (2.5 MB against 50 KB) and slower to predict. Ask what the head of claims operations gains from a 0.007 better F1, and what that gain costs.</p></aside>
 </section>
 
 <section class="slide" id="aliases" data-lo="LO2">
@@ -281,7 +281,7 @@ register triage with a new version</code></pre>
     <div class="arrow frag" data-frag="b">→</div>
     <div class="step c-purple frag" data-frag="b"><b>The tags</b>data_sha256, source</div>
     <div class="arrow frag" data-frag="b">→</div>
-    <div class="step c-teal frag" data-frag="b"><b>The data</b><code>claims.csv</code>, 40,000 rows</div>
+    <div class="step c-teal frag" data-frag="b"><b>The data</b><code>claims.csv</code>, first 40,000 rows</div>
   </div>
   <p class="lead mt frag">That chain is the prediction's <dfn>lineage</dfn>. Every response names its version, so the first hop is always there.</p>
   <aside class="notes"><p>Start from one response and ask: how would you find the data that trained the model behind it? Press 1: the registry, by version. Press 2: the tags, then the data. Press 3: the name, lineage. Ask which hop breaks most often in practice: usually the last, because the data was a query result nobody saved. Hashing the training file at registration closes it. AE-305 builds full retraining pipelines with lineage on top of this.</p></aside>
@@ -492,7 +492,7 @@ register triage with a new version</code></pre>
     <tr><td>Process stuck</td><td>no answer</td><td>no answer</td><td class="frag">restarts it</td></tr>
     <tr><td>Liveness that checks the model, file missing</td><td>503</td><td>503</td><td class="frag">restarts it, forever: a restart loop</td></tr>
   </table>
-  <aside class="notes"><p>The cluster is what reads the two checks; Day 2 builds one. Read the four situations and their two answers; before each press ask what the cluster should do. Press 1: the two cases where readiness alone fails. Press 2: a stuck process. Press 3: a liveness check that also looks at the model, the trap. A pod restarted forever hides the reason in a crash count; a pod that is alive and not ready says "no artefact at models/triage-1.0.0" at <code>/readyz</code>, where the on-call engineer can read it.</p></aside>
+  <aside class="notes"><p>The cluster is what reads the two checks; Day 2 builds one. Read the four situations and their two answers; before each press ask what the cluster should do. Press 1: the two cases where readiness alone fails. Press 2: a stuck process. Press 3: a liveness check that also looks at the model, the trap. A pod restarted forever hides the reason in a crash count; a pod that is alive and not ready says "no artefact at models/triage-1.0.0" at <code>/readyz</code>, where the on-call engineer can read it. The table shows what these two checks do alone. Day 2's manifest adds a third check for the start, which restarts a pod whose model has not loaded after a minute.</p></aside>
 </section>
 
 <section class="slide" id="lazy-loading" data-lo="LO3">

@@ -1210,7 +1210,7 @@
       "explanation": "The liveness probe fails at 5, 15 and 25 seconds, so the kubelet restarts the container about 25 seconds after it starts, before the 40-second load ends, and the load starts over. Liveness should ask only whether the process can answer; readiness waits for the model. A startup probe is the other standard fix. Readiness failures never restart a pod.",
       "misconceptions": [
         "",
-        "Thinks a failed readiness probe restarts the pod; only liveness failures do",
+        "Thinks a failed readiness probe restarts the pod; it only takes the pod out of the service",
         "Sends claims to pods whose model is not loaded yet",
         "Ignores the events, which name the liveness probe, not an out-of-memory kill"
       ],
@@ -1380,7 +1380,7 @@
     {
       "id": "q-library-conflict",
       "type": "single",
-      "prompt": "A team serves a fraud model and a document classifier from one image built from one lock file; each model already has its own deployment. The fraud model was saved with scikit-learn 1.6. The new classifier version was trained with scikit-learn 1.8 and fails to load under 1.6. The fraud model is not due for retraining for 4 months. What should the team do?",
+      "prompt": "A team serves a fraud model and a document classifier from one image built from one lock file; each model already has its own deployment. The fraud model was saved with scikit-learn 1.6. The new classifier version was trained with scikit-learn 1.8 and fails to load under 1.6. The approved fraud model must stay as it is for 4 months: no new version of it may be released. What should the team do?",
       "options": [
         "Give the classifier its own image, built from its own lock with scikit-learn 1.8",
         "Upgrade the shared lock to scikit-learn 1.8, and check that the fraud model still loads without warnings",
@@ -1395,7 +1395,7 @@
         "",
         "Takes a quiet load for support; scikit-learn supports no loading of a model in another version",
         "One Python environment holds one version of a package",
-        "Forces an unplanned model release 4 months early, with its own evaluation and approval"
+        "Retraining makes a new version of the fraud model, and none may be released for 4 months"
       ],
       "lo": [
         "LO3",
