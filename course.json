@@ -3,7 +3,7 @@
   "engine": "1",
   "id": "ae-205",
   "code": "AE-205",
-  "version": "2027.4.2",
+  "version": "2027.5.0",
   "lang": "en",
   "title": {
     "en": "Deploying AI Services: Containers, Serving and Monitoring",
@@ -78,7 +78,7 @@
     "summary": "The case organisation is a fictional cooperative insurer whose claims team wants two notebook models in service: the triage model, which sorts each new motor, health or property claim, and the similar-claims model, which finds similar past claims for an adjuster. Every lab works on 50,000 synthetic claims made by a seeded generator, the models the kit trains on a laptop processor, and four weeks of replayed claims with drift injected from the third week; the personal fields in the data are invented and regions carry coded labels."
   },
   "format": "intensive",
-  "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
+  "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task",
   "hours": {
     "instruction": 6,
     "lab": 7,

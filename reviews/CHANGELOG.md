@@ -1,5 +1,13 @@
 # Changes
 
+## 2027.5.0 (2026-12-20)
+
+The course promises only what it holds. No lab code, data, solution, checkpoint key or practice-question key changed.
+
+- Assessment: the supervised entry quiz and exit check are no longer promised, because the course holds no paper for them. Their 20% is shared among the other parts: the capstone repository is now 75% of the grade (it was 60%) and the live defence 25% (it was 20%). Passing is 70% overall, with at least 60% on the capstone rubric.
+- Pre-work: the course never held a pre-work file. The README now gives a short list to revise before Day 1, the setup of the labs and the practice questions as a self-check; the format line says so.
+- Day 1 notes (`title`, `path-to-prediction`) no longer refer to the pre-work, the entry quiz or the exit check.
+
 ## 2027.4.2 (2026-12-20)
 
 Corrections after a fact audit. Lab code, data, solutions, the capstone brief, and the keys of the checkpoints and the practice bank are unchanged.

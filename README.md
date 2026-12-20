@@ -9,7 +9,7 @@ Take a trained model from a notebook to a versioned, containerised, monitored se
 
 Participants take two trained models from a notebook to a monitored service. For a fictional cooperative insurer they package a claims-triage classifier and a similar-claims embedding model with pinned dependencies, register model versions with their files in an artifact store, serve them behind a versioned API with input validation and choose online, batch, streaming or asynchronous serving, build, scan and pin a container image by digest, run it on a single-node local cluster from manifests kept as code with health checks, restart and rolling-update settings, add metrics, an SLI and SLO, saturation signals, structured logs, a capture log and traces, load-test and size the service, release a new version by canary and roll it back, and tell data drift from concept drift in a replayed stream of claims.
 
-**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
+**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task
 
 **Course page:** https://sdaiaacademy.github.io/ae-205/
 <!-- /academy:title -->
@@ -75,7 +75,9 @@ A model of the participant's choice taken to a monitored service, submitted as a
 
 **Follow-up task:** run the capstone service for one week of replayed traffic and write a short incident note on what the dashboard and alerts showed.
 
-**Assessment:** a supervised entry quiz and exit check without AI assistance (read a container file and a manifest, interpret a latency histogram, choose a release strategy; 20%), the capstone repository on the five-criterion rubric (60%), and a live defence in which the participant rolls back a version and explains a dashboard the assessor selects, while the assessor injects a fault to diagnose (20%). Passing: 70% overall, with at least 60% on the rubric and at least 60% on the supervised check.
+**Assessment:** the capstone repository on the five-criterion rubric (75%), and a live defence in which the participant rolls back a version and explains a dashboard the assessor selects, while the assessor injects a fault to diagnose (25%). Passing: 70% overall, with at least 60% on the rubric.
+
+**Before Day 1:** revise four things: commands in a Linux shell, lock files and pinned versions (FN-102), HTTP status codes and the contract of an API (AE-204), and training a model and saving it to a file (AE-201). Then set up your laptop and build the workspace as [`labs/README.md`](labs/README.md) describes. The [practice questions](https://sdaiaacademy.github.io/ae-205/practice.html) are a self-check; they carry no marks.
 
 ## Prerequisites
 
