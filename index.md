@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.4.0"
+version: "2027.4.1"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-205/index.html"
@@ -265,4 +265,4 @@ A model of the participant's choice taken to a monitored service, submitted as a
 
 SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring
 
-Course version 2027.4.0 · engine 1.1.1 · built 2026-12-16 · commit e716933
+Course version 2027.4.1 · engine 1.1.1 · built 2026-12-20 · commit 55836a6
