@@ -6,7 +6,7 @@
     "code": "AE-205",
     "title": "Deploying AI Services: Containers, Serving and Monitoring",
     "lang": "en",
-    "version": "2027.4.1"
+    "version": "2027.4.2"
   },
   "questions": [
     {
@@ -192,7 +192,7 @@
     {
       "id": "check-cluster-q1",
       "type": "single",
-      "prompt": "A triage pod shows Running with 0/1 ready. Its events repeat \"Readiness probe failed: HTTP probe failed with statuscode: 503\". The pod has never restarted. What is the most likely cause?",
+      "prompt": "A triage pod without a startup probe shows Running with 0/1 ready. Its events repeat \"Readiness probe failed: HTTP probe failed with statuscode: 503\". The pod has never restarted. What is the most likely cause?",
       "options": [
         "The model did not load, so /readyz answers model-unavailable",
         "The image tag cannot be pulled",
@@ -202,7 +202,7 @@
       "correct": [
         0
       ],
-      "explanation": "Running and never restarted rules out the image, memory and liveness; a 503 from the readiness check is the service saying it has no model.",
+      "explanation": "Running and never restarted rules out the image, memory and liveness; the 503 means the service has no model.",
       "misconceptions": [
         "",
         "An image problem stops the container before it runs; this pod is Running",
@@ -227,7 +227,7 @@
         "One pod with both models: fewer things to run",
         "One image with both scikit-learn versions installed",
         "Two images from two locks, and two deployments with their own limits and probes",
-        "Retrain the triage model tonight with the newer library; keep one pod"
+        "Load the triage model under the newer library as it is; keep one pod"
       ],
       "correct": [
         2
@@ -237,7 +237,7 @@
         "One pod ties two release cycles and two scaling patterns together, and the libraries still conflict",
         "One Python environment holds one version of a package",
         "",
-        "Retraining makes a new model to evaluate and release, and one pod still ties the two together"
+        "scikit-learn does not support loading a model in another version, and one pod still ties the two together"
       ],
       "lo": [
         "LO3"
@@ -1738,7 +1738,7 @@
       "explanation": "The liveness probe fails at 5, 15 and 25 seconds, so the kubelet restarts the container about 25 seconds after it starts, before the 40-second load ends, and the load starts over. Liveness should ask only whether the process can answer; readiness waits for the model. A startup probe is the other standard fix. Readiness failures never restart a pod.",
       "misconceptions": [
         "",
-        "Thinks a failed readiness probe restarts the pod; only liveness failures do",
+        "Thinks a failed readiness probe restarts the pod; it only takes the pod out of the service",
         "Sends claims to pods whose model is not loaded yet",
         "Ignores the events, which name the liveness probe, not an out-of-memory kill"
       ],
@@ -1914,7 +1914,7 @@
     {
       "id": "q-library-conflict",
       "type": "single",
-      "prompt": "A team serves a fraud model and a document classifier from one image built from one lock file; each model already has its own deployment. The fraud model was saved with scikit-learn 1.6. The new classifier version was trained with scikit-learn 1.8 and fails to load under 1.6. The fraud model is not due for retraining for 4 months. What should the team do?",
+      "prompt": "A team serves a fraud model and a document classifier from one image built from one lock file; each model already has its own deployment. The fraud model was saved with scikit-learn 1.6. The new classifier version was trained with scikit-learn 1.8 and fails to load under 1.6. The approved fraud model must stay as it is for 4 months: no new version of it may be released. What should the team do?",
       "options": [
         "Give the classifier its own image, built from its own lock with scikit-learn 1.8",
         "Upgrade the shared lock to scikit-learn 1.8, and check that the fraud model still loads without warnings",
@@ -1929,7 +1929,7 @@
         "",
         "Takes a quiet load for support; scikit-learn supports no loading of a model in another version",
         "One Python environment holds one version of a package",
-        "Forces an unplanned model release 4 months early, with its own evaluation and approval"
+        "Retraining makes a new version of the fraud model, and none may be released for 4 months"
       ],
       "lo": [
         "LO3",

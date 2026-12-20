@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab 3.1 · Rate, errors and latency · Deploying AI Services: Containers, Serving and Monitoring</title>
-<meta name="generator" content="SDAIA Academy engine 1.1.1">
+<meta name="generator" content="SDAIA Academy engine 1.1.2">
 <link rel="icon" href="../_engine/icon.svg">
 <link rel="alternate" type="text/markdown" href="D3_1_metrics.md">
 <link rel="describedby" href="../llms.txt">
@@ -24,7 +24,7 @@
 <article class="lab" data-lab="3.1">
   <div class="box goal">
     <h3>Goal</h3>
-    <p>Give the triage model the metrics that answer three questions about every minute of service: how many requests, how many failed, how long they took, and what the model predicted. Then compute the 50th, 95th and 99th percentiles from the histogram, the way a dashboard does.</p>
+    <p>Give the triage model the metrics that answer four questions about every minute of service: how many requests, how many failed, how long they took, and what the model predicted. Then compute the 50th, 95th and 99th percentiles from the histogram, the way a dashboard does.</p>
   </div>
 
   <h2>What you need</h2>
@@ -82,8 +82,8 @@ uv run python tools/promlite.py query --series runs/metrics.jsonl --last \
 </article>
 <nav class="pager"><a href="D2_4_similar_claims.html" rel="prev">← Previous lab</a><a href="D3_2_logs_traces.html" rel="next">Next lab →</a></nav>
 </main>
-<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring<br><span class="muted">Course version 2027.4.1 · engine 1.1.1 · built 2026-12-20 · commit 55836a6</span></div></footer>
-<script type="application/json" id="academy-data">{"v":1,"engine":"1.1.1","build":{"at":"2026-12-20T01:29:41Z","version":"2027.4.1","commit":"55836a6"},"course":{"id":"ae-205","code":"AE-205","title":"Deploying AI Services: Containers, Serving and Monitoring","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-205/","repo":"SDAIAAcademy/ae-205","home":"../index.html"},"lab":{"id":"3.1","title":"Rate, errors and latency","summary":"Expose request rate, error rate and latency histograms and graph the 50th, 95th and 99th percentiles.","minutes":25,"day":3,"unit":"Day 3","session":1,"deck":"../slides/day3.html#lab-3-1","prev":"D2_4_similar_claims.html","next":"D3_2_logs_traces.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring<br><span class="muted">Course version 2027.4.2 · engine 1.1.2 · built 2026-12-20 · commit 8d6e085</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.1.2","build":{"at":"2026-12-20T11:34:50Z","version":"2027.4.2","commit":"8d6e085"},"course":{"id":"ae-205","code":"AE-205","title":"Deploying AI Services: Containers, Serving and Monitoring","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-205/","repo":"SDAIAAcademy/ae-205","home":"../index.html"},"lab":{"id":"3.1","title":"Rate, errors and latency","summary":"Expose request rate, error rate and latency histograms and graph the 50th, 95th and 99th percentiles.","minutes":25,"day":3,"unit":"Day 3","session":1,"deck":"../slides/day3.html#lab-3-1","prev":"D2_4_similar_claims.html","next":"D3_2_logs_traces.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
 <script src="../_engine/academy.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.4.1"
+version: "2027.4.2"
 deck: "day4"
 day: 4
 language: "en"
@@ -342,7 +342,7 @@ With 3,000 claims a week, a tiny move can be significant; PSI says whether it ma
 - **0.290** motor claims only
 - **0.010 · 0.035** health · property
 
-> **Compute drift where the model behaves differently.** A shift in a minority segment disappears in the pooled number.
+> **Compute drift where the model behaves differently.** A shift in one segment disappears in the pooled number.
 
 #### [day4#concept-drift-hidden] Concept drift can hide behind inputs that look stable
 

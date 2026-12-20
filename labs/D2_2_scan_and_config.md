@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.4.1"
+version: "2027.4.2"
 lab: "2.2"
 language: "en"
 view: "trainee"
@@ -88,4 +88,4 @@ Scan the multi-stage image of lab 2.1 and compare the counts by severity.
 1. Two findings: one critical with a fixed version, one medium with none. Which do you fix today, and what do you record about the other?
 2. Why is a lower bound (`h11>=0.16`) in `pyproject.toml` and an exact version in `uv.lock` the right pair?
 3. The key was in an image that was pushed. What must happen besides removing it?
-4. Run `uv run python tools/settings_binding.py`. After the operator changes `CLAIMS_LOOKUP_MS` and the key file, which readers see the new values? Is the triage model's lookup timeout bound at start-up or read at run time, and what must happen for a change to reach a running the triage model?
+4. Run `uv run python tools/settings_binding.py`. After the operator changes `CLAIMS_LOOKUP_MS` and the key file, which readers see the new values? Is the triage model's simulated lookup time bound at start-up or read at run time, and what must happen for a change to reach a running triage model?

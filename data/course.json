@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "engine": "1.1.1",
+  "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T01:29:41Z",
-    "version": "2027.4.1",
-    "commit": "55836a6"
+    "at": "2026-12-20T11:34:50Z",
+    "version": "2027.4.2",
+    "commit": "8d6e085"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,7 +15,7 @@
   "course": {
     "id": "ae-205",
     "code": "AE-205",
-    "version": "2027.4.1",
+    "version": "2027.4.2",
     "title": "Deploying AI Services: Containers, Serving and Monitoring",
     "tagline": "Take a trained model from a notebook to a versioned, containerised, monitored service, size it against a latency objective, and release and roll it back on evidence",
     "description": "Participants take two trained models from a notebook to a monitored service. For a fictional cooperative insurer they package a claims-triage classifier and a similar-claims embedding model with pinned dependencies, register model versions with their files in an artifact store, serve them behind a versioned API with input validation and choose online, batch, streaming or asynchronous serving, build, scan and pin a container image by digest, run it on a single-node local cluster from manifests kept as code with health checks, restart and rolling-update settings, add metrics, an SLI and SLO, saturation signals, structured logs, a capture log and traces, load-test and size the service, release a new version by canary and roll it back, and tell data drift from concept drift in a replayed stream of claims.",

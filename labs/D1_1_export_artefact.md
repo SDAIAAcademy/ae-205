@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.4.1"
+version: "2027.4.2"
 lab: "1.1"
 language: "en"
 view: "trainee"

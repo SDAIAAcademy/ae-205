@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.4.1"
+version: "2027.4.2"
 deck: "day1"
 day: 1
 language: "en"
@@ -265,7 +265,7 @@ Release logs and incident notes say "triage 1.0.0". If that name could change fi
 
 - In an artifact store: one folder per version; in production, an object store bucket
 - The registry record holds the file's place in the store and its sha256
-- Not in Git: a 1.9 MB model per retraining makes every clone carry all old models
+- Not in Git: a 2.5 MB model per retraining makes every clone carry all old models
 
 ```json
 // file: registry/registry.json (excerpt)
@@ -318,7 +318,7 @@ Release logs and incident notes say "triage 1.0.0". If that name could change fi
 1. **A response** `"model": {"version": "1.0.0"}`
 2. **The registry** triage 1.0.0, sha256
 3. **The tags** data_sha256, source
-4. **The data** `claims.csv`, 40,000 rows
+4. **The data** `claims.csv`, first 40,000 rows
 
 That chain is the prediction's lineage. Every response names its version, so the first hop is always there.
 

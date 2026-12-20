@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "engine": "1.1.1",
+  "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T01:29:41Z",
-    "version": "2027.4.1",
-    "commit": "55836a6"
+    "at": "2026-12-20T11:34:50Z",
+    "version": "2027.4.2",
+    "commit": "8d6e085"
   },
   "lang": "en",
   "dir": "ltr",
@@ -195,7 +195,7 @@
       "n": 21,
       "session": 2,
       "title": "The registry records each version; where do its files live?",
-      "text": "Where the files live The registry records each version; where do its files live? In an artifact store: one folder per version; in production, an object store bucket The registry record holds the file's place in the store and its sha256 Not in Git: a 1.9 MB model per retraining makes every clone carry all old models \"1.1.0\": { \"path\": \"store/triage/1.1.0\", \"sha256\": \"…\", \"metrics\": {\"macro_f1\": 0.735} } Check on every load. The loader refuses a file whose hash differs from the record.",
+      "text": "Where the files live The registry records each version; where do its files live? In an artifact store: one folder per version; in production, an object store bucket The registry record holds the file's place in the store and its sha256 Not in Git: a 2.5 MB model per retraining makes every clone carry all old models \"1.1.0\": { \"path\": \"store/triage/1.1.0\", \"sha256\": \"…\", \"metrics\": {\"macro_f1\": 0.735} } Check on every load. The loader refuses a file whose hash differs from the record.",
       "href": "../slides/day1.html#artifact-store"
     },
     {
@@ -231,7 +231,7 @@
       "n": 25,
       "session": 2,
       "title": "From one prediction back to the data, in four hops",
-      "text": "Back to the data From one prediction back to the data, in four hops A response \"model\": {\"version\": \"1.0.0\"} → The registry triage 1.0.0, sha256 → The tags data_sha256, source → The data claims.csv, 40,000 rows That chain is the prediction's lineage. Every response names its version, so the first hop is always there.",
+      "text": "Back to the data From one prediction back to the data, in four hops A response \"model\": {\"version\": \"1.0.0\"} → The registry triage 1.0.0, sha256 → The tags data_sha256, source → The data claims.csv, first 40,000 rows That chain is the prediction's lineage. Every response names its version, so the first hop is always there.",
       "href": "../slides/day1.html#lineage"
     },
     {
@@ -717,7 +717,7 @@
       "n": 29,
       "session": 3,
       "title": "A pod that does not start says why in its events",
-      "text": "Reading pod events A pod that does not start says why in its events Status or event Usual cause Look at ErrImagePull, ImagePullBackOff the node cannot fetch the image: wrong tag, or latest with Always the image name and the pull policy CrashLoopBackOff the process exits at start kubectl logs --previous Readiness probe failed running, not ready: the model did not load the body of /readyz OOMKilled memory above the limit the limit against a measurement",
+      "text": "Reading pod events A pod that does not start says why in its events Status or event Usual cause Look at ErrImagePull, ImagePullBackOff the node cannot fetch the image: wrong tag, or latest with Always the image name and the pull policy CrashLoopBackOff the process exits at start kubectl logs --previous Startup or readiness probe failed running, not ready: the model did not load the body of /readyz OOMKilled memory above the limit the limit against a measurement",
       "href": "../slides/day2.html#pod-events"
     },
     {
@@ -762,7 +762,7 @@
       "n": 34,
       "session": 3,
       "title": "Why is this pod not ready?",
-      "text": "Checkpoint Why is this pod not ready? A triage pod shows Running with 0/1 ready. Its events repeat \"Readiness probe failed: HTTP probe failed with statuscode: 503\". The pod has never restarted. What is the most likely cause? The model did not load, so /readyz answers model-unavailable The image tag cannot be pulled The memory limit is too low The liveness probe path is wrong",
+      "text": "Checkpoint Why is this pod not ready? A triage pod without a startup probe shows Running with 0/1 ready. Its events repeat \"Readiness probe failed: HTTP probe failed with statuscode: 503\". The pod has never restarted. What is the most likely cause? The model did not load, so /readyz answers model-unavailable The image tag cannot be pulled The memory limit is too low The liveness probe path is wrong",
       "href": "../slides/day2.html#check-cluster"
     },
     {
@@ -834,7 +834,7 @@
       "n": 42,
       "session": 4,
       "title": "How should the similar-claims model 1.1.0 be deployed?",
-      "text": "Checkpoint How should the similar-claims model 1.1.0 be deployed? The similar-claims model 1.1.0 uses a newer scikit-learn than the triage model 1.0.0. Searches peak in the afternoon; claims to triage arrive all day. The team wants one image and one pod for both. What do you advise? One pod with both models: fewer things to run One image with both scikit-learn versions installed Two images from two locks, and two deployments with their own limits and probes Retrain the triage model tonight with the newer library; keep one pod",
+      "text": "Checkpoint How should the similar-claims model 1.1.0 be deployed? The similar-claims model 1.1.0 uses a newer scikit-learn than the triage model 1.0.0. Searches peak in the afternoon; claims to triage arrive all day. The team wants one image and one pod for both. What do you advise? One pod with both models: fewer things to run One image with both scikit-learn versions installed Two images from two locks, and two deployments with their own limits and probes Load the triage model under the newer library as it is; keep one pod",
       "href": "../slides/day2.html#check-similar"
     },
     {
@@ -1482,7 +1482,7 @@
       "n": 27,
       "session": 3,
       "title": "The claim amount's PSI in week 4, pooled and by line",
-      "text": "By line of business The claim amount's PSI in week 4, pooled and by line 0.064 amount PSI, all lines, week 4 0.290 motor claims only 0.010 · 0.035 health · property Compute drift where the model behaves differently. A shift in a minority segment disappears in the pooled number.",
+      "text": "By line of business The claim amount's PSI in week 4, pooled and by line 0.064 amount PSI, all lines, week 4 0.290 motor claims only 0.010 · 0.035 health · property Compute drift where the model behaves differently. A shift in one segment disappears in the pooled number.",
       "href": "../slides/day4.html#by-segment"
     },
     {

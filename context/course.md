@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.4.1"
+version: "2027.4.2"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -282,7 +282,7 @@ Release logs and incident notes say "triage 1.0.0". If that name could change fi
 
 - In an artifact store: one folder per version; in production, an object store bucket
 - The registry record holds the file's place in the store and its sha256
-- Not in Git: a 1.9 MB model per retraining makes every clone carry all old models
+- Not in Git: a 2.5 MB model per retraining makes every clone carry all old models
 
 ```json
 // file: registry/registry.json (excerpt)
@@ -335,7 +335,7 @@ Release logs and incident notes say "triage 1.0.0". If that name could change fi
 1. **A response** `"model": {"version": "1.0.0"}`
 2. **The registry** triage 1.0.0, sha256
 3. **The tags** data_sha256, source
-4. **The data** `claims.csv`, 40,000 rows
+4. **The data** `claims.csv`, first 40,000 rows
 
 That chain is the prediction's lineage. Every response names its version, so the first hop is always there.
 
@@ -1045,7 +1045,7 @@ resources:
 | --- | --- | --- |
 | ErrImagePull, ImagePullBackOff | the node cannot fetch the image: wrong tag, or `latest` with `Always` | the image name and the pull policy |
 | CrashLoopBackOff | the process exits at start | `kubectl logs --previous` |
-| Readiness probe failed | running, not ready: the model did not load | the body of `/readyz` |
+| Startup or readiness probe failed | running, not ready: the model did not load | the body of `/readyz` |
 | OOMKilled | memory above the limit | the limit against a measurement |
 
 #### [day2#rolling-update] A rolling update replaces pods one at a time, behind readiness
@@ -1100,7 +1100,7 @@ resources:
 
 *Checkpoint*
 
-**Question:** A triage pod shows Running with 0/1 ready. Its events repeat "Readiness probe failed: HTTP probe failed with statuscode: 503". The pod has never restarted. What is the most likely cause?
+**Question:** A triage pod without a startup probe shows Running with 0/1 ready. Its events repeat "Readiness probe failed: HTTP probe failed with statuscode: 503". The pod has never restarted. What is the most likely cause?
 
 - A. The model did not load, so /readyz answers model-unavailable
 - B. The image tag cannot be pulled
@@ -1206,7 +1206,7 @@ Searching every vector is fine at this size; past a few million, an approximate 
 - A. One pod with both models: fewer things to run
 - B. One image with both scikit-learn versions installed
 - C. Two images from two locks, and two deployments with their own limits and probes
-- D. Retrain the triage model tonight with the newer library; keep one pod
+- D. Load the triage model under the newer library as it is; keep one pod
 
 #### [day2#lab-2-4] The similar-claims endpoint
 
@@ -2070,7 +2070,7 @@ With 3,000 claims a week, a tiny move can be significant; PSI says whether it ma
 - **0.290** motor claims only
 - **0.010 · 0.035** health · property
 
-> **Compute drift where the model behaves differently.** A shift in a minority segment disappears in the pooled number.
+> **Compute drift where the model behaves differently.** A shift in one segment disappears in the pooled number.
 
 #### [day4#concept-drift-hidden] Concept drift can hide behind inputs that look stable
 

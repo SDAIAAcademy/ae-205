@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab 2.1 · A multi-stage container file · Deploying AI Services: Containers, Serving and Monitoring</title>
-<meta name="generator" content="SDAIA Academy engine 1.1.1">
+<meta name="generator" content="SDAIA Academy engine 1.1.2">
 <link rel="icon" href="../_engine/icon.svg">
 <link rel="alternate" type="text/markdown" href="D2_1_multi_stage_image.md">
 <link rel="describedby" href="../llms.txt">
@@ -74,14 +74,14 @@ docker run --rm -p 8000:8000 insurer/claims:1.0.0   # then: curl 127.0.0.1:8000/
 
   <details class="instructor">
     <summary>For the trainer</summary>
-    <p>The check reviews the file for two stages, pinned bases, an install from the lock without development tools, a <code>USER</code> line, no <code>COPY .</code> in the runtime stage and no secret in <code>ENV</code> or <code>ARG</code>; with a runtime it also asks that <code>insurer/claims:1.0.0</code> is under 500 MB. On the naive file it reports four findings: no install from the lock, development tools in the image, root, and <code>COPY .</code>.</p>
+    <p>The check reviews the file for two stages, pinned bases, an install from the lock without development tools, a <code>USER</code> line, no <code>COPY .</code> in the runtime stage and no secret in <code>ENV</code> or <code>ARG</code>; with a runtime it also asks that <code>insurer/claims:1.0.0</code> is under 500 MB. On the naive file it reports five findings: a single <code>FROM</code> line, no install from the lock, development tools in the image, root, and <code>COPY .</code>.</p>
     <p>The course's run had no container daemon, so the image sizes and build times were not measured for this page: have a trainer build both images on the room's machines before the course and put the numbers on the lab slide. Expect the naive image to be several times larger, mostly the full Debian base and the development dependencies. Answers: the <code>COPY pyproject.toml uv.lock</code> line before <code>COPY src</code>; build tools, caches, tests, the notebook and the dev group; a later <code>COPY .</code> would sweep the folder in. Solution: <code>labs/solutions/S2_1.py</code>.</p>
   </details>
 </article>
 <nav class="pager"><a href="D1_4_health_readiness.html" rel="prev">← Previous lab</a><a href="D2_2_scan_and_config.html" rel="next">Next lab →</a></nav>
 </main>
-<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring<br><span class="muted">Course version 2027.4.1 · engine 1.1.1 · built 2026-12-20 · commit 55836a6</span></div></footer>
-<script type="application/json" id="academy-data">{"v":1,"engine":"1.1.1","build":{"at":"2026-12-20T01:29:41Z","version":"2027.4.1","commit":"55836a6"},"course":{"id":"ae-205","code":"AE-205","title":"Deploying AI Services: Containers, Serving and Monitoring","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-205/","repo":"SDAIAAcademy/ae-205","home":"../index.html"},"lab":{"id":"2.1","title":"A multi-stage container file","summary":"Write a multi-stage container file and compare its size and build time with a naive one.","minutes":25,"day":2,"unit":"Day 2","session":1,"deck":"../slides/day2.html#lab-2-1","prev":"D1_4_health_readiness.html","next":"D2_2_scan_and_config.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring<br><span class="muted">Course version 2027.4.2 · engine 1.1.2 · built 2026-12-20 · commit 8d6e085</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.1.2","build":{"at":"2026-12-20T11:34:50Z","version":"2027.4.2","commit":"8d6e085"},"course":{"id":"ae-205","code":"AE-205","title":"Deploying AI Services: Containers, Serving and Monitoring","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-205/","repo":"SDAIAAcademy/ae-205","home":"../index.html"},"lab":{"id":"2.1","title":"A multi-stage container file","summary":"Write a multi-stage container file and compare its size and build time with a naive one.","minutes":25,"day":2,"unit":"Day 2","session":1,"deck":"../slides/day2.html#lab-2-1","prev":"D1_4_health_readiness.html","next":"D2_2_scan_and_config.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
 <script src="../_engine/academy.js"></script>
 </body>
 </html>

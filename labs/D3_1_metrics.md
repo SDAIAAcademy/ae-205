@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.4.1"
+version: "2027.4.2"
 lab: "3.1"
 language: "en"
 view: "trainee"
@@ -16,7 +16,7 @@ Day 3 · Session 1: Metrics, SLIs and saturation
 
 ### Goal
 
-Give the triage model the metrics that answer three questions about every minute of service: how many requests, how many failed, how long they took, and what the model predicted. Then compute the 50th, 95th and 99th percentiles from the histogram, the way a dashboard does.
+Give the triage model the metrics that answer four questions about every minute of service: how many requests, how many failed, how long they took, and what the model predicted. Then compute the 50th, 95th and 99th percentiles from the histogram, the way a dashboard does.
 
 ## What you need
 

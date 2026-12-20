@@ -67,8 +67,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 15
     },
     {
@@ -103,8 +103,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 26
     },
     {
@@ -139,8 +139,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 38
     },
     {
@@ -175,8 +175,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 47
     },
     {
@@ -211,8 +211,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 12
     },
     {
@@ -247,14 +247,14 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 22
     },
     {
       "id": "check-cluster-q1",
       "type": "single",
-      "prompt": "A triage pod shows Running with 0/1 ready. Its events repeat \"Readiness probe failed: HTTP probe failed with statuscode: 503\". The pod has never restarted. What is the most likely cause?",
+      "prompt": "A triage pod without a startup probe shows Running with 0/1 ready. Its events repeat \"Readiness probe failed: HTTP probe failed with statuscode: 503\". The pod has never restarted. What is the most likely cause?",
       "options": [
         "The model did not load, so /readyz answers model-unavailable",
         "The image tag cannot be pulled",
@@ -273,7 +273,7 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "Running and never restarted rules out the image, memory and liveness; a 503 from the readiness check is the service saying it has no model.",
+      "explanation": "Running and never restarted rules out the image, memory and liveness; the 503 means the service has no model.",
       "misconceptions": [
         "",
         "An image problem stops the container before it runs; this pod is Running",
@@ -283,8 +283,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 34
     },
     {
@@ -295,7 +295,7 @@
         "One pod with both models: fewer things to run",
         "One image with both scikit-learn versions installed",
         "Two images from two locks, and two deployments with their own limits and probes",
-        "Retrain the triage model tonight with the newer library; keep one pod"
+        "Load the triage model under the newer library as it is; keep one pod"
       ],
       "key": {
         "indices": [
@@ -314,13 +314,13 @@
         "One pod ties two release cycles and two scaling patterns together, and the libraries still conflict",
         "One Python environment holds one version of a package",
         "",
-        "Retraining makes a new model to evaluate and release, and one pod still ties the two together"
+        "scikit-learn does not support loading a model in another version, and one pod still ties the two together"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 42
     },
     {
@@ -355,8 +355,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 12
     },
     {
@@ -391,8 +391,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 22
     },
     {
@@ -427,8 +427,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 30
     },
     {
@@ -463,8 +463,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 39
     },
     {
@@ -499,8 +499,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 11
     },
     {
@@ -535,8 +535,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 20
     },
     {
@@ -571,8 +571,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 30
     },
     {
@@ -607,8 +607,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 39
     },
     {
@@ -643,8 +643,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-path-runtime",
@@ -678,8 +678,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-path-monitor",
@@ -713,8 +713,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-path-image",
@@ -748,8 +748,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-path-order",
@@ -783,8 +783,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-artefact-pins",
@@ -818,8 +818,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-artefact-pickle",
@@ -853,8 +853,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-registry-immutable",
@@ -888,8 +888,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-reference-predictions",
@@ -923,8 +923,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-api-422-503",
@@ -958,8 +958,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-api-unknown-field",
@@ -993,8 +993,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-readyz-dependency",
@@ -1028,8 +1028,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-similar-endpoint",
@@ -1063,8 +1063,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-docker-layer-order",
@@ -1098,8 +1098,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-docker-multistage",
@@ -1133,8 +1133,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-scan-fix",
@@ -1168,8 +1168,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-secret-in-image",
@@ -1203,8 +1203,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-setting-read-once",
@@ -1238,8 +1238,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-k8s-pull-policy",
@@ -1273,8 +1273,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-k8s-limits",
@@ -1308,8 +1308,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-placement",
@@ -1343,8 +1343,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-histogram-quantile",
@@ -1378,8 +1378,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-buckets",
@@ -1413,8 +1413,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-redaction-edge",
@@ -1448,8 +1448,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-trace-slow",
@@ -1483,8 +1483,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-alert-for",
@@ -1518,8 +1518,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-dashboard-code",
@@ -1553,8 +1553,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-open-load",
@@ -1588,8 +1588,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-one-claim-load",
@@ -1623,8 +1623,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-sizing-headroom",
@@ -1658,8 +1658,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-cost-per-1000",
@@ -1693,8 +1693,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-cpu-gpu",
@@ -1728,8 +1728,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-canary-compare",
@@ -1763,8 +1763,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-rollback-who",
@@ -1798,8 +1798,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-shadow",
@@ -1833,8 +1833,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-psi-vs-p",
@@ -1868,8 +1868,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-pooled-drift",
@@ -1903,8 +1903,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-delayed-labels",
@@ -1938,8 +1938,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000
     },
     {
       "id": "q-rule-outside-file",
@@ -1973,8 +1973,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 11
     },
     {
@@ -2009,8 +2009,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 21
     },
     {
@@ -2045,8 +2045,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 30
     },
     {
@@ -2075,15 +2075,15 @@
       "explanation": "The liveness probe fails at 5, 15 and 25 seconds, so the kubelet restarts the container about 25 seconds after it starts, before the 40-second load ends, and the load starts over. Liveness should ask only whether the process can answer; readiness waits for the model. A startup probe is the other standard fix. Readiness failures never restart a pod.",
       "misconceptions": [
         "",
-        "Thinks a failed readiness probe restarts the pod; only liveness failures do",
+        "Thinks a failed readiness probe restarts the pod; it only takes the pod out of the service",
         "Sends claims to pods whose model is not loaded yet",
         "Ignores the events, which name the liveness probe, not an out-of-memory kill"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 42
     },
     {
@@ -2119,8 +2119,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 11
     },
     {
@@ -2155,8 +2155,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 20
     },
     {
@@ -2192,8 +2192,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 31
     },
     {
@@ -2228,8 +2228,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 32
     },
     {
@@ -2264,14 +2264,14 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 26
     },
     {
       "id": "q-library-conflict",
       "type": "single",
-      "prompt": "A team serves a fraud model and a document classifier from one image built from one lock file; each model already has its own deployment. The fraud model was saved with scikit-learn 1.6. The new classifier version was trained with scikit-learn 1.8 and fails to load under 1.6. The fraud model is not due for retraining for 4 months. What should the team do?",
+      "prompt": "A team serves a fraud model and a document classifier from one image built from one lock file; each model already has its own deployment. The fraud model was saved with scikit-learn 1.6. The new classifier version was trained with scikit-learn 1.8 and fails to load under 1.6. The approved fraud model must stay as it is for 4 months: no new version of it may be released. What should the team do?",
       "options": [
         "Give the classifier its own image, built from its own lock with scikit-learn 1.8",
         "Upgrade the shared lock to scikit-learn 1.8, and check that the fraud model still loads without warnings",
@@ -2296,13 +2296,13 @@
         "",
         "Takes a quiet load for support; scikit-learn supports no loading of a model in another version",
         "One Python environment holds one version of a package",
-        "Forces an unplanned model release 4 months early, with its own evaluation and approval"
+        "Retraining makes a new version of the fraud model, and none may be released for 4 months"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 41
     },
     {
@@ -2337,8 +2337,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 8
     },
     {
@@ -2374,8 +2374,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 35
     },
     {
@@ -2411,8 +2411,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 18
     },
     {
@@ -2447,8 +2447,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 29
     },
     {
@@ -2483,8 +2483,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 37
     },
     {
@@ -2519,8 +2519,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 34
     },
     {
@@ -2555,8 +2555,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 4
     },
     {
@@ -2591,8 +2591,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 14
     },
     {
@@ -2627,8 +2627,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 28
     },
     {
@@ -2665,8 +2665,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730181000,
-      "updatedAt": 1797730181000,
+      "createdAt": 1797766490000,
+      "updatedAt": 1797766490000,
       "slide": 33
     }
   ]

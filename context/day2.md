@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.4.1"
+version: "2027.4.2"
 deck: "day2"
 day: 2
 language: "en"
@@ -405,7 +405,7 @@ resources:
 | --- | --- | --- |
 | ErrImagePull, ImagePullBackOff | the node cannot fetch the image: wrong tag, or `latest` with `Always` | the image name and the pull policy |
 | CrashLoopBackOff | the process exits at start | `kubectl logs --previous` |
-| Readiness probe failed | running, not ready: the model did not load | the body of `/readyz` |
+| Startup or readiness probe failed | running, not ready: the model did not load | the body of `/readyz` |
 | OOMKilled | memory above the limit | the limit against a measurement |
 
 #### [day2#rolling-update] A rolling update replaces pods one at a time, behind readiness
@@ -460,7 +460,7 @@ resources:
 
 *Checkpoint*
 
-**Question:** A triage pod shows Running with 0/1 ready. Its events repeat "Readiness probe failed: HTTP probe failed with statuscode: 503". The pod has never restarted. What is the most likely cause?
+**Question:** A triage pod without a startup probe shows Running with 0/1 ready. Its events repeat "Readiness probe failed: HTTP probe failed with statuscode: 503". The pod has never restarted. What is the most likely cause?
 
 - A. The model did not load, so /readyz answers model-unavailable
 - B. The image tag cannot be pulled
@@ -566,7 +566,7 @@ Searching every vector is fine at this size; past a few million, an approximate 
 - A. One pod with both models: fewer things to run
 - B. One image with both scikit-learn versions installed
 - C. Two images from two locks, and two deployments with their own limits and probes
-- D. Retrain the triage model tonight with the newer library; keep one pod
+- D. Load the triage model under the newer library as it is; keep one pod
 
 #### [day2#lab-2-4] The similar-claims endpoint
 

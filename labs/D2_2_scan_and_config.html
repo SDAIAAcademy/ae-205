@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab 2.2 · Scan, fix, configure · Deploying AI Services: Containers, Serving and Monitoring</title>
-<meta name="generator" content="SDAIA Academy engine 1.1.1">
+<meta name="generator" content="SDAIA Academy engine 1.1.2">
 <link rel="icon" href="../_engine/icon.svg">
 <link rel="alternate" type="text/markdown" href="D2_2_scan_and_config.md">
 <link rel="describedby" href="../llms.txt">
@@ -82,7 +82,7 @@ uv run pip-audit -r runs/requirements-audit.txt --no-deps --disable-pip</code></
     <li>Two findings: one critical with a fixed version, one medium with none. Which do you fix today, and what do you record about the other?</li>
     <li>Why is a lower bound (<code>h11&gt;=0.16</code>) in <code>pyproject.toml</code> and an exact version in <code>uv.lock</code> the right pair?</li>
     <li>The key was in an image that was pushed. What must happen besides removing it?</li>
-    <li>Run <code>uv run python tools/settings_binding.py</code>. After the operator changes <code>CLAIMS_LOOKUP_MS</code> and the key file, which readers see the new values? Is the triage model's lookup timeout bound at start-up or read at run time, and what must happen for a change to reach a running the triage model?</li>
+    <li>Run <code>uv run python tools/settings_binding.py</code>. After the operator changes <code>CLAIMS_LOOKUP_MS</code> and the key file, which readers see the new values? Is the triage model's simulated lookup time bound at start-up or read at run time, and what must happen for a change to reach a running triage model?</li>
   </ol>
 
   <details class="instructor">
@@ -93,8 +93,8 @@ uv run pip-audit -r runs/requirements-audit.txt --no-deps --disable-pip</code></
 </article>
 <nav class="pager"><a href="D2_1_multi_stage_image.html" rel="prev">← Previous lab</a><a href="D2_3_local_cluster.html" rel="next">Next lab →</a></nav>
 </main>
-<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring<br><span class="muted">Course version 2027.4.1 · engine 1.1.1 · built 2026-12-20 · commit 55836a6</span></div></footer>
-<script type="application/json" id="academy-data">{"v":1,"engine":"1.1.1","build":{"at":"2026-12-20T01:29:41Z","version":"2027.4.1","commit":"55836a6"},"course":{"id":"ae-205","code":"AE-205","title":"Deploying AI Services: Containers, Serving and Monitoring","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-205/","repo":"SDAIAAcademy/ae-205","home":"../index.html"},"lab":{"id":"2.2","title":"Scan, fix, configure","summary":"Scan a supplied image, fix one critical finding and move secrets out of the image into configuration.","minutes":25,"day":2,"unit":"Day 2","session":2,"deck":"../slides/day2.html#lab-2-2","prev":"D2_1_multi_stage_image.html","next":"D2_3_local_cluster.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring<br><span class="muted">Course version 2027.4.2 · engine 1.1.2 · built 2026-12-20 · commit 8d6e085</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.1.2","build":{"at":"2026-12-20T11:34:50Z","version":"2027.4.2","commit":"8d6e085"},"course":{"id":"ae-205","code":"AE-205","title":"Deploying AI Services: Containers, Serving and Monitoring","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-205/","repo":"SDAIAAcademy/ae-205","home":"../index.html"},"lab":{"id":"2.2","title":"Scan, fix, configure","summary":"Scan a supplied image, fix one critical finding and move secrets out of the image into configuration.","minutes":25,"day":2,"unit":"Day 2","session":2,"deck":"../slides/day2.html#lab-2-2","prev":"D2_1_multi_stage_image.html","next":"D2_3_local_cluster.html","alt":{}},"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":null,"llms":"../llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
 <script src="../_engine/academy.js"></script>
 </body>
 </html>
