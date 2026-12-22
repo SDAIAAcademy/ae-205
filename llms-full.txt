@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.5.0"
+version: "2027.6.0"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -20,7 +20,7 @@ Participants take two trained models from a notebook to a monitored service. For
 
 ## Outcomes
 
-- LO1 (Awareness): Explain the path from a trained model to a served prediction, naming the artefact, image, registry, runtime, endpoint and monitor at each step, given a deployment diagram with the components unlabelled
+- LO1 (Awareness): Explain the path from a trained model to a served prediction, naming the artefact, image, registry, runtime, endpoint and monitor at each step, given the claims service they build and run in Labs 1.1 to 3.1
 - LO2 (Applied): Prepare a model artefact with pinned dependencies, a version, an input and output signature and a reproducible build, given a trained model and its training script
 - LO3 (Applied): Implement a versioned prediction API with input validation, typed errors and separate health and readiness checks, and choose online, batch, streaming or asynchronous serving for a use case, given the registered model and an API contract
 - LO4 (Applied): Configure a container image for the service, pin it by digest, scan it for vulnerabilities and run it from manifests kept as code, with resource limits, probes, restart and rolling-update settings, on a single-node cluster, given the service code and a base image

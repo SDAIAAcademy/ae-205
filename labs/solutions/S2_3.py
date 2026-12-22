@@ -5,7 +5,7 @@ The deployment is applied only when a cluster answers; otherwise the check revie
 
 import shutil
 
-from common import check, expect_fail, fresh, restore, say, sh, write
+from common import answers, check, expect_fail, fresh, restore, say, sh, write
 
 PLACEMENT = """# Where may each service run?
 
@@ -26,7 +26,7 @@ lab = fresh("2.3")
 expect_fail("2.3")
 restore(lab, "k8s/triage.yaml")
 write(lab, "PLACEMENT.md", PLACEMENT)
-if shutil.which("kubectl") and sh(["kubectl", "cluster-info"], lab, check=False, timeout=30)[0] == 0:
+if shutil.which("kubectl") and answers(["kubectl", "cluster-info"], lab):
     say("a cluster answers: applying")
     print(sh(["kubectl", "apply", "-f", "k8s/config.yaml", "-f", "k8s/triage.yaml"], lab)[1])
     print(sh(["kubectl", "rollout", "status", "deployment/triage", "--timeout=180s"], lab, check=False)[1])

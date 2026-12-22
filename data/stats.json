@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T13:49:10Z",
-    "version": "2027.5.0",
-    "commit": "75dbab3"
+    "at": "2026-12-22T12:45:51Z",
+    "version": "2027.6.0",
+    "commit": "ed8e8e6"
   },
   "lang": "en",
   "dir": "ltr",
@@ -921,7 +921,7 @@
   "coverage": [
     {
       "id": "LO1",
-      "text": "Explain the path from a trained model to a served prediction, naming the artefact, image, registry, runtime, endpoint and monitor at each step, given a deployment diagram with the components unlabelled",
+      "text": "Explain the path from a trained model to a served prediction, naming the artefact, image, registry, runtime, endpoint and monitor at each step, given the claims service they build and run in Labs 1.1 to 3.1",
       "level": "Awareness",
       "slides": [
         "day1#meet-insurer",

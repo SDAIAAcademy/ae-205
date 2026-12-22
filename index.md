@@ -1,7 +1,7 @@
 ---
 course: "Deploying AI Services: Containers, Serving and Monitoring"
 code: "AE-205"
-version: "2027.5.0"
+version: "2027.6.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-205/index.html"
@@ -152,7 +152,7 @@ A model of the participant's choice taken to a monitored service, submitted as a
 
 ## Outcomes
 
-- **LO1** Explain the path from a trained model to a served prediction, naming the artefact, image, registry, runtime, endpoint and monitor at each step, given a deployment diagram with the components unlabelled (Awareness) Evidence: the completed labs on the six components: artefact (1.1), registry (1.2), endpoint (1.3), image (2.1), runtime (2.3) and monitor (3.1), and the practice questions on their order and roles
+- **LO1** Explain the path from a trained model to a served prediction, naming the artefact, image, registry, runtime, endpoint and monitor at each step, given the claims service they build and run in Labs 1.1 to 3.1 (Awareness) Evidence: the completed labs on the six components: artefact (1.1), registry (1.2), endpoint (1.3), image (2.1), runtime (2.3) and monitor (3.1), and the practice questions on their order and roles
 - **LO2** Prepare a model artefact with pinned dependencies, a version, an input and output signature and a reproducible build, given a trained model and its training script (Applied) Evidence: a registered model version that a fresh environment loads and that reproduces ten reference predictions
 - **LO3** Implement a versioned prediction API with input validation, typed errors and separate health and readiness checks, and choose online, batch, streaming or asynchronous serving for a use case, given the registered model and an API contract (Applied) Evidence: a passing contract test suite, including malformed inputs and a model file that fails to load
 - **LO4** Configure a container image for the service, pin it by digest, scan it for vulnerabilities and run it from manifests kept as code, with resource limits, probes, restart and rolling-update settings, on a single-node cluster, given the service code and a base image (Applied) Evidence: an image under a stated size, a scan report with no critical findings and a deployment that passes its readiness check
@@ -265,4 +265,4 @@ A model of the participant's choice taken to a monitored service, submitted as a
 
 SDAIA Academy · AI Engineering Track · Deploying AI Services: Containers, Serving and Monitoring
 
-Course version 2027.5.0 · engine 1.1.2 · built 2026-12-20 · commit 75dbab3
+Course version 2027.6.0 · engine 1.1.2 · built 2026-12-22 · commit ed8e8e6
