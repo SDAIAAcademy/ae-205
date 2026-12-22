@@ -1,5 +1,12 @@
 # Changes
 
+## 2027.6.0 (2026-12-22)
+
+Outcome 1 names work that the labs ask for, and two solution scripts no longer stop when Docker hangs. No slide, data, lab step, lab result or answer key changed.
+
+- Outcome 1 said "given a deployment diagram with the components unlabelled", and no task hands out that diagram. It now says "given the claims service they build and run in Labs 1.1 to 3.1". Its evidence stays.
+- Solutions of Labs 2.1 and 2.3: when `docker info` or `kubectl cluster-info` gives no answer within 30 seconds, the script goes on without a container runtime or cluster, as the lab's own check already does. Before, it stopped with an error.
+
 ## 2027.5.0 (2026-12-20)
 
 The course promises only what it holds. No lab code, data, solution, checkpoint key or practice-question key changed.

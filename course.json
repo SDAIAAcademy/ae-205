@@ -3,7 +3,7 @@
   "engine": "1",
   "id": "ae-205",
   "code": "AE-205",
-  "version": "2027.5.0",
+  "version": "2027.6.0",
   "lang": "en",
   "title": {
     "en": "Deploying AI Services: Containers, Serving and Monitoring",
@@ -32,7 +32,7 @@
   "outcomes": [
     {
       "id": "LO1",
-      "text": "Explain the path from a trained model to a served prediction, naming the artefact, image, registry, runtime, endpoint and monitor at each step, given a deployment diagram with the components unlabelled",
+      "text": "Explain the path from a trained model to a served prediction, naming the artefact, image, registry, runtime, endpoint and monitor at each step, given the claims service they build and run in Labs 1.1 to 3.1",
       "level": "Awareness",
       "evidence": "the completed labs on the six components: artefact (1.1), registry (1.2), endpoint (1.3), image (2.1), runtime (2.3) and monitor (3.1), and the practice questions on their order and roles"
     },

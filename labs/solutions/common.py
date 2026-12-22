@@ -39,6 +39,14 @@ def sh(cmd: list[str], cwd: Path, check: bool = True, env: dict | None = None, t
     return p.returncode, out
 
 
+def answers(cmd: list[str], cwd: Path, timeout: int = 30) -> bool:
+    """Does this tool answer? A tool that hangs, as Docker can while it starts, counts as "no"."""
+    try:
+        return sh(cmd, cwd, check=False, timeout=timeout)[0] == 0
+    except subprocess.TimeoutExpired:
+        return False
+
+
 def fresh(lab: str) -> Path:
     say(f"lab {lab}: start again from the supplied state")
     sh(["uv", "run", str(KIT / "setup.py"), "--to", str(WS), "--only", lab, "--force"], cwd=WS.parent if WS.parent.exists() else Path.cwd())
